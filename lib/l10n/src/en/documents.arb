@@ -188,5 +188,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "documentUnavailable": "This document is no longer available"
 }

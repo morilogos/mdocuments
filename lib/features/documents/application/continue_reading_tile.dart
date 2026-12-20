@@ -23,10 +23,23 @@ abstract final class ContinueReadingTile {
     if (_initialized || !supported) return;
     _initialized = true;
     _channel.setMethodCallHandler((call) async {
-      if (call.method != 'opened') return;
-      final path = call.arguments as String?;
-      if (path != null && path.isNotEmpty) handleOpen(path);
+      if (call.method == 'opened') await claim();
     });
+  }
+
+  static Future<void> claim() async {
+    final path = await takeLaunch();
+    if (path != null) handleOpen(path);
+  }
+
+  static Future<String?> takeLaunch() async {
+    if (!supported) return null;
+    try {
+      final path = await _channel.invokeMethod<String>('takeOpen');
+      return path == null || path.isEmpty ? null : path;
+    } catch (_) {
+      return null;
+    }
   }
 
   static void handleOpen(String path) {

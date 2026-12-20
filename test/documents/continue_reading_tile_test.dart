@@ -68,6 +68,32 @@ void main() {
     expect(ContinueReadingTile.takePending(), isNull);
   });
 
+  testWidgets('native open signal claims the stored path once', (tester) async {
+    var stored = '/documents/report.pdf';
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method != 'takeOpen') return null;
+      final path = stored;
+      stored = '';
+      return path;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    final opened = <String>[];
+    final subscription = ContinueReadingTile.opened.listen(opened.add);
+    addTearDown(subscription.cancel);
+
+    await ContinueReadingTile.claim();
+    await ContinueReadingTile.claim();
+
+    expect(opened, ['/documents/report.pdf']);
+  });
+
   testWidgets('publishes document title through the platform channel', (
     tester,
   ) async {

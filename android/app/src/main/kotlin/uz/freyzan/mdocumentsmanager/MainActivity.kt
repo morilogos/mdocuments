@@ -22,6 +22,7 @@ class MainActivity : FlutterActivity() {
                 }
             }
         ContinueReadingTileBridge.register(this, flutterEngine)
+        ContinueReadingTileBridge.handleIntent(this, intent)
         playUpdates = PlayUpdatesBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         deviceDocuments = DeviceDocumentsBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
@@ -31,6 +32,7 @@ class MainActivity : FlutterActivity() {
         playUpdates = null
         deviceDocuments?.dispose()
         deviceDocuments = null
+        ContinueReadingTileBridge.unregister(flutterEngine)
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

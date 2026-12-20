@@ -1,5 +1,6 @@
 package uz.freyzan.mdocumentsmanager
 
+import android.app.PendingIntent
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
@@ -16,9 +17,11 @@ object ContinueReadingTileBridge {
     const val EXTRA_DOCUMENT_PATH = "uz.freyzan.mdocumentsmanager.DOCUMENT_PATH"
 
     private var channel: MethodChannel? = null
+    private var engine: FlutterEngine? = null
 
     fun register(context: Context, flutterEngine: FlutterEngine) {
         val app = context.applicationContext
+        engine = flutterEngine
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         channel?.setMethodCallHandler { call, result ->
             when (call.method) {
@@ -38,11 +41,19 @@ object ContinueReadingTileBridge {
         }
     }
 
-    fun handleIntent(context: Context, intent: Intent) {
-        val path = intent.getStringExtra(EXTRA_DOCUMENT_PATH)
+    fun unregister(flutterEngine: FlutterEngine) {
+        if (engine !== flutterEngine) return
+        channel?.setMethodCallHandler(null)
+        channel = null
+        engine = null
+    }
+
+    fun handleIntent(context: Context, intent: Intent?) {
+        val path = intent?.getStringExtra(EXTRA_DOCUMENT_PATH)
         if (path.isNullOrBlank()) return
+        intent.removeExtra(EXTRA_DOCUMENT_PATH)
         ContinueReadingTileStore.savePending(context, path)
-        channel?.invokeMethod("opened", path, null)
+        channel?.invokeMethod("opened", null)
     }
 
     private fun update(context: Context, path: String?, title: String?) {
@@ -95,7 +106,6 @@ class ContinueReadingTileService : TileService() {
         updateTileState()
     }
 
-    @Suppress("DEPRECATION")
     override fun onClick() {
         super.onClick()
         val path = ContinueReadingTileStore.path(this)
@@ -103,14 +113,26 @@ class ContinueReadingTileService : TileService() {
             updateTileState()
             return
         }
+        ContinueReadingTileStore.savePending(this, path)
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra(ContinueReadingTileBridge.EXTRA_DOCUMENT_PATH, path)
         }
-        if (isLocked) {
-            unlockAndRun { ContinueReadingTileBridge.handleIntent(this, intent) }
+        if (isLocked) unlockAndRun { openApp(intent) } else openApp(intent)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun openApp(intent: Intent) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(
+                PendingIntent.getActivity(
+                    this,
+                    0,
+                    intent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
         } else {
-            ContinueReadingTileBridge.handleIntent(this, intent)
             startActivityAndCollapse(intent)
         }
     }

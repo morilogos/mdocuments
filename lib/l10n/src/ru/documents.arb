@@ -153,5 +153,6 @@
   "openDocuments": "Открыть документы",
   "openedToday": "сегодня",
   "openedYesterday": "вчера",
-  "openedDaysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}"
+  "openedDaysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
+  "documentUnavailable": "Документ больше недоступен"
 }

@@ -75,7 +75,9 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     _documentsReady = true;
     if (!_sharedDocumentOpened) {
       final shortcutPath = DocumentShortcuts.takePending();
-      final tilePath = ContinueReadingTile.takePending();
+      final tilePath =
+          ContinueReadingTile.takePending() ??
+          await ContinueReadingTile.takeLaunch();
       final path = _pendingOpenPath ?? shortcutPath ?? tilePath;
       if (path != null) await _openExternalDocument(path);
     }
@@ -133,7 +135,15 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
         }
       }
       final selected = file;
-      if (selected == null || !mounted) return;
+      if (!mounted) return;
+      if (selected == null) {
+        AppToast.show(
+          context: context,
+          title: Text(AppLocalizations.of(context)!.documentUnavailable),
+          variant: AppToastVariant.destructive,
+        );
+        return;
+      }
 
       if (!_splashGone) setState(() => _openingName = selected.name);
       await DocumentCommands.open(context, selected);
