@@ -94,7 +94,7 @@ void main() {
     expect(opened, ['/documents/report.pdf']);
   });
 
-  testWidgets('publishes document title through the platform channel', (
+  testWidgets('publishes reading progress through the platform channel', (
     tester,
   ) async {
     final calls = <MethodCall>[];
@@ -111,13 +111,27 @@ void main() {
       ),
     );
 
-    await ContinueReadingTile.update('/documents/report.pdf', 'Отчёт');
+    await ContinueReadingTile.update(
+      const ContinueReadingSnapshot(
+        path: '/documents/report.pdf',
+        title: 'Отчёт',
+        format: 'PDF',
+        page: 134,
+        pageCount: 412,
+        fraction: 0.325,
+      ),
+    );
 
     expect(calls, hasLength(1));
     expect(calls.single.method, 'update');
     expect(calls.single.arguments, {
       'path': '/documents/report.pdf',
       'title': 'Отчёт',
+      'format': 'PDF',
+      'page': 134,
+      'pageCount': 412,
+      'percent': 33,
+      'coverPath': null,
     });
   });
 
@@ -189,6 +203,14 @@ void main() {
 
     expect(calls, isNotEmpty);
     expect(calls.last.method, 'update');
-    expect(calls.last.arguments, {'path': file.path, 'title': 'Отчёт'});
+    expect(calls.last.arguments, {
+      'path': file.path,
+      'title': 'Отчёт',
+      'format': 'PDF',
+      'page': null,
+      'pageCount': null,
+      'percent': null,
+      'coverPath': null,
+    });
   });
 }

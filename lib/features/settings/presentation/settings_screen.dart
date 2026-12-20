@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_hint.dart';
+import 'package:reader_documents/features/documents/presentation/actions/continue_reading_widget_commands.dart';
 import 'package:reader_documents/features/documents/presentation/actions/library_export.dart';
 import 'package:reader_documents/features/monitoring/presentation/monitoring_screen.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
@@ -105,6 +106,15 @@ class _SettingsGroups extends ConsumerWidget {
                   chevron: true,
                   onTap: () => _pickLanguage(context, ref),
                 ),
+                if (ref.watch(continueReadingWidgetPinnableProvider).value ==
+                    true)
+                  AppListRow(
+                    title: l10n.continueReadingWidgetTitle,
+                    subtitle: l10n.continueReadingWidgetSubtitle,
+                    leading: AppIcons.house,
+                    action: true,
+                    onTap: () => ContinueReadingWidgetCommands.pin(context),
+                  ),
               ],
             ),
             if (tileHintVisible) const ContinueReadingTileHint(),

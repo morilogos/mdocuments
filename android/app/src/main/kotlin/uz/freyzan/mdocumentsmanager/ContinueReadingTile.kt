@@ -32,9 +32,16 @@ object ContinueReadingTileBridge {
                     result,
                 )
                 "update" -> {
-                    update(app, call.argument<String>("path"), call.argument<String>("title"))
+                    update(
+                        app,
+                        call.argument<String>("path"),
+                        call.argument<String>("title"),
+                        ContinueReadingProgress.from(call),
+                    )
                     result.success(null)
                 }
+                "canPinWidget" -> result.success(ContinueReadingWidget.canPin(app))
+                "pinWidget" -> result.success(ContinueReadingWidget.pin(app))
                 "takeOpen" -> result.success(ContinueReadingTileStore.takePending(app))
                 else -> result.notImplemented()
             }
@@ -56,12 +63,19 @@ object ContinueReadingTileBridge {
         channel?.invokeMethod("opened", null)
     }
 
-    private fun update(context: Context, path: String?, title: String?) {
+    private fun update(
+        context: Context,
+        path: String?,
+        title: String?,
+        progress: ContinueReadingProgress,
+    ) {
         ContinueReadingTileStore.save(context, path, title)
+        ContinueReadingWidgetStore.save(context, progress)
         TileService.requestListeningState(
             context,
             ComponentName(context, ContinueReadingTileService::class.java),
         )
+        ContinueReadingWidget.refresh(context)
     }
 
     private fun canRequest(): Boolean =

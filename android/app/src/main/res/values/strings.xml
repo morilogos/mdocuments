@@ -3,4 +3,15 @@
     <string name="continue_reading_tile_label">Continue reading</string>
     <string name="continue_reading_tile_subtitle">Last document</string>
     <string name="continue_reading_tile_empty">No document opened yet</string>
+    <string name="continue_reading_widget_description">Your current book, one tap away</string>
+    <string name="continue_reading_widget_read">Read</string>
+    <string name="continue_reading_widget_open_app">Open app</string>
+    <string name="continue_reading_widget_missing">File deleted or moved</string>
+    <string name="continue_reading_widget_page_of">Page %1$d of %2$d</string>
+    <string name="continue_reading_widget_page">Page %1$d</string>
+    <string name="continue_reading_widget_percent">%1$d%% read</string>
+    <string name="continue_reading_widget_empty_title">Nothing to continue yet</string>
+    <string name="continue_reading_widget_empty_body">Open a document and it will show up here</string>
+    <string name="continue_reading_widget_preview_title">Your book</string>
+    <string name="continue_reading_widget_preview_meta">Page 34 of 210</string>
 </resources>

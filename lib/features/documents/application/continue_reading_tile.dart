@@ -5,6 +5,62 @@ import 'package:flutter/services.dart';
 
 enum ContinueReadingTileAddResult { added, alreadyAdded, notAdded, error }
 
+final class ContinueReadingSnapshot {
+  const ContinueReadingSnapshot({
+    required this.path,
+    required this.title,
+    required this.format,
+    this.page,
+    this.pageCount,
+    this.fraction,
+    this.coverPath,
+  });
+
+  final String path;
+  final String title;
+  final String format;
+  final int? page;
+  final int? pageCount;
+  final double? fraction;
+  final String? coverPath;
+
+  ContinueReadingSnapshot withCover(String? coverPath) =>
+      ContinueReadingSnapshot(
+        path: path,
+        title: title,
+        format: format,
+        page: page,
+        pageCount: pageCount,
+        fraction: fraction,
+        coverPath: coverPath,
+      );
+
+  Map<String, Object?> toArguments() => {
+    'path': path,
+    'title': title,
+    'format': format,
+    'page': page,
+    'pageCount': pageCount,
+    'percent': fraction == null ? null : (fraction! * 100).round(),
+    'coverPath': coverPath,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ContinueReadingSnapshot &&
+      other.path == path &&
+      other.title == title &&
+      other.format == format &&
+      other.page == page &&
+      other.pageCount == pageCount &&
+      other.fraction == fraction &&
+      other.coverPath == coverPath;
+
+  @override
+  int get hashCode =>
+      Object.hash(path, title, format, page, pageCount, fraction, coverPath);
+}
+
 abstract final class ContinueReadingTile {
   static const _channel = MethodChannel(
     'uz.freyzan.mdocumentsmanager/continue_reading_tile',
@@ -53,14 +109,32 @@ abstract final class ContinueReadingTile {
     return path;
   }
 
-  static Future<void> update(String? path, String? title) async {
+  static Future<void> update(ContinueReadingSnapshot? snapshot) async {
     if (!supported) return;
     try {
-      await _channel.invokeMethod<void>('update', {
-        'path': path,
-        'title': title,
-      });
+      await _channel.invokeMethod<void>(
+        'update',
+        snapshot?.toArguments() ?? const <String, Object?>{},
+      );
     } catch (_) {}
+  }
+
+  static Future<bool> canPinWidget() async {
+    if (!supported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('canPinWidget') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> pinWidget() async {
+    if (!supported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('pinWidget') ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   static Future<bool> canRequest() async {
