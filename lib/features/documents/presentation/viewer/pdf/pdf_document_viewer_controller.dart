@@ -8,13 +8,14 @@ import 'pdf_document_search_session.dart';
 
 class PdfDocumentViewerController extends DocumentViewerController
     implements DocumentPageNavigation, DocumentZoomControls {
-  PdfDocumentViewerController(this._raw, this._document) {
+  PdfDocumentViewerController(this._raw, this._document, {this.pageJump}) {
     _raw.addListener(notifyListeners);
   }
 
   static const _thumbnailDpi = 32.0;
 
   final PdfViewerController _raw;
+  final Future<void> Function(int pageNumber)? pageJump;
   final PdfDocument _document;
   PdfDocumentSearchSession? _search;
   List<DocumentOutlineNode> _outline = const [];
@@ -35,7 +36,7 @@ class PdfDocumentViewerController extends DocumentViewerController
 
   @override
   Future<void> goToPage(int pageNumber) async =>
-      _raw.goToPage(pageNumber: pageNumber);
+      pageJump?.call(pageNumber) ?? _raw.goToPage(pageNumber: pageNumber);
 
   @override
   DocumentSearchSession? get search => _search;

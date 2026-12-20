@@ -122,5 +122,12 @@
   },
   "cornersSectionTitle": "Углы",
   "cornersRounded": "Скруглённые",
-  "cornersSharp": "Острые"
+  "cornersSharp": "Острые",
+  "pageFlowTitle": "Листание",
+  "pageFlowScroll": "Прокрутка",
+  "pageFlowPaged": "Страницы",
+  "pageFlowPagedHint": "PDF, DOCX, DjVu",
+  "pageFlowViewHint": "Свайп страниц в стороны или прокрутка вниз",
+  "pageFlowPrevious": "Предыдущая страница",
+  "pageFlowNext": "Следующая страница"
 }

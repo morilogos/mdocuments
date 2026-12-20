@@ -11,6 +11,7 @@ import 'package:reader_documents/features/documents/application/documents_provid
 import 'package:reader_documents/features/documents/application/controllers/reading_progress_controller.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
+import 'package:reader_documents/features/settings/data/app_settings.dart';
 import 'package:reader_documents/features/settings/presentation/warm_filter_commands.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
@@ -252,6 +253,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       context: context,
       controller: _viewerController,
       rotated: _quarterTurns != 0,
+      supportsPageFlow: widget.file.type.supportsPaging,
       onToggleWarmFilter: _toggleWarmFilter,
       onRotate: _rotate,
     );
@@ -321,6 +323,10 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _password.resolve(password);
   }
 
+  bool get _paged =>
+      widget.file.type.supportsPaging &&
+      ref.watch(settingsProvider).value?.pageFlow == DocumentPageFlow.paged;
+
   Widget _buildContent(BuildContext context, DocumentFile file) {
     if (!_readingProgress.isReady) {
       return DocumentLoadingBanner(
@@ -358,6 +364,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         type: file.type,
         heroTag: DocumentPageHeroTag.of(file),
       ),
+      paged: _paged,
     ));
   }
 
@@ -389,7 +396,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                           onPointerMove: (event) =>
                               _scrollActivity.report(event.delta),
                           child: KeyedSubtree(
-                            key: ValueKey(_quarterTurns),
+                            key: ValueKey((_quarterTurns, _paged)),
                             child: _buildContent(context, file),
                           ),
                         ),
@@ -398,6 +405,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                   ),
                   if (!_searchActive &&
                       !_password.isPrompting &&
+                      !_paged &&
                       DocumentFastScroller.suits(fastScrollPages))
                     Positioned(
                       top: AppHeader.height + AppSpacing.sm,

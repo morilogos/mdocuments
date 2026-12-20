@@ -80,6 +80,7 @@ abstract final class DocumentFormatRegistry {
     buildMagnifier: options.buildMagnifier,
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
+    paged: options.paged,
   );
 
   static PdfProjection _docxProjection(BuildContext context) =>
@@ -103,6 +104,7 @@ abstract final class DocumentFormatRegistry {
     buildMagnifier: options.buildMagnifier,
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
+    paged: options.paged,
     projection: _docxProjection(context),
   );
 
@@ -121,6 +123,7 @@ abstract final class DocumentFormatRegistry {
     buildMagnifier: options.buildMagnifier,
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
+    paged: options.paged,
   );
 
   static Widget _powerpointViewer(

@@ -1,10 +1,27 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../common/document_page_spread.dart';
+
 /// Where every page sits in the unzoomed document: pages stacked top to
 /// bottom, each as wide as the viewport (minus margins), separated by [gap].
 final class DjvuPageLayout {
-  DjvuPageLayout._(this.pages, this.size);
+  DjvuPageLayout._(this.pages, this.size, [this.spread]);
+
+  factory DjvuPageLayout.paged({
+    required List<(int, int)> pageSizes,
+    required Size viewport,
+  }) {
+    final fitted = DocumentPageSpread.fit(
+      pageSizes: [
+        for (final (width, height) in pageSizes)
+          Size(width.toDouble(), height.toDouble()),
+      ],
+      viewport: viewport,
+    );
+    final spread = fitted.scaled(viewport.width / fitted.slot.width);
+    return DjvuPageLayout._(spread.pages, spread.size, spread);
+  }
 
   factory DjvuPageLayout.compute({
     required List<(int, int)> pageSizes,
@@ -29,7 +46,30 @@ final class DjvuPageLayout {
   /// The whole document, margins included.
   final Size size;
 
+  final DocumentPageSpread? spread;
+
   int get pageCount => pages.length;
+
+  ({int first, int last})? pagesNear(Rect visible, double share) {
+    final spread = this.spread;
+    if (spread == null) {
+      final extent = visible.height * share;
+      return pagesBetween(visible.top - extent, visible.bottom + extent);
+    }
+    if (pages.isEmpty) return null;
+    final extent = visible.width * share;
+    return (
+      first: spread.indexAt(visible.left - extent),
+      last: spread.indexAt(visible.right + extent),
+    );
+  }
+
+  int pageAtPoint(Offset point) =>
+      spread?.indexAt(point.dx) ?? pageAt(point.dy);
+
+  int readingPage(Rect visible, double line) =>
+      spread?.indexAt(visible.center.dx) ??
+      pageAt(visible.top + visible.height * line);
 
   ({int first, int last})? pagesBetween(double top, double bottom) {
     if (pages.isEmpty || bottom < top) return null;

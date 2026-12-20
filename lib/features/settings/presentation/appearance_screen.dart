@@ -9,6 +9,7 @@ import 'document_previews_settings_section.dart';
 import 'corners_settings_section.dart';
 import 'documents_view_settings_section.dart';
 import 'effects_settings_section.dart';
+import 'page_flow_settings_section.dart';
 import 'palette_settings_section.dart';
 import 'theme_settings_section.dart';
 
@@ -79,6 +80,13 @@ class AppearanceScreen extends ConsumerWidget {
                 child: DocumentPreviewsSettingsSection(
                   previews: settings.documentPreviews,
                   onChanged: notifier.setDocumentPreviews,
+                ),
+              ),
+              _AppearanceGroup(
+                label: l10n.pageFlowTitle,
+                child: PageFlowSettingsSection(
+                  pageFlow: settings.pageFlow,
+                  onChanged: notifier.setPageFlow,
                 ),
               ),
               _AppearanceGroup(

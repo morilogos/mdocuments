@@ -8,6 +8,8 @@ abstract final class AppIcons {
   static const arrowLeft = LucideIcons.arrowLeft;
   static const arrowRight = LucideIcons.arrowRight;
   static const arrowUpRight = LucideIcons.arrowUpRight;
+  static const arrowDownUp = LucideIcons.arrowDownUp;
+  static const arrowLeftRight = LucideIcons.arrowLeftRight;
   static const bookOpen = LucideIcons.bookOpen;
   static const bookmark = LucideIcons.bookmark;
   static const bookmarkCheck = LucideIcons.bookmarkCheck;

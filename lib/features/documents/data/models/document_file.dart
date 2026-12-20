@@ -4,11 +4,11 @@ import 'source_code_language.dart';
 
 /// The formats that can be imported and opened in the document reader.
 enum DocumentType {
-  pdf('PDF', ['pdf'], supportsTextSelection: true),
-  docx('DOCX', ['docx'], supportsTextSelection: true),
+  pdf('PDF', ['pdf'], supportsTextSelection: true, supportsPaging: true),
+  docx('DOCX', ['docx'], supportsTextSelection: true, supportsPaging: true),
   powerpoint('PowerPoint', ['ppt', 'pptx'], supportsTextSelection: true),
   doc('DOC', ['doc'], isContinuous: true, supportsTextSelection: true),
-  djvu('DjVu', ['djvu'], supportsTextSelection: true),
+  djvu('DjVu', ['djvu'], supportsTextSelection: true, supportsPaging: true),
   plainText('TXT', ['txt'], isContinuous: true, supportsTextSelection: true),
   markdown(
     'Markdown',
@@ -24,6 +24,7 @@ enum DocumentType {
     this._extensions, {
     this.isContinuous = false,
     this.supportsTextSelection = false,
+    this.supportsPaging = false,
   });
 
   final String label;
@@ -40,6 +41,8 @@ enum DocumentType {
 
   /// Whether users can select text from documents of this type.
   final bool supportsTextSelection;
+
+  final bool supportsPaging;
 
   static final _byExtension = {
     for (final type in supported)

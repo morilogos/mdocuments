@@ -21,6 +21,15 @@ extension DocumentsLayoutX on DocumentsLayout {
 
 enum DocumentPreviews { auto, show, hide }
 
+enum DocumentPageFlow {
+  scroll(Axis.vertical),
+  paged(Axis.horizontal);
+
+  const DocumentPageFlow(this.axis);
+
+  final Axis axis;
+}
+
 extension DocumentPreviewsX on DocumentPreviews {
   bool enabled(GraphicsMode graphics) => switch (this) {
     DocumentPreviews.auto => graphics == GraphicsMode.quality,
@@ -39,6 +48,7 @@ class AppSettings {
     this.palette = AppPaletteFamily.monochrome,
     this.documentPreviews = DocumentPreviews.auto,
     this.corners = AppCornerStyle.rounded,
+    this.pageFlow = DocumentPageFlow.scroll,
   });
 
   static const defaults = AppSettings(
@@ -60,6 +70,7 @@ class AppSettings {
   final AppPaletteFamily palette;
   final DocumentPreviews documentPreviews;
   final AppCornerStyle corners;
+  final DocumentPageFlow pageFlow;
 
   Brightness resolveBrightness(Brightness platformBrightness) =>
       switch (themeMode) {
@@ -77,6 +88,7 @@ class AppSettings {
     AppPaletteFamily? palette,
     DocumentPreviews? documentPreviews,
     AppCornerStyle? corners,
+    DocumentPageFlow? pageFlow,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     language: language ?? this.language,
@@ -86,5 +98,6 @@ class AppSettings {
     palette: palette ?? this.palette,
     documentPreviews: documentPreviews ?? this.documentPreviews,
     corners: corners ?? this.corners,
+    pageFlow: pageFlow ?? this.pageFlow,
   );
 }

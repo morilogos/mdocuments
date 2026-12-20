@@ -122,5 +122,12 @@
   },
   "cornersSectionTitle": "Burchaklar",
   "cornersRounded": "Yumaloq",
-  "cornersSharp": "Oʻtkir"
+  "cornersSharp": "Oʻtkir",
+  "pageFlowTitle": "Varaqlash",
+  "pageFlowScroll": "Aylantirish",
+  "pageFlowPaged": "Sahifalar",
+  "pageFlowPagedHint": "PDF, DOCX, DjVu",
+  "pageFlowViewHint": "Sahifalarni yon tomonga suring yoki pastga aylantiring",
+  "pageFlowPrevious": "Oldingi sahifa",
+  "pageFlowNext": "Keyingi sahifa"
 }

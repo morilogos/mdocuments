@@ -93,7 +93,9 @@ class DjvuDocumentViewerController extends DocumentViewerController
         : _readingAnchor(previous);
     _layout = layout;
     _viewport = viewport;
-    if (anchor != null) {
+    if (anchor != null && layout.spread != null) {
+      transform.value = slotMatrix(anchor.$1);
+    } else if (anchor != null) {
       final (index, fraction) = anchor;
       final page = layout.pages[index];
       _setTranslation(
@@ -110,6 +112,10 @@ class DjvuDocumentViewerController extends DocumentViewerController
     final layout = _layout;
     if (layout == null || layout.pageCount == 0) return;
     final index = (pageNumber - 1).clamp(0, layout.pageCount - 1);
+    if (layout.spread != null) {
+      transform.value = slotMatrix(index);
+      return;
+    }
     final margin = layout.pages.first.top;
     _setTranslation(
       transform.value.getTranslation().x,
@@ -138,7 +144,7 @@ class DjvuDocumentViewerController extends DocumentViewerController
   int? pageAt(Offset documentPoint) {
     final layout = _layout;
     if (layout == null || layout.pageCount == 0) return null;
-    final index = layout.pageAt(documentPoint.dy);
+    final index = layout.pageAtPoint(documentPoint);
     final page = layout.pages[index];
     return page.inflate(page.width * 0.02).contains(documentPoint)
         ? index + 1
@@ -224,18 +230,32 @@ class DjvuDocumentViewerController extends DocumentViewerController
   /// The page under the reading line and how far down it the line is.
   (int, double) _readingAnchor(DjvuPageLayout layout) {
     final visible = visibleRect;
-    final y = visible.top + visible.height * _readingLine;
-    final index = layout.pageAt(y);
+    final index = layout.readingPage(visible, _readingLine);
     final page = layout.pages[index];
     final fraction = ((visible.top - page.top) / page.height).clamp(0.0, 1.0);
     return (index, fraction);
   }
 
-  void _setTranslation(double x, double y, double scale) {
+  int? get currentSlot {
+    final layout = _layout;
+    if (layout?.spread == null || _viewport.isEmpty) return null;
+    return layout!.readingPage(visibleRect, _readingLine);
+  }
+
+  Matrix4 slotMatrix(int index) {
+    final spread = _layout!.spread!;
+    final slot = index.clamp(0, spread.lastIndex);
+    return _matrix(-spread.offsetOf(slot) * zoom, 0, zoom);
+  }
+
+  void _setTranslation(double x, double y, double scale) =>
+      transform.value = _matrix(x, y, scale);
+
+  Matrix4 _matrix(double x, double y, double scale) {
     final size = _layout?.size ?? Size.zero;
     final minX = math.min(0.0, _viewport.width - size.width * scale);
     final minY = math.min(0.0, _viewport.height - size.height * scale);
-    transform.value = Matrix4.identity()
+    return Matrix4.identity()
       ..translateByDouble(x.clamp(minX, 0.0), y.clamp(minY, 0.0), 0, 1)
       ..scaleByDouble(scale, scale, 1, 1);
   }
@@ -244,8 +264,7 @@ class DjvuDocumentViewerController extends DocumentViewerController
     final layout = _layout;
     if (layout != null && layout.pageCount > 0 && !_viewport.isEmpty) {
       final visible = visibleRect;
-      final page =
-          layout.pageAt(visible.top + visible.height * _readingLine) + 1;
+      final page = layout.readingPage(visible, _readingLine) + 1;
       if (page != _currentPage) {
         _currentPage = page;
         onPageChanged(page);

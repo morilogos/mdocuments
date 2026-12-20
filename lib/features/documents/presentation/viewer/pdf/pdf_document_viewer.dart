@@ -6,6 +6,7 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_highlight.dart';
 
 import '../common/document_loading_overlay.dart';
+import '../common/document_page_spread.dart';
 import '../common/page_mark_colors.dart';
 import '../contract/document_viewer.dart';
 import 'pdf_document_search_session.dart';
@@ -26,6 +27,7 @@ class PdfDocumentViewer extends DocumentViewer {
     required super.buildMagnifier,
     required super.buildErrorBanner,
     required super.buildLoadingBanner,
+    super.paged,
     super.key,
   });
 
@@ -41,6 +43,8 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
   final _rawController = PdfViewerController();
   PdfDocumentViewerController? _controller;
   List<PdfViewerPagePaintCallback>? _pagePaintCallbacks;
+  Size? _viewport;
+  DocumentPageSpread? _spread;
 
   @override
   void initState() {
@@ -89,7 +93,18 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
     PdfDocument document,
     PdfViewerController controller,
   ) async {
-    final viewerController = PdfDocumentViewerController(controller, document);
+    final viewerController = PdfDocumentViewerController(
+      controller,
+      document,
+      pageJump: widget.paged ? _goToPage : null,
+    );
+    if (widget.paged) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_goToSlot(widget.initialPageNumber - 1, Duration.zero));
+        }
+      });
+    }
     _controller = viewerController;
     _rebuildPaintCallbacks();
     widget.onReady(viewerController);
@@ -102,11 +117,88 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
     viewerController.attachSearchSession(session);
   }
 
+  PdfPageLayout _layoutPaged(List<PdfPage> pages, PdfViewerParams params) {
+    final spread = DocumentPageSpread.fit(
+      pageSizes: [for (final page in pages) Size(page.width, page.height)],
+      viewport:
+          _viewport ??
+          Size(pages.first.width, pages.first.height + params.margin * 2),
+    );
+    _spread = spread;
+    return PdfPageLayout(pageLayouts: spread.pages, documentSize: spread.size);
+  }
+
+  bool get _atFit =>
+      _rawController.isReady &&
+      PageSwipe.atFit(_rawController.currentZoom, _rawController.coverScale);
+
+  int? get _currentSlot {
+    final spread = _spread;
+    final viewport = _viewport;
+    if (spread == null || viewport == null || !_rawController.isReady) {
+      return null;
+    }
+    final zoom = _rawController.currentZoom;
+    final left = -_rawController.value.getTranslation().x / zoom;
+    return spread.indexAt(left + viewport.width / zoom / 2);
+  }
+
+  Future<void> _goToSlot(int index, [Duration duration = PageSwipe.duration]) {
+    final spread = _spread;
+    if (spread == null || !_rawController.isReady) return Future.value();
+    final zoom = _rawController.currentZoom;
+    final slot = index.clamp(0, spread.lastIndex);
+    final matrix = _rawController.value.clone()
+      ..setTranslationRaw(
+        -spread.offsetOf(slot) * zoom,
+        _rawController.value.getTranslation().y,
+        0,
+      );
+    return _rawController.goTo(matrix, duration: duration);
+  }
+
+  void _onViewportChanged(Size viewport) {
+    final current = _currentSlot;
+    _viewport = viewport;
+    if (current == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_goToSlot(current, Duration.zero));
+    });
+  }
+
+  Future<void> _goToPage(int pageNumber) => _goToSlot(pageNumber - 1);
+
+  void _snapToPage(ScaleEndDetails details) {
+    final spread = _spread;
+    if (spread == null || !_atFit) return;
+    final index = spread.settle(
+      translation: _rawController.value.getTranslation().x,
+      zoom: _rawController.currentZoom,
+      velocity: details.velocity.pixelsPerSecond.dx,
+    );
+    unawaited(_goToSlot(index));
+  }
+
+  bool _onPagedTap(PdfViewerGeneralTapHandlerDetails details) {
+    final viewport = _viewport;
+    final current = _currentSlot;
+    if (viewport == null || current == null || !_atFit) return false;
+    final zone = PageSwipe.zoneAt(details.localPosition.dx, viewport.width);
+    if (zone == PageTapZone.middle) return widget.onBackgroundTap();
+    unawaited(_goToSlot(current + zone.step));
+    return true;
+  }
+
   bool _onGeneralTap(
     BuildContext context,
     PdfViewerController controller,
     PdfViewerGeneralTapHandlerDetails details,
   ) {
+    if (widget.paged &&
+        details.type == PdfViewerGeneralTapType.tap &&
+        _onPagedTap(details)) {
+      return true;
+    }
     if (details.type == PdfViewerGeneralTapType.tap &&
         details.tapOn == PdfViewerPart.background) {
       return widget.onBackgroundTap();
@@ -182,7 +274,7 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
   Widget build(BuildContext context) {
     final palette = context.tokens.palette;
 
-    return AppTextSelectionTheme(
+    final viewer = AppTextSelectionTheme(
       color: PageMarkColors.selection,
       child: PdfViewer.file(
         widget.file.path,
@@ -191,6 +283,11 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
         passwordProvider: widget.passwordProvider,
         params: PdfViewerParams(
           backgroundColor: palette.paper,
+          layoutPages: widget.paged ? _layoutPaged : null,
+          interactionEndFrictionCoefficient: PageSwipe.friction(
+            paged: widget.paged,
+          ),
+          onInteractionEnd: widget.paged ? _snapToPage : null,
           maxImageBytesCachedOnMemory:
               PdfDocumentViewer._maxImageBytesCachedOnMemory,
           horizontalCacheExtent: PdfDocumentViewer._pageCacheExtent,
@@ -219,6 +316,14 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
           ),
         ),
       ),
+    );
+    if (!widget.paged) return viewer;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = constraints.biggest;
+        if (viewport != _viewport) _onViewportChanged(viewport);
+        return viewer;
+      },
     );
   }
 }
