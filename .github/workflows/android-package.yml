@@ -12,9 +12,10 @@ on:
       status:
         type: string
         required: true
-      automatic:
-        type: boolean
-        required: true
+      version:
+        type: string
+        required: false
+        default: ""
     secrets:
       ANDROID_KEYSTORE_BASE64:
         required: false
@@ -41,31 +42,8 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      ready: ${{ steps.freshness.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
-        if: inputs.automatic
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          fetch-depth: 0
-
-      - name: Check for newer Android changes
-        id: freshness
-        env:
-          AUTOMATIC: ${{ inputs.automatic }}
-        run: |
-          if [[ "$AUTOMATIC" == 'true' ]]; then
-            newer=$(bash .github/scripts/classify-changes.sh "$SOURCE_SHA..origin/main")
-            if grep -Fxq 'android_changed=true' <<< "$newer"; then
-              echo "::notice::A newer Android change superseded this release."
-              exit 0
-            fi
-          fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
       - name: Check signing secrets
-        if: steps.freshness.outputs.ready == 'true'
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -83,7 +61,7 @@ jobs:
           fi
 
       - name: Check Play secret
-        if: steps.freshness.outputs.ready == 'true' && env.PLAY_TRACK != 'none'
+        if: env.PLAY_TRACK != 'none'
         env:
           SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -94,7 +72,6 @@ jobs:
 
   build:
     needs: prepare
-    if: needs.prepare.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -105,6 +82,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -148,9 +126,19 @@ jobs:
           } > android/key.properties
 
       - name: Build App Bundle
+        env:
+          VERSION_NAME: ${{ inputs.version }}
         run: |
           build_args=(appbundle --release)
           version=$(sed -nE 's/^version: *(.+)$/\1/p' pubspec.yaml)
+          if [[ -z "$VERSION_NAME" ]]; then
+            tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+            VERSION_NAME=${tag#v}
+          fi
+          if [[ -n "$VERSION_NAME" ]]; then
+            build_args+=(--build-name "$VERSION_NAME")
+            version="$VERSION_NAME+${version#*+}"
+          fi
           if [[ "$PLAY_TRACK" != 'none' ]]; then
             # Release run 3 uploaded versionCode 8 before this workflow assigned it.
             version_code=$((GITHUB_RUN_NUMBER + 5))

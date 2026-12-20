@@ -1,13 +1,10 @@
 name: Release (Android)
 
-# Successful CI for Android changes on main sends the checked commit to closed testing.
-# Run manually to build an artifact or select a different Play track.
+# Semantic Release starts this workflow for every new version with Android
+# changes and sends it to closed testing. Run it manually to build an
+# artifact or select a different Play track.
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       track:
@@ -27,48 +24,32 @@ on:
         options:
           - completed
           - draft
+      version:
+        description: "Version name (empty = latest v* tag)"
+        type: string
+        default: ""
 
 permissions:
   actions: read
   contents: read
 
 env:
-  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-  PLAY_TRACK: ${{ github.event_name == 'workflow_run' && 'alpha' || inputs.track }}
-  PLAY_STATUS: ${{ github.event_name == 'workflow_run' && 'completed' || inputs.status }}
+  SOURCE_SHA: ${{ github.sha }}
+  PLAY_TRACK: ${{ inputs.track }}
 
 jobs:
   eligibility:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       build: ${{ steps.ci.outputs.build }}
-      superseded: ${{ steps.freshness.outputs.superseded }}
     steps:
       - name: Check release eligibility
         id: ci
         env:
           GH_TOKEN: ${{ github.token }}
-          CI_RUN: ${{ github.event.workflow_run.id }}
-          CI_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          jobs_for() {
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1/attempts/$2/jobs" --jq "$3"
-          }
-
-          if [[ "$GITHUB_EVENT_NAME" == 'workflow_run' ]]; then
-            needed=$(jobs_for "$CI_RUN" "$CI_ATTEMPT" \
-              'any(.jobs[] | select(.name == "check") | .steps[]; .name == "Android release needed" and .conclusion == "success")')
-            if [[ "$needed" != 'true' ]]; then
-              echo "::notice::No Android build inputs changed."
-              exit 0
-            fi
-          elif [[ "$PLAY_TRACK" != 'none' ]]; then
+          if [[ "$PLAY_TRACK" != 'none' ]]; then
             if [[ "$GITHUB_REF" != 'refs/heads/main' ]]; then
               echo "::error::Google Play uploads must run from main."
               exit 1
@@ -96,30 +77,15 @@ jobs:
 
           echo "build=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
-        if: steps.ci.outputs.build == 'true' && github.event_name == 'workflow_run' && env.SOURCE_SHA != github.sha
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          fetch-depth: 0
-
-      - name: Skip a superseded CI run
-        id: freshness
-        if: steps.ci.outputs.build == 'true' && github.event_name == 'workflow_run' && env.SOURCE_SHA != github.sha
-        run: |
-          newer=$(bash .github/scripts/classify-changes.sh "$SOURCE_SHA..origin/main")
-          if grep -Fxq 'android_changed=true' <<< "$newer"; then
-            echo "superseded=true" >> "$GITHUB_OUTPUT"
-          fi
-
   android:
     needs: eligibility
-    if: needs.eligibility.outputs.build == 'true' && needs.eligibility.outputs.superseded != 'true'
+    if: needs.eligibility.outputs.build == 'true'
     uses: ./.github/workflows/android-package.yml
     with:
-      source_sha: ${{ github.event.workflow_run.head_sha || github.sha }}
-      track: ${{ github.event_name == 'workflow_run' && 'alpha' || inputs.track }}
-      status: ${{ github.event_name == 'workflow_run' && 'completed' || inputs.status }}
-      automatic: ${{ github.event_name == 'workflow_run' }}
+      source_sha: ${{ github.sha }}
+      track: ${{ inputs.track }}
+      status: ${{ inputs.status }}
+      version: ${{ inputs.version }}
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
