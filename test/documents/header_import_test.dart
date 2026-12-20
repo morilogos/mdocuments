@@ -158,7 +158,7 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.menu));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Show all files'));
+    await tester.tap(find.text('All files on device'));
     await tester.pumpAndSettle();
 
     expect(picker.lastType, FileType.any);

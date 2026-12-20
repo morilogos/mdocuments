@@ -6,5 +6,11 @@
   "menuRecentTitle": "Yaqindagilar",
   "menuDocumentsCount": "{count, plural, =0{Hujjatlar yo'q} other{{count} ta hujjat}}",
   "switchOn": "yoq",
-  "switchOff": "o'chiq"
+  "switchOff": "o'chiq",
+  "menuImportTile": "Import",
+  "menuImportHint": "Fayllardan",
+  "menuDownloadsTileActive": "Davom etmoqda: {count}",
+  "menuAllFilesTitle": "Qurilmadagi barcha fayllar",
+  "menuAllFilesHint": "PDF, DOCX, DJVU va boshqalar",
+  "menuStorageTitle": "Xotira"
 }

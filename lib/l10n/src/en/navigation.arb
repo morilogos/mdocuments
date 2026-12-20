@@ -13,5 +13,18 @@
     }
   },
   "switchOn": "on",
-  "switchOff": "off"
+  "switchOff": "off",
+  "menuImportTile": "Import",
+  "menuImportHint": "From files",
+  "menuDownloadsTileActive": "{count} running",
+  "menuAllFilesTitle": "All files on device",
+  "menuAllFilesHint": "PDF, DOCX, DJVU and more",
+  "menuStorageTitle": "Storage",
+  "@menuDownloadsTileActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
