@@ -16,5 +16,6 @@
   "homeTagsTitle": "По тегам",
   "homeTagsLoadError": "Не удалось загрузить теги",
   "seeAll": "Все",
-  "favoritesEmpty": "Пока нет избранных документов"
+  "favoritesEmpty": "Пока нет избранных документов",
+  "homeAppearanceSummary": "Тема, палитра, углы и вид документов"
 }

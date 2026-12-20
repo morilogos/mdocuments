@@ -16,5 +16,6 @@
   "homeTagsTitle": "By tag",
   "homeTagsLoadError": "Couldn't load tags",
   "seeAll": "See all",
-  "favoritesEmpty": "No favorite documents yet"
+  "favoritesEmpty": "No favorite documents yet",
+  "homeAppearanceSummary": "Theme, palette, corners and document view"
 }
