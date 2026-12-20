@@ -7,7 +7,7 @@ import 'package:reader_documents/features/home/presentation/recent/home_recent_s
 import 'package:reader_documents/features/home/presentation/tags/home_tags_section.dart';
 
 import 'home_welcome_state.dart';
-import 'home_about_card.dart';
+import 'home_link_cards.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -42,8 +42,12 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   HomeWelcomeState(hasDocuments: hasDocuments),
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: HomeAboutCard(),
+                    padding: _gutter,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.sm,
+                      children: [HomeAboutCard(), HomeAppearanceCard()],
+                    ),
                   ),
                 ],
               )

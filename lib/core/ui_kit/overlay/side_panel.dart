@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../controls/icon_button.dart';
 import '../data_display/text.dart';
 import '../layout/divider.dart';
+import '../primitives/capsule_surface.dart';
 import '../tokens/app_spacing.dart';
 import '../theme/app_tokens.dart';
 import '../theme/graphics_mode.dart';
@@ -33,6 +34,7 @@ abstract final class AppSidePanel {
     builder,
     AppEdge side = AppEdge.right,
     double panelFraction = 0.8,
+    bool floating = false,
     bool barrierDismissible = true,
     AppBarrierVariant? barrierVariant,
     String? dismissLabel,
@@ -55,6 +57,7 @@ abstract final class AppSidePanel {
     route = _SidePanelRoute(
       side: side,
       panelFraction: panelFraction,
+      floating: floating,
       tokens: context.tokens,
       barrier: AppBarrier.resolve(context, barrierVariant),
       dismissible: barrierDismissible,
@@ -73,6 +76,7 @@ class _SidePanelRoute extends PopupRoute<void> {
   _SidePanelRoute({
     required this.side,
     required this.panelFraction,
+    required this.floating,
     required this.tokens,
     required this.barrier,
     required this.dismissible,
@@ -81,7 +85,10 @@ class _SidePanelRoute extends PopupRoute<void> {
   });
 
   final AppEdge side;
+  static const _floatingRadius = 28.0;
+
   final double panelFraction;
+  final bool floating;
   final AppTokens tokens;
   final AppBarrierVariant barrier;
   final bool dismissible;
@@ -115,13 +122,32 @@ class _SidePanelRoute extends PopupRoute<void> {
       child: FractionallySizedBox(
         widthFactor: side.vertical ? 1 : panelFraction,
         heightFactor: side.vertical ? panelFraction : 1,
-        child: SheetSurface(
-          side: side,
-          child: Builder(builder: builder),
-        ),
+        child: floating
+            ? _floatingSurface()
+            : SheetSurface(
+                side: side,
+                child: Builder(builder: builder),
+              ),
       ),
     ),
   );
+
+  Widget _floatingSurface() {
+    final radius = tokens.radii.circular(_floatingRadius);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: AppCapsuleSurface(
+          borderRadius: radius,
+          padding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Builder(builder: builder),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget buildTransitions(

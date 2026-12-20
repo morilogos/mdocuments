@@ -16,5 +16,6 @@
   "homeTagsTitle": "Teg bo'yicha",
   "homeTagsLoadError": "Teglarni yuklab bo'lmadi",
   "seeAll": "Barchasi",
-  "favoritesEmpty": "Hozircha sevimli hujjatlar yo'q"
+  "favoritesEmpty": "Hozircha sevimli hujjatlar yo'q",
+  "homeAppearanceSummary": "Mavzu, palitra, burchaklar va hujjatlar koʻrinishi"
 }

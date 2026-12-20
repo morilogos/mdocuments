@@ -5,8 +5,9 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
 
 ## Decisions already made
 
-- The visible version comes from `pubspec.yaml`. GitHub Actions assigns the
-  Android build number for Play uploads.
+- The visible version comes from the latest `v*` git tag, which
+  semantic-release creates from the commit messages on `main`. GitHub
+  Actions assigns the Android build number for Play uploads.
 - Release track: closed testing first. Personal developer accounts created
   after November 2023 must run a closed test (at least 12 testers for 14 days
   in a row) before Play grants production access; until then CI uploads to
@@ -80,11 +81,39 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
 | `ANDROID_KEY_PASSWORD` | same as `ANDROID_KEYSTORE_PASSWORD` (keystore and key password were generated identical) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | full contents of the service account JSON key from step 5 |
 
+## Versioning
+
+`.github/workflows/semantic-release.yml` runs after successful push CI on
+`main`. It reads the conventional commit messages since the last `v*` tag
+and picks the next version:
+
+| Commit | Release |
+|---|---|
+| `fix:`, `perf:`, `refactor:` | patch, `1.2.3` → `1.2.4` |
+| `feat:` | minor, `1.2.3` → `1.3.0` |
+| `!` after the type or a `BREAKING CHANGE:` footer | major, `1.2.3` → `2.0.0` |
+| `docs:`, `chore:`, `test:`, `ci:`, `style:`, `build:` | no release |
+
+When there is something to release, it tags the checked commit `vx.y.z`,
+publishes a GitHub Release with the notes, and, if Android build inputs
+changed since the previous tag, starts `Release (Android)` with
+`track=alpha` and that version. Nothing is committed back to `main`, so
+the `Protect main` ruleset needs no bypass and no personal token is
+involved. The configuration lives in [`.releaserc.json`](.releaserc.json).
+
+The `version:` line in `pubspec.yaml` is only used for local builds and
+when no tag exists. Release builds pass the tag's version as
+`--build-name`.
+
+Pull requests are squash-merged, so the PR title becomes the commit
+message. `.github/workflows/pr-title.yml` checks that it is a conventional
+commit, such as `feat(viewer): grouped actions menu`.
+
 ## CI/CD
 
-`.github/workflows/release.yml` (`Release (Android)`) builds and uploads
-after successful push CI on `main` when Android build inputs changed.
-It releases the checked commit to the `alpha` closed testing track.
+`.github/workflows/release.yml` (`Release (Android)`) is started by
+Semantic Release for every new version with Android changes and releases
+that commit to the `alpha` closed testing track.
 To publish to production, run `Release (Android)` manually from `main`
 with `track=production`. After the AAB is built, the `publish` job waits
 for approval from the required reviewer in the GitHub `production`
@@ -106,13 +135,14 @@ Run the workflow manually from the Actions tab to build an artifact
 (`track=none`) or choose a Play track and release status. Manual Play
 uploads require full successful CI for the selected commit on `main`.
 Run CI manually if the automatic run took the lightweight path.
-Both entry points build and verify a signed AAB and keep it as a 30-day
+Every run builds and verifies a signed AAB and keeps it as a 30-day
 artifact.
 
-Play uploads use the version name from `pubspec.yaml` and set
+Builds use the `version` input or, when it is empty, the latest `v*`
+tag as the version name (`pubspec.yaml` only without tags). Play uploads set
 `versionCode` to the release workflow run number plus 5. Run 3 uploaded
 build 8, so this continues from the highest code already in Play. Every
 new workflow run has a new number. A rerun keeps its original number,
 so start a new run if Google Play already accepted that build number.
-Build-only runs use the version in `pubspec.yaml`. Release builds display
+Build-only runs keep the build number from `pubspec.yaml`. Release builds display
 only the version name in the app; debug builds also show the build number.

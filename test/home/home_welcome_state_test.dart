@@ -7,12 +7,13 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/device/device_documents.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
-import 'package:reader_documents/features/home/presentation/home_about_card.dart';
+import 'package:reader_documents/features/home/presentation/home_link_cards.dart';
 import 'package:reader_documents/features/home/presentation/home_screen.dart';
 import 'package:reader_documents/features/home/presentation/home_welcome_state.dart';
 import 'package:reader_documents/features/home/presentation/recent/home_recent_section.dart';
 import 'package:reader_documents/features/home/presentation/stats/home_stats_section.dart';
 import 'package:reader_documents/features/settings/presentation/about_screen.dart';
+import 'package:reader_documents/features/settings/presentation/appearance_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
@@ -124,6 +125,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AboutScreen), findsOneWidget);
     Navigator.of(tester.element(find.byType(AboutScreen))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byType(HomeAppearanceCard));
+    await tester.tap(find.byType(HomeAppearanceCard));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppearanceScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(AppearanceScreen))).pop();
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Choose a document'));
