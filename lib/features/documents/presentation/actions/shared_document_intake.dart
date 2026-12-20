@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import '../../data/models/document_file.dart';
-import '../viewer/document_viewer_screen.dart';
 import 'document_commands.dart';
 
 abstract final class SharedDocumentIntake {
@@ -69,9 +67,7 @@ abstract final class SharedDocumentIntake {
         await WidgetsBinding.instance.endOfFrame;
         if (!context.mounted) return false;
 
-        await Navigator.of(context).push(
-          AppPageRoute(builder: (context) => DocumentViewerScreen(file: file)),
-        );
+        await DocumentCommands.open(context, file);
         return true;
       } finally {
         _handling = false;

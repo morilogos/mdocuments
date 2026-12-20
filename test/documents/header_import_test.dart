@@ -207,6 +207,10 @@ void main() {
     media.add(shared);
     await tester.pumpAndSettle();
     expect(find.byType(DocumentViewerScreen), findsOneWidget);
+    expect(
+      routeRef.read(recentlyOpenedProvider).value,
+      contains('/documents/picked.docx'),
+    );
 
     Navigator.of(routeContext).pop();
     await tester.pumpAndSettle();
