@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:reader_documents/core/navigation/app_nav_tab.dart';
 import 'package:reader_documents/core/navigation/navigation_providers.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
+import 'package:reader_documents/features/notifications/data/notification_event.dart';
+import 'package:reader_documents/features/notifications/presentation/notification_texts.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
@@ -48,7 +54,13 @@ abstract final class DocumentCommands {
     BuildContext context,
     WidgetRef ref, {
     bool showAllFiles = false,
-  }) => _pickAndImport(context, ref, showAllFiles: showAllFiles);
+  }) async {
+    final file = await _pickAndImport(context, ref, showAllFiles: showAllFiles);
+    if (file == null) return;
+    await ref
+        .read(notificationsProvider.notifier)
+        .post(DocumentImported(path: file.path, name: file.name));
+  }
 
   /// Imports a picked document and immediately opens it, unlike the regular
   /// import used by the FAB and side menu, which only adds it to Documents.
@@ -86,9 +98,11 @@ abstract final class DocumentCommands {
     DocumentOrigin origin = const DocumentOrigin.device(),
   }) async {
     if (!DocumentType.fromPath(path).isSupported) {
-      AppToast.show(
-        context: context,
-        title: Text(AppLocalizations.of(context)!.unsupportedDocumentFormat),
+      _reportImportFailure(
+        context,
+        ref,
+        path,
+        DocumentImportFailure.unsupportedFormat,
       );
       return null;
     }
@@ -97,28 +111,34 @@ abstract final class DocumentCommands {
           .read(documentsProvider.notifier)
           .import(path, origin: origin, consumeSource: true);
     } on Exception catch (error) {
-      final errorMessage = switch (error) {
-        InvalidUtf8DocumentText() => (
-          AppLocalizations l10n,
-        ) => l10n.invalidUtf8DocumentText,
-        UnreadableDocDocument() => (
-          AppLocalizations l10n,
-        ) => l10n.unreadableDocDocument,
-        UnreadableFb2Document() => (
-          AppLocalizations l10n,
-        ) => l10n.unreadableFb2Document,
+      final failure = switch (error) {
+        InvalidUtf8DocumentText() => DocumentImportFailure.invalidText,
+        UnreadableDocDocument() => DocumentImportFailure.unreadableDoc,
+        UnreadableFb2Document() => DocumentImportFailure.unreadableFb2,
         _ => null,
       };
-      if (errorMessage == null) rethrow;
-      if (context.mounted) {
-        AppToast.show(
-          context: context,
-          title: Text(errorMessage(AppLocalizations.of(context)!)),
-          variant: AppToastVariant.destructive,
-        );
-      }
+      if (failure == null) rethrow;
+      if (context.mounted) _reportImportFailure(context, ref, path, failure);
       return null;
     }
+  }
+
+  static void _reportImportFailure(
+    BuildContext context,
+    WidgetRef ref,
+    String path,
+    DocumentImportFailure failure,
+  ) {
+    AppToast.show(
+      context: context,
+      title: Text(failure.message(AppLocalizations.of(context)!)),
+      variant: AppToastVariant.destructive,
+    );
+    unawaited(
+      ref
+          .read(notificationsProvider.notifier)
+          .post(DocumentImportFailed(name: p.basename(path), failure: failure)),
+    );
   }
 
   /// Sets the library filter to just [tag] and switches to the Documents

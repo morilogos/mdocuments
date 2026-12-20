@@ -1,0 +1,20 @@
+{
+  "notificationsTitle": "Bildirishnomalar",
+  "notificationsUnreadLabel": "Bildirishnomalar, o‘qilmaganlari bor",
+  "notificationsMarkAllRead": "Hammasini o‘qilgan deb belgilash",
+  "notificationsClear": "Tozalash",
+  "notificationsToday": "Bugun",
+  "notificationsEarlier": "Avvalroq",
+  "notificationsYesterday": "Kecha",
+  "notificationsDismiss": "O‘chirish",
+  "notificationsEmptyTitle": "Hozircha jimjit",
+  "notificationsEmptyBody": "Bu yerda kutubxonadan yuklamalar, qo‘shilgan fayllar va tayyor yangilanishlar paydo bo‘ladi.",
+  "notificationLibraryDownloadedTitle": "Kutubxonadan yuklab olindi",
+  "notificationLibraryDownloadedBody": "“{name}” hujjatlaringizda",
+  "notificationImportedTitle": "Hujjat qo‘shildi",
+  "notificationImportFailedTitle": "Hujjatni qo‘shib bo‘lmadi",
+  "notificationConvertedTitle": "Konvertatsiya tugadi",
+  "notificationUpdateReadyBody": "Yangi versiya yuklab olindi, o‘rnatish bir necha soniya oladi.",
+  "notificationAppUpdatedTitle": "{version} versiyasiga yangilandi",
+  "notificationAppUpdatedBody": "Ilova yangi versiyaga yangilandi."
+}

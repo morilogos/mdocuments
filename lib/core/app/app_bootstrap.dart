@@ -15,6 +15,7 @@ import 'package:reader_documents/features/documents/presentation/actions/continu
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/actions/recent_document_shortcuts.dart';
 import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
+import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -66,6 +67,11 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_checkInitialSharedDocument());
       unawaited(_start());
+      unawaited(
+        ref
+            .read(notificationsProvider.notifier)
+            .noticeAppVersion(AppBrand.version),
+      );
     });
   }
 

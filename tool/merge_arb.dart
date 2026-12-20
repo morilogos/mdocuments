@@ -103,6 +103,7 @@ void main() {
       'pdfview',
       'library',
       'settings',
+      'notifications',
     ],
     sourceDir: 'lib/l10n/src',
     outputDir: 'lib/l10n',

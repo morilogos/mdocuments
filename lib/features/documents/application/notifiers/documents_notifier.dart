@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/document_origin.dart';
 import 'package:reader_documents/features/documents/data/models/document_removal.dart';
+import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
 
 import '../providers/documents_providers.dart';
 import 'document_arrivals_notifier.dart';
@@ -87,6 +88,9 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
       ..invalidate(tagsProvider)
       ..invalidate(recentlyOpenedProvider)
       ..invalidate(documentTitlesProvider);
+    await ref
+        .read(notificationsProvider.notifier)
+        .forgetDocuments(removal.paths);
     await refresh();
     return DocumentRemovalResult(keptOriginals: keptOriginals);
   }

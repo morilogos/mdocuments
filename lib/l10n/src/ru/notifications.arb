@@ -1,0 +1,20 @@
+{
+  "notificationsTitle": "Уведомления",
+  "notificationsUnreadLabel": "Уведомления, есть непрочитанные",
+  "notificationsMarkAllRead": "Прочитать все",
+  "notificationsClear": "Очистить",
+  "notificationsToday": "Сегодня",
+  "notificationsEarlier": "Ранее",
+  "notificationsYesterday": "Вчера",
+  "notificationsDismiss": "Удалить",
+  "notificationsEmptyTitle": "Пока тихо",
+  "notificationsEmptyBody": "Здесь появятся загрузки из библиотеки, добавленные файлы и готовые обновления.",
+  "notificationLibraryDownloadedTitle": "Скачано из библиотеки",
+  "notificationLibraryDownloadedBody": "«{name}» — в ваших документах",
+  "notificationImportedTitle": "Документ добавлен",
+  "notificationImportFailedTitle": "Не удалось добавить",
+  "notificationConvertedTitle": "Конвертация завершена",
+  "notificationUpdateReadyBody": "Новая версия скачана, установка займёт пару секунд.",
+  "notificationAppUpdatedTitle": "Обновлено до {version}",
+  "notificationAppUpdatedBody": "Приложение обновлено до новой версии."
+}

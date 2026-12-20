@@ -1,0 +1,34 @@
+{
+  "notificationsTitle": "Notifications",
+  "notificationsUnreadLabel": "Notifications, unread",
+  "notificationsMarkAllRead": "Mark all as read",
+  "notificationsClear": "Clear",
+  "notificationsToday": "Today",
+  "notificationsEarlier": "Earlier",
+  "notificationsYesterday": "Yesterday",
+  "notificationsDismiss": "Delete",
+  "notificationsEmptyTitle": "All quiet",
+  "notificationsEmptyBody": "Library downloads, added files and ready updates will show up here.",
+  "notificationLibraryDownloadedTitle": "Downloaded from the library",
+  "notificationLibraryDownloadedBody": "“{name}” is in your documents",
+  "@notificationLibraryDownloadedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationImportedTitle": "Document added",
+  "notificationImportFailedTitle": "Couldn't add a document",
+  "notificationConvertedTitle": "Conversion finished",
+  "notificationUpdateReadyBody": "The new version is downloaded. Installing takes a few seconds.",
+  "notificationAppUpdatedTitle": "Updated to {version}",
+  "@notificationAppUpdatedTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAppUpdatedBody": "The app has been updated to a new version."
+}

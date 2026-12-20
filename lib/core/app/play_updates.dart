@@ -1,22 +1,25 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
+import 'package:reader_documents/features/notifications/data/notification_event.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
+import 'play_update_channel.dart';
+import 'play_update_installer.dart';
+
 /// Connects the Android Play update flow to the app's install notification.
-class PlayUpdates extends StatefulWidget {
+class PlayUpdates extends ConsumerStatefulWidget {
   const PlayUpdates({super.key});
 
   @override
-  State<PlayUpdates> createState() => _PlayUpdatesState();
+  ConsumerState<PlayUpdates> createState() => _PlayUpdatesState();
 }
 
-class _PlayUpdatesState extends State<PlayUpdates> {
-  static const _channel = MethodChannel(
-    'uz.freyzan.mdocumentsmanager/play_updates',
-  );
+class _PlayUpdatesState extends ConsumerState<PlayUpdates> {
+  static const _channel = PlayUpdateChannel();
 
   late final AppLifecycleListener _lifecycle;
   bool _checking = false;
@@ -30,9 +33,7 @@ class _PlayUpdatesState extends State<PlayUpdates> {
   @override
   void initState() {
     super.initState();
-    _channel.setMethodCallHandler((call) async {
-      if (call.method == 'downloaded') _showReady();
-    });
+    _channel.onDownloaded(_onReady);
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _readyNoticeShown = false;
@@ -46,13 +47,20 @@ class _PlayUpdatesState extends State<PlayUpdates> {
     if (!_isForeground || _checking) return;
     _checking = true;
     try {
-      if (await _callPlay('check')) _showReady();
+      if (await _channel.check()) _onReady();
     } finally {
       _checking = false;
     }
   }
 
-  void _showReady() {
+  void _onReady() {
+    unawaited(
+      ref.read(notificationsProvider.notifier).post(const AppUpdateReady()),
+    );
+    _showReadyToast();
+  }
+
+  void _showReadyToast() {
     if (!_isForeground || _readyNoticeShown || _installing) return;
     _readyNoticeShown = true;
     final l10n = AppLocalizations.of(context)!;
@@ -71,36 +79,16 @@ class _PlayUpdatesState extends State<PlayUpdates> {
     if (!_isForeground || _installing) return;
     _installing = true;
     try {
-      if (await _callPlay('install') || !mounted) return;
-      final l10n = AppLocalizations.of(context)!;
-      AppToast.show(
-        context: context,
-        title: Text(l10n.playUpdateInstallFailed),
-        variant: AppToastVariant.destructive,
-        action: AppToastAction(
-          label: l10n.retry,
-          onPressed: () => unawaited(_install()),
-        ),
-      );
+      await PlayUpdateInstaller.install(context);
     } finally {
       _installing = false;
-    }
-  }
-
-  Future<bool> _callPlay(String method) async {
-    try {
-      return await _channel.invokeMethod<bool>(method) ?? false;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
-      return false;
     }
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
-    _channel.setMethodCallHandler(null);
+    _channel.onDownloaded(null);
     super.dispose();
   }
 
