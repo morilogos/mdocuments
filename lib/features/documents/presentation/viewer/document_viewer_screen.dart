@@ -341,12 +341,18 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       widget.file.type.supportsPaging &&
       ref.watch(settingsProvider).value?.pageFlow == DocumentPageFlow.paged;
 
-  Widget _buildContent(BuildContext context, DocumentFile file) {
-    if (!_readingProgress.isReady) {
-      return DocumentLoadingBanner(
+  Widget _buildLoadingBanner(DocumentFile file, {required bool paged}) =>
+      DocumentLoadingBanner(
         type: file.type,
         heroTag: DocumentPageHeroTag.of(file),
+        cover: DocumentThumbnail.of(file),
+        paged: paged,
       );
+
+  Widget _buildContent(BuildContext context, DocumentFile file) {
+    final paged = _paged;
+    if (!_readingProgress.isReady) {
+      return _buildLoadingBanner(file, paged: paged);
     }
     return DocumentFormatRegistry.forType(file.type).buildViewer(context, (
       file: file,
@@ -374,11 +380,8 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                 isPasswordProtected: isPasswordProtected,
                 onBack: onBack,
               ),
-      buildLoadingBanner: (context) => DocumentLoadingBanner(
-        type: file.type,
-        heroTag: DocumentPageHeroTag.of(file),
-      ),
-      paged: _paged,
+      buildLoadingBanner: (context) => _buildLoadingBanner(file, paged: paged),
+      paged: paged,
     ));
   }
 

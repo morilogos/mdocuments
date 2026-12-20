@@ -17,7 +17,7 @@ class DocumentLoadingOverlay extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     children: [
       Positioned.fill(
-        child: ColoredBox(color: context.tokens.palette.shade, child: banner),
+        child: ColoredBox(color: context.tokens.palette.paper, child: banner),
       ),
     ],
   );
