@@ -135,6 +135,7 @@ abstract final class DocumentCommands {
   static Future<void> open(BuildContext context, DocumentFile file) async {
     final providers = ProviderScope.containerOf(context, listen: false);
     await providers.read(recentlyOpenedProvider.notifier).markOpened(file.path);
+    await providers.read(documentArrivalsProvider.notifier).markSeen(file.path);
     if (!context.mounted) return;
 
     if (!file.type.isSupported) {

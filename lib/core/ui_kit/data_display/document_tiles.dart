@@ -180,6 +180,59 @@ class _PagePlaceholder extends StatelessWidget {
   }
 }
 
+class AppFreshDot extends StatelessWidget {
+  const AppFreshDot({super.key});
+
+  static const size = 8.0;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: context.tokens.palette.ink,
+      shape: BoxShape.circle,
+    ),
+  );
+}
+
+class _DocumentTitle extends StatelessWidget {
+  const _DocumentTitle(
+    this.title, {
+    required this.fresh,
+    required this.maxLines,
+  });
+
+  final String title;
+  final bool fresh;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText(
+      title,
+      variant: AppTextVariant.item,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+    );
+    if (!fresh) return text;
+    final style = AppTextStyles.item;
+    final line = MediaQuery.textScalerOf(context)
+        .scale(style.fontSize! * style.height!);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: (line - AppFreshDot.size) / 2),
+          child: const AppFreshDot(),
+        ),
+        Flexible(child: text),
+      ],
+    );
+  }
+}
+
 class AppDocumentCard extends StatelessWidget {
   const AppDocumentCard({
     required this.title,
@@ -189,6 +242,7 @@ class AppDocumentCard extends StatelessWidget {
     this.heroTag,
     this.progress,
     this.favorite = false,
+    this.fresh = false,
     this.selected,
     this.scanned = false,
     this.onTap,
@@ -204,6 +258,7 @@ class AppDocumentCard extends StatelessWidget {
   final Object? heroTag;
   final double? progress;
   final bool favorite;
+  final bool fresh;
   final bool? selected;
   final bool scanned;
   final VoidCallback? onTap;
@@ -235,12 +290,7 @@ class AppDocumentCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 2,
           children: [
-            AppText(
-              title,
-              variant: AppTextVariant.item,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+            _DocumentTitle(title, fresh: fresh, maxLines: 2),
             AppText(
               meta,
               variant: AppTextVariant.meta,
@@ -263,6 +313,7 @@ class AppDocumentRow extends StatelessWidget {
     this.heroTag,
     this.progress,
     this.favorite = false,
+    this.fresh = false,
     this.selected,
     this.scanned = false,
     this.onTap,
@@ -283,6 +334,7 @@ class AppDocumentRow extends StatelessWidget {
   final Object? heroTag;
   final double? progress;
   final bool favorite;
+  final bool fresh;
   final bool? selected;
   final bool scanned;
   final VoidCallback? onTap;
@@ -335,12 +387,7 @@ class AppDocumentRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2,
                 children: [
-                  AppText(
-                    title,
-                    variant: AppTextVariant.item,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  _DocumentTitle(title, fresh: fresh, maxLines: 1),
                   Row(
                     spacing: 6,
                     children: [

@@ -4,6 +4,7 @@ import 'package:reader_documents/features/documents/data/models/document_origin.
 import 'package:reader_documents/features/documents/data/models/document_removal.dart';
 
 import '../providers/documents_providers.dart';
+import 'document_arrivals_notifier.dart';
 import 'document_titles_notifier.dart';
 import 'favorites_notifier.dart';
 import 'recently_opened_notifier.dart';
@@ -45,8 +46,15 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
     for (final uri in change.releasedUris) {
       await device.forgetOriginal(uri);
     }
+    await _recordArrival(file.path);
     await refresh();
     return file;
+  }
+
+  Future<void> _recordArrival(String path) async {
+    final opened = await ref.read(recentlyOpenedProvider.future);
+    if (opened.containsKey(path)) return;
+    await ref.read(documentArrivalsProvider.notifier).record(path);
   }
 
   Future<DocumentRemovalResult> remove(DocumentRemoval removal) async {
@@ -74,6 +82,7 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
         ..invalidate(pageCountProvider(path));
     }
     ref
+      ..invalidate(documentArrivalsProvider)
       ..invalidate(favoritesProvider)
       ..invalidate(tagsProvider)
       ..invalidate(recentlyOpenedProvider)

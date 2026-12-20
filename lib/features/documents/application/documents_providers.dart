@@ -1,3 +1,4 @@
+export 'notifiers/document_arrivals_notifier.dart';
 export 'notifiers/document_titles_notifier.dart';
 export 'notifiers/documents_notifier.dart';
 export 'notifiers/favorites_notifier.dart';

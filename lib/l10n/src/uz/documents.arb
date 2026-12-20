@@ -26,6 +26,7 @@
   "renameDocumentTitle": "Hujjatni qayta nomlash",
   "renameDocumentHint": "Hujjat nomi",
   "addedToFavorites": "Sevimlilarga qoʻshildi",
+  "documentNewLabel": "Yangi, hali ochilmagan",
   "removedFromFavorites": "Sevimlilardan olib tashlandi",
   "documentActionsTitle": "Hujjat harakatlari",
   "selectionDetails": "Tafsilotlar",

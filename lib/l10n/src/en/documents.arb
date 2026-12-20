@@ -47,6 +47,10 @@
   "renameDocumentTitle": "Rename document",
   "renameDocumentHint": "Document name",
   "addedToFavorites": "Added to favorites",
+  "documentNewLabel": "New, not opened yet",
+  "@documentNewLabel": {
+    "description": "Screen-reader label for a document added recently and not opened yet."
+  },
   "removedFromFavorites": "Removed from favorites",
   "documentActionsTitle": "Document actions",
   "selectionDetails": "Details",
