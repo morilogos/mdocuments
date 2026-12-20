@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_actions.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_bottom_bar.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/contract/document_viewer_controller.dart';
 
@@ -55,6 +56,9 @@ class _FakeViewer extends DocumentViewerController
   }
 
   @override
+  Future<void> toggleZoomAt(Offset focus) => setZoom(maxZoom);
+
+  @override
   List<DocumentOutlineNode> get outline => const [];
 }
 
@@ -75,9 +79,12 @@ Future<_FakeViewer> _pump(
         listenable: viewer,
         builder: (context, _) => DocumentViewerBottomBar(
           controller: viewer,
-          onOpenView: onView ?? () {},
-          onOpenNavigator: onNavigator,
-          onOpenPageJump: onJump,
+          actions: DocumentViewerActions(
+            openView: onView ?? () {},
+            rotate: () {},
+            openNavigator: onNavigator,
+            openPageJump: onJump,
+          ),
         ),
       ),
     ),
@@ -204,7 +211,7 @@ void main() {
               alignment: Alignment.bottomCenter,
               child: DocumentViewerBottomBar(
                 controller: viewer,
-                onOpenView: () {},
+                actions: DocumentViewerActions(openView: () {}, rotate: () {}),
               ),
             ),
           );

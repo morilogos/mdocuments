@@ -4,11 +4,17 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/contract/document_viewer_controller.dart';
 
+import '../common/document_zoom_toggle.dart';
 import 'pdf_document_search_session.dart';
 
 class PdfDocumentViewerController extends DocumentViewerController
     implements DocumentPageNavigation, DocumentZoomControls {
-  PdfDocumentViewerController(this._raw, this._document, {this.pageJump}) {
+  PdfDocumentViewerController(
+    this._raw,
+    this._document, {
+    this.pageJump,
+    this.fitPage,
+  }) {
     _raw.addListener(notifyListeners);
   }
 
@@ -16,6 +22,7 @@ class PdfDocumentViewerController extends DocumentViewerController
 
   final PdfViewerController _raw;
   final Future<void> Function(int pageNumber)? pageJump;
+  final Future<void> Function()? fitPage;
   final PdfDocument _document;
   PdfDocumentSearchSession? _search;
   List<DocumentOutlineNode> _outline = const [];
@@ -58,6 +65,15 @@ class PdfDocumentViewerController extends DocumentViewerController
     _raw.centerPosition,
     zoom.clamp(minZoom, maxZoom).toDouble(),
   );
+
+  @override
+  Future<void> toggleZoomAt(Offset focus) {
+    final fit = _raw.coverScale;
+    final target = DocumentZoomToggle.next(zoom: zoom, fit: fit, max: maxZoom);
+    final fitPage = this.fitPage;
+    if (target == fit && fitPage != null) return fitPage();
+    return _raw.zoomOnLocalPosition(localPosition: focus, newZoom: target);
+  }
 
   void attachSearchSession(PdfDocumentSearchSession session) {
     _search = session;

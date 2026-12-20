@@ -12,18 +12,14 @@ abstract final class DocumentViewSheet {
   static Future<void> show({
     required BuildContext context,
     required DocumentViewerController? controller,
-    required bool rotated,
     required bool supportsPageFlow,
     required VoidCallback onToggleWarmFilter,
-    required VoidCallback onRotate,
   }) => AppSheet.showContent<void>(
     context: context,
     builder: (context, _) => _DocumentViewSheet(
       controller: controller,
-      rotated: rotated,
       supportsPageFlow: supportsPageFlow,
       onToggleWarmFilter: onToggleWarmFilter,
-      onRotate: onRotate,
     ),
   );
 }
@@ -31,30 +27,19 @@ abstract final class DocumentViewSheet {
 class _DocumentViewSheet extends ConsumerStatefulWidget {
   const _DocumentViewSheet({
     required this.controller,
-    required this.rotated,
     required this.supportsPageFlow,
     required this.onToggleWarmFilter,
-    required this.onRotate,
   });
 
   final DocumentViewerController? controller;
-  final bool rotated;
   final bool supportsPageFlow;
   final VoidCallback onToggleWarmFilter;
-  final VoidCallback onRotate;
 
   @override
   ConsumerState<_DocumentViewSheet> createState() => _DocumentViewSheetState();
 }
 
 class _DocumentViewSheetState extends ConsumerState<_DocumentViewSheet> {
-  late bool _rotated = widget.rotated;
-
-  void _rotate() {
-    setState(() => _rotated = !_rotated);
-    widget.onRotate();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -104,16 +89,6 @@ class _DocumentViewSheetState extends ConsumerState<_DocumentViewSheet> {
                   onChanged: (_) => widget.onToggleWarmFilter(),
                 ),
                 onTap: widget.onToggleWarmFilter,
-              ),
-              AppListRow(
-                title: l10n.pdfMenuRotate,
-                subtitle: l10n.viewRotateHint,
-                leading: AppIcons.rotateCw,
-                trailing: AppSwitch(
-                  value: _rotated,
-                  onChanged: (_) => _rotate(),
-                ),
-                onTap: _rotate,
               ),
             ],
           ),

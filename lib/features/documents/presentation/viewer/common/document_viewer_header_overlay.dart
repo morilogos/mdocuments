@@ -11,6 +11,7 @@ class DocumentViewerHeaderOverlay extends StatelessWidget {
     this.onInteractionEnd,
     this.topSafeArea = true,
     this.edge = DocumentViewerBarEdge.top,
+    this.maxWidth = double.infinity,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class DocumentViewerHeaderOverlay extends StatelessWidget {
   final VoidCallback? onInteractionEnd;
   final bool topSafeArea;
   final DocumentViewerBarEdge edge;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,14 @@ class DocumentViewerHeaderOverlay extends StatelessWidget {
                       AppSpacing.sm,
                       0,
                     ),
-                    child: SizedBox(height: AppHeader.height, child: child),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      heightFactor: 1,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxWidth),
+                        child: SizedBox(height: AppHeader.height, child: child),
+                      ),
+                    ),
                   )
                 : child,
           ),

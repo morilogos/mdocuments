@@ -35,6 +35,11 @@ import 'common/document_reading_strip.dart';
 import 'common/document_view_sheet.dart';
 import 'common/document_viewer_toolbar.dart';
 import 'common/document_viewer_bottom_bar.dart';
+import 'common/document_immersive_mode.dart';
+import 'common/document_viewer_layout.dart';
+import 'common/document_viewer_rail.dart';
+import 'common/document_viewer_actions.dart';
+import 'common/document_zoom_toggle.dart';
 import 'contract/trailed_viewer_controller.dart';
 import 'contract/document_text_selection.dart';
 import 'contract/document_viewer_controller.dart';
@@ -56,6 +61,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   static const _fastScrollBottomInset = 140.0;
 
   final _headerVisibility = HeaderVisibilityController();
+  final _immersive = DocumentImmersiveMode();
   ReadingProgressController<int>? _pageProgress;
   ReadingProgressController<double>? _scrollProgress;
 
@@ -135,6 +141,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
 
   @override
   void dispose() {
+    _immersive.restore();
     _headerVisibility
       ..removeListener(_onControllerChanged)
       ..dispose();
@@ -253,10 +260,8 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     await DocumentViewSheet.show(
       context: context,
       controller: _viewerController,
-      rotated: _quarterTurns != 0,
       supportsPageFlow: widget.file.type.supportsPaging,
       onToggleWarmFilter: _toggleWarmFilter,
-      onRotate: _rotate,
     );
     _headerVisibility.endInteraction();
   }
@@ -379,6 +384,38 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return AppStableInsets(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AppRotation(
+              quarterTurns: _quarterTurns,
+              child: RotatedBox(
+                quarterTurns: _quarterTurns,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => _buildSurface(
+                    context,
+                    DocumentViewerLayout.of(constraints.biggest),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_password.isPrompting)
+            Positioned.fill(
+              child: DocumentPasswordPrompt(
+                incorrect: _password.incorrect,
+                controller: _passwordController,
+                onCancel: () => _resolvePassword(null),
+                onUnlock: () => _resolvePassword(_passwordController.text),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSurface(BuildContext context, DocumentViewerLayout layout) {
     final file = widget.file;
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final viewerController = _viewerController;
@@ -386,133 +423,146 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     final fastScrollPages = viewerController?.pageNavigation;
     final warmReadingFilter =
         ref.watch(settingsProvider).value?.warmReadingFilter ?? false;
+    final barsShown = !_password.isPrompting && !_searchActive;
+    _immersive.apply(
+      hideSystemBars: layout.isWide && !_headerVisibility.visible,
+    );
+    final actions = DocumentViewerActions(
+      openView: _openViewSheet,
+      rotate: _rotate,
+      openNavigator: _showNavigator,
+      openSections: _showSections,
+      openPageJump: _openPageJump,
+    );
+    final pageReturn = viewerController == null
+        ? null
+        : DocumentPageReturn(
+            trail: _trail,
+            onReturn: viewerController.returnToPrevious,
+          );
 
     return Stack(
       children: [
         Positioned.fill(
-          child: AppRotation(
-            quarterTurns: _quarterTurns,
-            child: RotatedBox(
-              quarterTurns: _quarterTurns,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: RepaintBoundary(
-                      key: _captureKey,
-                      child: DocumentReadingFilter(
-                        enabled: warmReadingFilter,
-                        child: Listener(
-                          onPointerMove: (event) =>
-                              _scrollActivity.report(event.delta),
-                          child: KeyedSubtree(
-                            key: ValueKey((_quarterTurns, _paged)),
-                            child: _buildContent(context, file),
-                          ),
-                        ),
-                      ),
-                    ),
+          child: RepaintBoundary(
+            key: _captureKey,
+            child: DocumentReadingFilter(
+              enabled: warmReadingFilter,
+              child: Listener(
+                onPointerMove: (event) => _scrollActivity.report(event.delta),
+                child: DocumentDoubleTapZoom(
+                  zoom: viewerController?.zoomControls,
+                  child: KeyedSubtree(
+                    key: ValueKey((_quarterTurns, _paged)),
+                    child: _buildContent(context, file),
                   ),
-                  if (!_searchActive &&
-                      !_password.isPrompting &&
-                      !_paged &&
-                      DocumentFastScroller.suits(fastScrollPages))
-                    Positioned(
-                      top: AppHeader.height + AppSpacing.sm,
-                      bottom: _fastScrollBottomInset,
-                      right: 0,
-                      width: DocumentFastScroller.width,
-                      child: SafeArea(
-                        left: false,
-                        right: false,
-                        child: DocumentFastScroller(
-                          pages: fastScrollPages!,
-                          activity: _scrollActivity,
-                        ),
-                      ),
-                    ),
-                  DocumentViewerHeaderOverlay(
-                    visible: _headerVisibility.visible,
-                    topSafeArea: _quarterTurns == 0,
-                    onInteractionStart: _headerVisibility.beginInteraction,
-                    onInteractionEnd: _headerVisibility.endInteraction,
-                    child: _searchActive
-                        ? AppCapsuleSurface(
-                            child: DocumentViewerSearchBar(
-                              controller: _searchController,
-                              session: viewerController?.search,
-                              onClose: _closeSearch,
-                            ),
-                          )
-                        : DocumentViewerToolbar(
-                            file: file,
-                            title: title,
-                            viewerController: viewerController,
-                            onSearch: _openSearch,
-                            onScreenshot: _captureScreenshot,
-                            isBookmarked:
-                                currentPage != null &&
-                                _bookmarks.isBookmarked(currentPage),
-                            onToggleBookmark: _toggleBookmark,
-                            onShowPages: () =>
-                                _showNavigator(DocumentNavigatorTab.pages),
-                            onMenuOpenChanged: _onMenuOpenChanged,
-                            onExportNotes:
-                                DocumentNotesExport.hasContent(
-                                  _bookmarks.value,
-                                  _highlights.value,
-                                )
-                                ? () => _exportNotes(title)
-                                : null,
-                            notesCount:
-                                _bookmarks.value.length +
-                                _highlights.value.length,
-                          ),
-                  ),
-                  if (viewerController != null &&
-                      !_password.isPrompting &&
-                      !_searchActive)
-                    DocumentReadingStrip(
-                      controller: viewerController,
-                      visible: !_headerVisibility.visible,
-                      onTap: _headerVisibility.toggle,
-                    ),
-                  if (!_password.isPrompting && !_searchActive)
-                    DocumentViewerHeaderOverlay(
-                      visible: _headerVisibility.visible,
-                      topSafeArea: _quarterTurns == 0,
-                      edge: DocumentViewerBarEdge.bottom,
-                      onInteractionStart: _headerVisibility.beginInteraction,
-                      onInteractionEnd: _headerVisibility.endInteraction,
-                      child: DocumentViewerBottomBar(
-                        controller: viewerController,
-                        onOpenNavigator: _showNavigator,
-                        onOpenSections: _showSections,
-                        onOpenView: _openViewSheet,
-                        onOpenPageJump: _openPageJump,
-                        bookmarkPages: [
-                          for (final bookmark in _bookmarks.value)
-                            bookmark.pageNumber,
-                        ],
-                        pageReturn: viewerController == null
-                            ? null
-                            : DocumentPageReturn(
-                                trail: _trail,
-                                onReturn: viewerController.returnToPrevious,
-                              ),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),
         ),
-        if (_password.isPrompting)
-          Positioned.fill(
-            child: DocumentPasswordPrompt(
-              incorrect: _password.incorrect,
-              controller: _passwordController,
-              onCancel: () => _resolvePassword(null),
-              onUnlock: () => _resolvePassword(_passwordController.text),
+        if (!_searchActive &&
+            !_password.isPrompting &&
+            !_paged &&
+            !layout.isWide &&
+            DocumentFastScroller.suits(fastScrollPages))
+          Positioned(
+            top: AppHeader.height + AppSpacing.sm,
+            bottom: _fastScrollBottomInset,
+            right: 0,
+            width: DocumentFastScroller.width,
+            child: SafeArea(
+              left: false,
+              right: false,
+              child: DocumentFastScroller(
+                pages: fastScrollPages!,
+                activity: _scrollActivity,
+              ),
+            ),
+          ),
+        DocumentViewerHeaderOverlay(
+          visible: _headerVisibility.visible,
+          topSafeArea: _quarterTurns == 0,
+          onInteractionStart: _headerVisibility.beginInteraction,
+          onInteractionEnd: _headerVisibility.endInteraction,
+          maxWidth: layout.headerWidth,
+          child: _searchActive
+              ? AppCapsuleSurface(
+                  child: DocumentViewerSearchBar(
+                    controller: _searchController,
+                    session: viewerController?.search,
+                    onClose: _closeSearch,
+                  ),
+                )
+              : DocumentViewerToolbar(
+                  file: file,
+                  title: title,
+                  viewerController: viewerController,
+                  onSearch: _openSearch,
+                  onScreenshot: _captureScreenshot,
+                  isBookmarked:
+                      currentPage != null &&
+                      _bookmarks.isBookmarked(currentPage),
+                  onToggleBookmark: _toggleBookmark,
+                  onShowPages: () => _showNavigator(DocumentNavigatorTab.pages),
+                  onMenuOpenChanged: _onMenuOpenChanged,
+                  onExportNotes:
+                      DocumentNotesExport.hasContent(
+                        _bookmarks.value,
+                        _highlights.value,
+                      )
+                      ? () => _exportNotes(title)
+                      : null,
+                  notesCount:
+                      _bookmarks.value.length + _highlights.value.length,
+                ),
+        ),
+        if (viewerController != null &&
+            !_password.isPrompting &&
+            !_searchActive)
+          DocumentReadingStrip(
+            controller: viewerController,
+            visible: !_headerVisibility.visible,
+            onTap: _headerVisibility.toggle,
+          ),
+        if (barsShown && layout.isWide)
+          DocumentViewerRail(
+            visible: _headerVisibility.visible,
+            controller: viewerController,
+            actions: actions,
+            onInteractionStart: _headerVisibility.beginInteraction,
+            onInteractionEnd: _headerVisibility.endInteraction,
+          ),
+        if (barsShown && layout.isWide && pageReturn != null)
+          Positioned(
+            left: 0,
+            bottom: 0,
+            width: layout.headerWidth,
+            child: AppFade(
+              visible: _headerVisibility.visible,
+              child: SafeArea(
+                right: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: pageReturn,
+                ),
+              ),
+            ),
+          ),
+        if (barsShown && !layout.isWide)
+          DocumentViewerHeaderOverlay(
+            visible: _headerVisibility.visible,
+            topSafeArea: _quarterTurns == 0,
+            edge: DocumentViewerBarEdge.bottom,
+            onInteractionStart: _headerVisibility.beginInteraction,
+            onInteractionEnd: _headerVisibility.endInteraction,
+            child: DocumentViewerBottomBar(
+              controller: viewerController,
+              actions: actions,
+              bookmarkPages: [
+                for (final bookmark in _bookmarks.value) bookmark.pageNumber,
+              ],
+              pageReturn: pageReturn,
             ),
           ),
       ],

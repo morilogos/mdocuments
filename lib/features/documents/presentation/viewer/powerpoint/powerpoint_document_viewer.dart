@@ -5,6 +5,7 @@ import 'package:reader_documents/features/documents/data/models/document_outline
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
 import '../common/document_selection_area.dart';
+import '../common/document_zoom_toggle.dart';
 
 /// Native, on-device viewer for legacy PowerPoint and PowerPoint Open XML.
 class PowerPointDocumentViewer extends DocumentViewer {
@@ -268,6 +269,15 @@ class _PowerPointController extends DocumentViewerController
   @override
   Future<void> setZoom(double zoom) async =>
       office.setZoom(ZoomLevel.percent(zoom));
+  @override
+  Future<void> toggleZoomAt(Offset focus) async => office.setZoom(
+    office.zoom.level is ZoomFitWidth
+        ? ZoomLevel.percent(
+            (zoom * DocumentZoomToggle.factor).clamp(minZoom, maxZoom),
+          )
+        : ZoomLevel.fitWidth,
+    focalPoint: focus,
+  );
   @override
   void dispose() {
     office.currentPartListenable.removeListener(notifyListeners);

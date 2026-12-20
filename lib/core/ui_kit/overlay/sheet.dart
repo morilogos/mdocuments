@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/graphics_mode.dart';
+import '../tokens/app_spacing.dart';
+import '../layout/app_viewport.dart';
 import 'barrier.dart';
 import 'edge.dart';
 import 'modal_route.dart';
@@ -24,9 +26,10 @@ abstract final class AppSheet {
     String? dismissLabel,
   }) => _push(
     context,
+    content: builder,
     barrierVariant: barrierVariant,
     dismissLabel: dismissLabel,
-    builder: (context) => _DraggableSheet(
+    bottom: (context) => _DraggableSheet(
       initialSize: initialSize,
       minSize: minSize,
       maxSize: maxSize,
@@ -41,25 +44,70 @@ abstract final class AppSheet {
     String? dismissLabel,
   }) => _push(
     context,
+    content: builder,
     barrierVariant: barrierVariant,
     dismissLabel: dismissLabel,
-    builder: (context) => _ContentSheet(builder: builder),
+    bottom: (context) => _ContentSheet(builder: builder),
   );
 
   static Future<T?> _push<T>(
     BuildContext context, {
-    required WidgetBuilder builder,
+    required AppSheetBuilder content,
+    required WidgetBuilder bottom,
     AppBarrierVariant? barrierVariant,
     String? dismissLabel,
   }) {
     HapticFeedback.lightImpact();
+    final side = AppViewport.isShortLandscape(MediaQuery.sizeOf(context));
     return Navigator.of(context).push(
       AppModalRoute<T>(
-        placement: AppModalPlacement.bottom,
+        placement: side ? AppModalPlacement.end : AppModalPlacement.bottom,
         tokens: context.tokens,
         barrier: AppBarrier.resolve(context, barrierVariant),
         dismissLabel: dismissLabel,
-        builder: (context) => _KeyboardAware(child: builder(context)),
+        builder: (context) => _KeyboardAware(
+          child: side ? _SideSheet(builder: content) : bottom(context),
+        ),
+      ),
+    );
+  }
+}
+
+class _SideSheet extends StatefulWidget {
+  const _SideSheet({required this.builder});
+
+  static const _width = 400.0;
+  static const _maxShare = 0.5;
+
+  final AppSheetBuilder builder;
+
+  @override
+  State<_SideSheet> createState() => _SideSheetState();
+}
+
+class _SideSheetState extends State<_SideSheet> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width * _SideSheet._maxShare;
+    return Align(
+      alignment: Alignment.centerRight,
+      child: SizedBox(
+        width: width < _SideSheet._width ? width : _SideSheet._width,
+        child: SheetSurface(
+          side: AppEdge.right,
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: widget.builder(context, _controller),
+          ),
+        ),
       ),
     );
   }

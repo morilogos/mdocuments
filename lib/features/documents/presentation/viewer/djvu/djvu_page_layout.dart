@@ -59,17 +59,17 @@ final class DjvuPageLayout {
     if (pages.isEmpty) return null;
     final extent = visible.width * share;
     return (
-      first: spread.indexAt(visible.left - extent),
-      last: spread.indexAt(visible.right + extent),
+      first: spread.firstPageOf(spread.slotAt(visible.left - extent)),
+      last: spread.lastPageOf(spread.slotAt(visible.right + extent)),
     );
   }
 
-  int pageAtPoint(Offset point) =>
-      spread?.indexAt(point.dx) ?? pageAt(point.dy);
+  int pageAtPoint(Offset point) => spread?.pageAt(point.dx) ?? pageAt(point.dy);
 
-  int readingPage(Rect visible, double line) =>
-      spread?.indexAt(visible.center.dx) ??
-      pageAt(visible.top + visible.height * line);
+  int readingPage(Rect visible, double line) => switch (spread) {
+    final spread? => spread.firstPageOf(spread.slotAt(visible.center.dx)),
+    null => pageAt(visible.top + visible.height * line),
+  };
 
   ({int first, int last})? pagesBetween(double top, double bottom) {
     if (pages.isEmpty || bottom < top) return null;

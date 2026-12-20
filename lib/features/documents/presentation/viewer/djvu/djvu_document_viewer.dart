@@ -60,10 +60,10 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer>
   /// Upper bound on one whole-page image, about 32 MB of RGBA.
   static const _maxRenderPixels = 8 * 1024 * 1024;
 
-  late final _slide = AnimationController(
-    vsync: this,
-    duration: PageSwipe.duration,
-  )..addListener(_onSlide);
+  late final _slide =
+      AnimationController(vsync: this, duration: PageSwipe.duration)
+        ..addListener(_onSlide)
+        ..addStatusListener(_onSlideStatus);
   Matrix4Tween? _slideTween;
 
   DjvuDocument? _document;
@@ -103,6 +103,7 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer>
         _controller = DjvuDocumentViewerController(
           document: document,
           onPageChanged: widget.onPageChanged,
+          animateTo: _animateTo,
         )..addListener(_onControllerChanged);
       });
     } catch (error, stack) {
@@ -136,10 +137,12 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer>
 
   void _onControllerChanged() {
     // Page and zoom changes from the toolbar arrive without a gesture.
-    final controller = _controller!;
-    if (!_gestureActive && controller.zoom != _renderZoom) {
-      setState(() => _renderZoom = controller.zoom);
-    }
+    if (!_gestureActive && !_slide.isAnimating) _syncRenderZoom();
+  }
+
+  void _syncRenderZoom() {
+    final zoom = _controller?.zoom ?? 1;
+    if (zoom != _renderZoom) setState(() => _renderZoom = zoom);
   }
 
   void _onInteractionStart(ScaleStartDetails details) {
@@ -149,8 +152,7 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer>
 
   void _onInteractionEnd(ScaleEndDetails details) {
     _gestureActive = false;
-    final zoom = _controller?.zoom ?? 1;
-    if (zoom != _renderZoom) setState(() => _renderZoom = zoom);
+    _syncRenderZoom();
     if (widget.paged) _snapToPage(details.velocity.pixelsPerSecond.dx);
   }
 
@@ -173,13 +175,18 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer>
     );
   }
 
-  void _slideTo(int index) {
-    final controller = _controller!;
+  void _slideTo(int index) => _animateTo(_controller!.slotMatrix(index));
+
+  void _animateTo(Matrix4 target) {
     _slideTween = Matrix4Tween(
-      begin: controller.transform.value.clone(),
-      end: controller.slotMatrix(index),
+      begin: _controller!.transform.value.clone(),
+      end: target,
     );
     _slide.forward(from: 0);
+  }
+
+  void _onSlideStatus(AnimationStatus status) {
+    if (status.isCompleted && mounted) _syncRenderZoom();
   }
 
   void _onSlide() {

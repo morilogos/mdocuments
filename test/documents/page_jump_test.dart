@@ -287,4 +287,32 @@ void main() {
       expect(viewer.page, 128);
     },
   );
+
+  test('the trail wrapper keeps chapter navigation of text books', () {
+    final viewer = _SectionedViewer();
+    final trail = DocumentPageTrail();
+    addTearDown(trail.dispose);
+
+    expect(
+      TrailedViewerController(viewer, trail).sectionNavigation,
+      same(viewer),
+    );
+  });
+}
+
+class _SectionedViewer extends DocumentViewerController
+    implements DocumentSectionNavigation {
+  @override
+  DocumentSectionNavigation get sectionNavigation => this;
+
+  @override
+  List<DocumentSection> get sections => const [
+    DocumentSection(title: 'Chapter 1', depth: 1),
+  ];
+
+  @override
+  int? get currentSection => 0;
+
+  @override
+  Future<void> goToSection(int index) async {}
 }

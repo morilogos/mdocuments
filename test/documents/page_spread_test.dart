@@ -21,6 +21,24 @@ void main() {
     expect(spread.pages[1].width, closeTo(spread.slot.width, 1e-9));
   });
 
+  test('a landscape viewport pairs pages after a single cover', () {
+    final spread = DocumentPageSpread.fit(
+      pageSizes: List.filled(6, const Size(600, 800)),
+      viewport: const Size(800, 400),
+      padding: 0,
+    );
+
+    expect(spread.slotCount, 4);
+    expect([for (var s = 0; s < 4; s++) spread.firstPageOf(s)], [0, 1, 3, 5]);
+    expect(spread.slotOf(4), 2);
+    final middle = spread.slot.width / 2;
+    expect(spread.pages[0].left, closeTo(middle, 1e-9));
+    expect(spread.pages[1].right, closeTo(spread.offsetOf(1) + middle, 1e-9));
+    expect(spread.pages[2].left, closeTo(spread.offsetOf(1) + middle, 1e-9));
+    expect(spread.pageAt(spread.offsetOf(1) + middle + 1), 2);
+    expect(spread.pages[5].right, closeTo(spread.offsetOf(3) + middle, 1e-9));
+  });
+
   test('a swipe settles on the page the reader aimed for', () {
     int settle(double position, double velocity) => PageSwipe.target(
       position: position,

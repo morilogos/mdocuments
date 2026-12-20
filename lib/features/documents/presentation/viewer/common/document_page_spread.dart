@@ -3,41 +3,79 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 
 final class DocumentPageSpread {
-  DocumentPageSpread._(this.slot, this.pages);
+  DocumentPageSpread._(this.slot, this.pages, this._slotStarts);
 
   factory DocumentPageSpread.fit({
     required List<Size> pageSizes,
     required Size viewport,
     double padding = 8,
   }) {
+    final paired = viewport.width > viewport.height && pageSizes.length > 1;
+    final columns = paired ? 2 : 1;
     final aspect = viewport.width / viewport.height;
     final content = pageSizes.fold(
       1.0,
-      (tallest, size) =>
-          math.max(tallest, math.max(size.height, size.width / aspect)),
+      (tallest, size) => math.max(
+        tallest,
+        math.max(size.height, size.width * columns / aspect),
+      ),
     );
     final room = math.max(1.0, viewport.height - padding * 2);
     final slotHeight = content * viewport.height / room;
     final slot = Size(slotHeight * aspect, slotHeight);
-    final inset = padding * slotHeight / viewport.height * 2;
-    final inner = Size(slot.width - inset, slot.height - inset);
-    return DocumentPageSpread._(slot, [
-      for (final (index, size) in pageSizes.indexed)
-        Alignment.center.inscribe(
-          size * math.min(inner.width / size.width, inner.height / size.height),
-          Offset(index * slot.width, 0) & slot,
-        ),
-    ]);
+    final inset = padding * slotHeight / viewport.height;
+    final starts = paired
+        ? [0, for (var page = 1; page < pageSizes.length; page += 2) page]
+        : [for (var page = 0; page < pageSizes.length; page++) page];
+    final cell = Size(
+      (slot.width - inset * 2) / columns,
+      slot.height - inset * 2,
+    );
+    final pages = List<Rect>.filled(pageSizes.length, Rect.zero);
+    for (final (index, first) in starts.indexed) {
+      final origin = Offset(index * slot.width + inset, inset);
+      for (final (page, column) in _placements(
+        first,
+        pageSizes.length,
+        paired,
+      )) {
+        final size = pageSizes[page];
+        final scale = math.min(
+          cell.width / size.width,
+          cell.height / size.height,
+        );
+        final alignment = !paired
+            ? Alignment.center
+            : column == 0
+            ? Alignment.centerRight
+            : Alignment.centerLeft;
+        pages[page] = alignment.inscribe(
+          size * scale,
+          origin + Offset(column * cell.width, 0) & cell,
+        );
+      }
+    }
+    return DocumentPageSpread._(slot, pages, starts);
+  }
+
+  static List<(int, int)> _placements(int first, int count, bool paired) {
+    if (!paired) return [(first, 0)];
+    if (first == 0) return [(0, 1)];
+    if (first + 1 < count) return [(first, 0), (first + 1, 1)];
+    return [(first, 0)];
   }
 
   final Size slot;
   final List<Rect> pages;
+  final List<int> _slotStarts;
 
   int get pageCount => pages.length;
 
-  int get lastIndex => math.max(0, pages.length - 1);
+  int get slotCount => _slotStarts.length;
 
-  Size get size => Size(slot.width * pages.length, slot.height);
+  int get lastSlot => math.max(0, slotCount - 1);
+
+  Size get size => Size(slot.width * slotCount, slot.height);
 
   DocumentPageSpread scaled(double factor) =>
       DocumentPageSpread._(slot * factor, [
@@ -48,11 +86,38 @@ final class DocumentPageSpread {
             page.right * factor,
             page.bottom * factor,
           ),
-      ]);
+      ], _slotStarts);
+
+  int slotOf(int page) {
+    var index = 0;
+    while (index < lastSlot && _slotStarts[index + 1] <= page) {
+      index++;
+    }
+    return index;
+  }
+
+  int firstPageOf(int slotIndex) => _slotStarts[slotIndex.clamp(0, lastSlot)];
+
+  int lastPageOf(int slotIndex) {
+    final index = slotIndex.clamp(0, lastSlot);
+    return index == lastSlot ? pageCount - 1 : _slotStarts[index + 1] - 1;
+  }
 
   double offsetOf(int index) => index * slot.width;
 
-  int indexAt(double x) => (x / slot.width).floor().clamp(0, lastIndex);
+  Offset centerOf(int index) =>
+      Offset(offsetOf(index) + slot.width / 2, slot.height / 2);
+
+  int slotAt(double x) => (x / slot.width).floor().clamp(0, lastSlot);
+
+  int pageAt(double x) {
+    final index = slotAt(x);
+    final last = lastPageOf(index);
+    for (var page = firstPageOf(index); page < last; page++) {
+      if (x < pages[page].right) return page;
+    }
+    return last;
+  }
 
   int settle({
     required double translation,
@@ -62,7 +127,7 @@ final class DocumentPageSpread {
     position: -translation,
     extent: slot.width * zoom,
     velocity: velocity,
-    pageCount: pageCount,
+    pageCount: slotCount,
   );
 }
 

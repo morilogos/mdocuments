@@ -247,8 +247,9 @@ class _QuickJump extends StatelessWidget {
     child: AppButton(
       variant: AppButtonVariant.secondary,
       size: AppButtonSize.sm,
+      flexibleChild: true,
       onPressed: onPressed,
-      child: Text(label, maxLines: 1),
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
     ),
   );
 }

@@ -59,6 +59,7 @@ abstract interface class DocumentZoomControls {
   double get minZoom;
   double get maxZoom;
   Future<void> setZoom(double zoom);
+  Future<void> toggleZoomAt(Offset focus);
 }
 
 /// Notifies the reader when any of its available capabilities change.

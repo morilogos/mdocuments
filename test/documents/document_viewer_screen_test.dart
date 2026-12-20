@@ -14,6 +14,7 @@ import 'package:reader_documents/features/documents/data/repositories/reading_of
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_context_menu.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_bottom_bar.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_header_overlay.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_rail.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/source_code/source_code_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,6 +76,52 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a phone on its side gets a side rail and side sheets', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view
+      ..physicalSize = const Size(844, 390)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('landscape_viewer_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final text = File('${dir.path}/notes.txt')
+      ..writeAsStringSync(List.filled(200, 'A line of text').join('\n'));
+    final file = DocumentFile(
+      path: text.path,
+      name: 'notes.txt',
+      type: DocumentType.plainText,
+      sizeBytes: text.lengthSync(),
+      modifiedAt: DateTime(2026),
+    );
+
+    await tester.runAsync(
+      () => pumpTestApp(
+        tester,
+        DocumentViewerScreen(file: file),
+        wrapApp: (app) => ProviderScope(child: app),
+      ),
+    );
+    await tester.runAsync(() async {
+      await tester.pump();
+      await tester.pump();
+      await tester
+          .widget<FutureBuilder<String>>(find.byType(FutureBuilder<String>))
+          .future;
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DocumentViewerRail), findsOneWidget);
+    expect(find.byType(DocumentViewerBottomBar), findsNothing);
+    expect(find.bySemanticsLabel('Rotate'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('View'));
+    await tester.pumpAndSettle();
+    final sheet = tester.getRect(find.text('Warm filter'));
+    expect(sheet.left, greaterThan(844 / 2));
   });
 
   testWidgets('Markdown renders and restores scroll progress after reopening', (
