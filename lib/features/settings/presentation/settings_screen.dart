@@ -2,8 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
-import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_hint.dart';
-import 'package:reader_documents/features/documents/presentation/actions/continue_reading_widget_commands.dart';
 import 'package:reader_documents/features/documents/presentation/actions/library_export.dart';
 import 'package:reader_documents/features/monitoring/presentation/monitoring_screen.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
@@ -16,8 +14,8 @@ import 'about_developer_screen.dart';
 import 'about_screen.dart';
 import 'appearance_screen.dart';
 import 'language_picker.dart';
+import 'native/native_capabilities_row.dart';
 import 'palette_settings_section.dart';
-import 'recent_shortcuts_hint.dart';
 import 'theme_mode_picker.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -85,71 +83,53 @@ class _SettingsGroups extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final notifier = ref.read(settingsProvider.notifier);
-    final tileHintVisible = ContinueReadingTileHint.visible(ref);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xl,
       children: [
-        if (RecentShortcutsHint.visible(ref)) const RecentShortcutsHint(),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: tileHintVisible ? AppSpacing.sm : AppSpacing.xl,
+        AppListGroup(
+          label: l10n.generalSectionTitle,
           children: [
-            AppListGroup(
-              label: l10n.generalSectionTitle,
-              children: [
-                AppListRow(
-                  title: l10n.languageSectionTitle,
-                  leading: AppIcons.languages,
-                  value: LanguagePicker(l10n).label(settings.language),
-                  chevron: true,
-                  onTap: () => _pickLanguage(context, ref),
-                ),
-                if (ref.watch(continueReadingWidgetPinnableProvider).value ==
-                    true)
-                  AppListRow(
-                    title: l10n.continueReadingWidgetTitle,
-                    subtitle: l10n.continueReadingWidgetSubtitle,
-                    leading: AppIcons.house,
-                    action: true,
-                    onTap: () => ContinueReadingWidgetCommands.pin(context),
-                  ),
-              ],
+            AppListRow(
+              title: l10n.languageSectionTitle,
+              leading: AppIcons.languages,
+              value: LanguagePicker(l10n).label(settings.language),
+              chevron: true,
+              onTap: () => _pickLanguage(context, ref),
             ),
-            if (tileHintVisible) const ContinueReadingTileHint(),
-            AppListGroup(
-              label: l10n.appearanceTitle,
-              children: [
-                AppListRow(
-                  title: l10n.themeTitle,
-                  leading: AppIcons.palette,
-                  value: PaletteSettingsSection.label(l10n, settings.palette),
-                  chevron: true,
-                  onTap: () => Navigator.of(context).push(
-                    AppPageRoute<void>(
-                      builder: (_) => const AppearanceScreen(),
-                    ),
-                  ),
-                ),
-                AppListRow(
-                  title: l10n.darkModeTitle,
-                  subtitle: ThemeModePicker(l10n).label(settings.themeMode),
-                  leading: AppIcons.moon,
-                  chevron: true,
-                  onTap: () => _pickThemeMode(context, ref),
-                ),
-                AppListRow(
-                  title: l10n.warmFilterTitle,
-                  subtitle: l10n.warmFilterHint,
-                  leading: AppIcons.lamp,
-                  onTap: notifier.toggleWarmReadingFilter,
-                  trailing: AppSwitch(
-                    value: settings.warmReadingFilter,
-                    onChanged: (_) => notifier.toggleWarmReadingFilter(),
-                  ),
-                ),
-              ],
+            if (NativeCapabilitiesRow.visible(ref))
+              const NativeCapabilitiesRow(),
+          ],
+        ),
+        AppListGroup(
+          label: l10n.appearanceTitle,
+          children: [
+            AppListRow(
+              title: l10n.themeTitle,
+              leading: AppIcons.palette,
+              value: PaletteSettingsSection.label(l10n, settings.palette),
+              chevron: true,
+              onTap: () => Navigator.of(context).push(
+                AppPageRoute<void>(builder: (_) => const AppearanceScreen()),
+              ),
+            ),
+            AppListRow(
+              title: l10n.darkModeTitle,
+              subtitle: ThemeModePicker(l10n).label(settings.themeMode),
+              leading: AppIcons.moon,
+              chevron: true,
+              onTap: () => _pickThemeMode(context, ref),
+            ),
+            AppListRow(
+              title: l10n.warmFilterTitle,
+              subtitle: l10n.warmFilterHint,
+              leading: AppIcons.lamp,
+              onTap: notifier.toggleWarmReadingFilter,
+              trailing: AppSwitch(
+                value: settings.warmReadingFilter,
+                onChanged: (_) => notifier.toggleWarmReadingFilter(),
+              ),
             ),
           ],
         ),

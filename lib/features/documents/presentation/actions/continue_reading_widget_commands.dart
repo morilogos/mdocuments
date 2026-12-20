@@ -1,13 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/continue_reading_tile.dart';
-
-final continueReadingWidgetPinnableProvider = FutureProvider<bool>(
-  (ref) => ContinueReadingTile.canPinWidget(),
-);
 
 abstract final class ContinueReadingWidgetCommands {
   static Future<void> pin(BuildContext context) async {
@@ -18,7 +13,7 @@ abstract final class ContinueReadingWidgetCommands {
       context: context,
       icon: AppIcons.info,
       variant: AppToastVariant.primary,
-      title: Text(l10n.continueReadingWidgetUnsupportedToast),
+      title: Text(l10n.continueReadingWidgetManualHint),
     );
   }
 }

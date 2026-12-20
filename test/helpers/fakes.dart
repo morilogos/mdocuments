@@ -1,6 +1,5 @@
 import 'package:reader_documents/core/storage/json_global_store.dart';
 import 'package:reader_documents/features/documents/application/providers/gesture_hint.dart';
-import 'package:reader_documents/features/documents/application/providers/recent_shortcuts_hint.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/repositories/favorites_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/page_count_repository.dart';
@@ -84,14 +83,6 @@ class FakeReadingOffsetRepository extends ReadingOffsetRepository {
 class FakeGestureHintRepository extends GestureHintRepository
     with FakeSeenFlag {
   FakeGestureHintRepository([this.initialSeen = false]);
-
-  @override
-  final bool initialSeen;
-}
-
-class FakeRecentShortcutsHintRepository extends RecentShortcutsHintRepository
-    with FakeSeenFlag {
-  FakeRecentShortcutsHintRepository([this.initialSeen = false]);
 
   @override
   final bool initialSeen;

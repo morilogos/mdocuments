@@ -3,6 +3,7 @@ package uz.freyzan.mdocumentsmanager
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.PowerManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -55,6 +56,8 @@ class MainActivity : FlutterActivity() {
             "totalMemoryBytes" to memory.totalMem,
             "lowRamDevice" to activityManager.isLowRamDevice,
             "powerSaveMode" to power.isPowerSaveMode,
+            "androidSdk" to Build.VERSION.SDK_INT,
+            "androidRelease" to Build.VERSION.RELEASE,
         )
     }
 
