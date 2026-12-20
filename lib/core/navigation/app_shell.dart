@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/notifications/presentation/notifications_bell.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_selection_aware_header.dart';
@@ -53,6 +54,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             onMenuTap: () => AppSideMenu.show(context, ref),
             menuLabel: l10n.menuTitle,
             actions: [
+              const NotificationsBellButton(),
               AppIconButton(
                 icon: AppIcons.plus,
                 semanticsLabel: l10n.importDocument,

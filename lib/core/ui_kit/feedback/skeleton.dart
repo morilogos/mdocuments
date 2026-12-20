@@ -3,6 +3,39 @@ import 'package:flutter/widgets.dart';
 import '../tokens/app_spacing.dart';
 import '../theme/app_tokens.dart';
 
+mixin _LoopingAnimation<T extends StatefulWidget>
+    on State<T>, SingleTickerProviderStateMixin<T> {
+  late final AnimationController loop = AnimationController(
+    vsync: this,
+    duration: loopDuration,
+    value: restingValue,
+  );
+
+  Duration get loopDuration;
+  double get restingValue => 0;
+  bool get reverses => false;
+
+  bool get animates => context.tokens.motion.loops;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (animates && !loop.isAnimating) {
+      loop.repeat(reverse: reverses);
+    } else if (!animates && loop.isAnimating) {
+      loop
+        ..stop()
+        ..value = restingValue;
+    }
+  }
+
+  @override
+  void dispose() {
+    loop.dispose();
+    super.dispose();
+  }
+}
+
 class AppPulse extends StatefulWidget {
   const AppPulse({required this.child, this.minOpacity = 0.45, super.key});
 
@@ -14,35 +47,19 @@ class AppPulse extends StatefulWidget {
 }
 
 class _AppPulseState extends State<AppPulse>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-    value: 1,
-  );
+    with SingleTickerProviderStateMixin, _LoopingAnimation {
+  @override
+  Duration get loopDuration => const Duration(milliseconds: 1200);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final animate = context.tokens.motion.loops;
-    if (animate && !_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    } else if (!animate && _controller.isAnimating) {
-      _controller
-        ..stop()
-        ..value = 1;
-    }
-  }
+  double get restingValue => 1;
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  bool get reverses => true;
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-    opacity: _controller.drive(Tween(begin: widget.minOpacity, end: 1.0)),
+    opacity: loop.drive(Tween(begin: widget.minOpacity, end: 1.0)),
     child: widget.child,
   );
 }
@@ -239,4 +256,65 @@ class _LineBarsPainter extends CustomPainter {
   @override
   bool shouldRepaint(_LineBarsPainter old) =>
       old.lines != lines || old.color != color || old.radius != radius;
+}
+
+class AppShimmer extends StatefulWidget {
+  const AppShimmer({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<AppShimmer> createState() => _AppShimmerState();
+}
+
+class _AppShimmerState extends State<AppShimmer>
+    with SingleTickerProviderStateMixin, _LoopingAnimation {
+  static const _band = 0.45;
+
+  @override
+  Duration get loopDuration => const Duration(milliseconds: 1600);
+
+  @override
+  Widget build(BuildContext context) {
+    final glow = context.tokens.palette.sheet;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        widget.child,
+        if (animates)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: loop,
+                builder: (context, _) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: const Alignment(-1, -0.3),
+                      end: const Alignment(1, 0.3),
+                      colors: [
+                        glow.withValues(alpha: 0),
+                        glow.withValues(alpha: _band),
+                        glow.withValues(alpha: 0),
+                      ],
+                      stops: const [0.4, 0.5, 0.6],
+                      transform: _SlideGradient(loop.value * 3 - 1.5),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SlideGradient extends GradientTransform {
+  const _SlideGradient(this.shift);
+
+  final double shift;
+
+  @override
+  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) =>
+      Matrix4.translationValues(bounds.width * shift, 0, 0);
 }

@@ -4,7 +4,7 @@ import '../theme/app_tokens.dart';
 import '../theme/graphics_mode.dart';
 import 'barrier.dart';
 
-enum AppModalPlacement { center, bottom }
+enum AppModalPlacement { center, bottom, end }
 
 class AppModalRoute<T> extends PopupRoute<T> {
   AppModalRoute({
@@ -78,6 +78,13 @@ class AppModalRoute<T> extends PopupRoute<T> {
           AppModalPlacement.bottom => SlideTransition(
             position: Tween(
               begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+          AppModalPlacement.end => SlideTransition(
+            position: Tween(
+              begin: const Offset(1, 0),
               end: Offset.zero,
             ).animate(curved),
             child: child,

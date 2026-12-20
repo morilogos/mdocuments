@@ -3,4 +3,15 @@
     <string name="continue_reading_tile_label">Продолжить чтение</string>
     <string name="continue_reading_tile_subtitle">Последний документ</string>
     <string name="continue_reading_tile_empty">Документ ещё не открыт</string>
+    <string name="continue_reading_widget_description">Текущая книга — в одно касание</string>
+    <string name="continue_reading_widget_read">Читать</string>
+    <string name="continue_reading_widget_open_app">Открыть приложение</string>
+    <string name="continue_reading_widget_missing">Файл удалён или перемещён</string>
+    <string name="continue_reading_widget_page_of">стр. %1$d из %2$d</string>
+    <string name="continue_reading_widget_page">стр. %1$d</string>
+    <string name="continue_reading_widget_percent">прочитано %1$d%%</string>
+    <string name="continue_reading_widget_empty_title">Пока нечего продолжать</string>
+    <string name="continue_reading_widget_empty_body">Откройте документ — он появится здесь</string>
+    <string name="continue_reading_widget_preview_title">Ваша книга</string>
+    <string name="continue_reading_widget_preview_meta">стр. 34 из 210</string>
 </resources>

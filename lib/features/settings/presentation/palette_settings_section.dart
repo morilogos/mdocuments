@@ -18,12 +18,18 @@ class PaletteSettingsSection extends StatelessWidget {
       switch (family) {
         AppPaletteFamily.monochrome => l10n.paletteMonochrome,
         AppPaletteFamily.ink => l10n.paletteInk,
+        AppPaletteFamily.emerald => l10n.paletteEmerald,
+        AppPaletteFamily.terracotta => l10n.paletteTerracotta,
+        AppPaletteFamily.violet => l10n.paletteViolet,
       };
 
   static String _themes(AppLocalizations l10n, AppPaletteFamily family) =>
       switch (family) {
         AppPaletteFamily.monochrome => l10n.paletteMonochromeThemes,
         AppPaletteFamily.ink => l10n.paletteInkThemes,
+        AppPaletteFamily.emerald => l10n.paletteEmeraldThemes,
+        AppPaletteFamily.terracotta => l10n.paletteTerracottaThemes,
+        AppPaletteFamily.violet => l10n.paletteVioletThemes,
       };
 
   @override

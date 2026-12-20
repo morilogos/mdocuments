@@ -118,6 +118,13 @@ void main() {
     expect(controller!.zoomControls!.zoom, controller!.zoomControls!.maxZoom);
     await controller!.zoomControls!.setZoom(0);
     expect(controller!.zoomControls!.zoom, controller!.zoomControls!.minZoom);
+
+    await controller!.zoomControls!.toggleZoomAt(const Offset(100, 100));
+    await tester.pumpAndSettle();
+    expect(controller!.zoomControls!.zoom, 2.5);
+    await controller!.zoomControls!.toggleZoomAt(const Offset(100, 100));
+    await tester.pumpAndSettle();
+    expect(controller!.zoomControls!.zoom, controller!.zoomControls!.minZoom);
   });
 
   testWidgets('searches the text layer and scrolls to each match', (

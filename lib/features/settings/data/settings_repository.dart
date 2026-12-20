@@ -16,6 +16,7 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
   static const _paletteKey = 'settings.palette';
   static const _documentPreviewsKey = 'settings.documentPreviews';
   static const _cornersKey = 'settings.corners';
+  static const _pageFlowKey = 'settings.pageFlow';
 
   @override
   Future<AppSettings> readFields(SharedPreferences prefs) async {
@@ -51,6 +52,11 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
       orElse: () => AppSettings.defaults.corners,
     );
 
+    final pageFlow = DocumentPageFlow.values.firstWhere(
+      (flow) => flow.name == prefs.getString(_pageFlowKey),
+      orElse: () => AppSettings.defaults.pageFlow,
+    );
+
     return AppSettings(
       themeMode: themeMode,
       language: language,
@@ -60,6 +66,7 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
       palette: palette,
       documentPreviews: documentPreviews,
       corners: corners,
+      pageFlow: pageFlow,
     );
   }
 
@@ -89,5 +96,6 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
     await prefs.setString(_paletteKey, settings.palette.name);
     await prefs.setString(_documentPreviewsKey, settings.documentPreviews.name);
     await prefs.setString(_cornersKey, settings.corners.name);
+    await prefs.setString(_pageFlowKey, settings.pageFlow.name);
   }
 }

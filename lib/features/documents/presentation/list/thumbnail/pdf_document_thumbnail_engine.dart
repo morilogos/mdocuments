@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -10,6 +12,27 @@ final class PdfDocumentThumbnailEngine implements DocumentThumbnailEngine {
 
   static const _qualityDpi = 96.0;
   static const _performanceDpi = 48.0;
+
+  static Future<ui.Image?> renderFirstPage(String path, int width) async {
+    final document = await PdfDocument.openFile(path);
+    try {
+      final page = document.pages.firstOrNull;
+      if (page == null) return null;
+      final rendered = await page.render(
+        fullWidth: width.toDouble(),
+        fullHeight: width * page.height / page.width,
+        backgroundColor: 0xffffffff,
+      );
+      if (rendered == null) return null;
+      try {
+        return await rendered.createImage();
+      } finally {
+        rendered.dispose();
+      }
+    } finally {
+      await document.dispose();
+    }
+  }
 
   @override
   Widget build(BuildContext context, DocumentFile file, {bool preview = true}) {

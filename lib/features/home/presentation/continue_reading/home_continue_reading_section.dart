@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
-import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_hint.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../home_section_error_banner.dart';
@@ -17,21 +15,13 @@ class HomeContinueReadingSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final tileHintVisible = ContinueReadingTileHint.visible(ref);
 
     return ref
         .watch(mostRecentDocumentProvider)
         .when(
           data: (file) => file == null
               ? const SizedBox.shrink()
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.sm,
-                  children: [
-                    HomeContinueReadingCard(file: file),
-                    if (tileHintVisible) const ContinueReadingTileHint(),
-                  ],
-                ),
+              : HomeContinueReadingCard(file: file),
           loading: () => const HomeContinueReadingSkeleton(),
           error: (error, _) => HomeSectionErrorBanner(
             message: l10n.documentsLoadError,

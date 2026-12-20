@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'doc/doc_text.dart';
+import 'fb2/fb2_reader.dart';
 import 'models/document_file.dart';
 import 'utf8_document_text.dart';
 
@@ -17,6 +18,7 @@ abstract final class DocumentImportValidator {
       DocumentType.sourceCode ||
       DocumentType.plainText => validateUtf8DocumentText,
       DocumentType.doc => validateDocDocument,
+      DocumentType.fb2 => Fb2Reader.validate,
       DocumentType.pdf ||
       DocumentType.docx ||
       DocumentType.powerpoint ||

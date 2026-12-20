@@ -9,6 +9,7 @@ import 'package:reader_documents/features/documents/data/models/document_file.da
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
 import 'package:reader_documents/features/documents/data/repositories/bookmarks_repository.dart';
 import 'package:reader_documents/core/storage/document_keys.dart';
+import 'package:reader_documents/features/documents/data/repositories/document_arrivals_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_origins_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_titles_repository.dart';
@@ -107,6 +108,10 @@ final documentTitlesRepositoryProvider = Provider<DocumentTitlesRepository>(
 
 final favoritesRepositoryProvider = Provider<FavoritesRepository>(
   (ref) => const FavoritesRepository(),
+);
+
+final documentArrivalsRepositoryProvider = Provider<DocumentArrivalsRepository>(
+  (ref) => const DocumentArrivalsRepository(),
 );
 
 final recentlyOpenedRepositoryProvider = Provider<RecentlyOpenedRepository>(
@@ -224,7 +229,9 @@ const recentDocumentsLimit = 4;
 
 final recentDocumentsProvider = Provider<AsyncValue<List<DocumentFile>>>((ref) {
   final documents = ref.watch(documentsProvider);
-  final recentlyOpened = ref.watch(recentlyOpenedProvider).value ?? const {};
+  final history = ref.watch(recentlyOpenedProvider);
+  if (!history.hasValue && !history.hasError) return const AsyncLoading();
+  final recentlyOpened = history.value ?? const {};
 
   return documents.whenData((files) {
     final opened =

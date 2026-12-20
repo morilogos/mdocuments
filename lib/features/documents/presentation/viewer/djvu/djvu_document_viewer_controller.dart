@@ -5,6 +5,7 @@ import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart
 import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
 import 'package:reader_documents/features/documents/data/models/document_rect.dart';
 
+import '../common/document_zoom_toggle.dart';
 import '../common/text_search_session.dart';
 import '../contract/document_viewer_controller.dart';
 import 'djvu_page_image.dart';
@@ -20,6 +21,7 @@ class DjvuDocumentViewerController extends DocumentViewerController
   DjvuDocumentViewerController({
     required this.document,
     required this.onPageChanged,
+    this.animateTo,
   }) {
     transform.addListener(_onTransformChanged);
     search.addListener(notifyListeners);
@@ -34,6 +36,7 @@ class DjvuDocumentViewerController extends DocumentViewerController
   final DjvuDocument document;
   final ValueChanged<int?> onPageChanged;
   final transform = TransformationController();
+  final ValueChanged<Matrix4>? animateTo;
 
   DjvuPageLayout? _layout;
   Size _viewport = Size.zero;
@@ -93,7 +96,10 @@ class DjvuDocumentViewerController extends DocumentViewerController
         : _readingAnchor(previous);
     _layout = layout;
     _viewport = viewport;
-    if (anchor != null) {
+    final spread = layout.spread;
+    if (anchor != null && spread != null) {
+      transform.value = slotMatrix(spread.slotOf(anchor.$1));
+    } else if (anchor != null) {
       final (index, fraction) = anchor;
       final page = layout.pages[index];
       _setTranslation(
@@ -110,6 +116,11 @@ class DjvuDocumentViewerController extends DocumentViewerController
     final layout = _layout;
     if (layout == null || layout.pageCount == 0) return;
     final index = (pageNumber - 1).clamp(0, layout.pageCount - 1);
+    final spread = layout.spread;
+    if (spread != null) {
+      transform.value = slotMatrix(spread.slotOf(index));
+      return;
+    }
     final margin = layout.pages.first.top;
     _setTranslation(
       transform.value.getTranslation().x,
@@ -138,7 +149,7 @@ class DjvuDocumentViewerController extends DocumentViewerController
   int? pageAt(Offset documentPoint) {
     final layout = _layout;
     if (layout == null || layout.pageCount == 0) return null;
-    final index = layout.pageAt(documentPoint.dy);
+    final index = layout.pageAtPoint(documentPoint);
     final page = layout.pages[index];
     return page.inflate(page.width * 0.02).contains(documentPoint)
         ? index + 1
@@ -193,15 +204,35 @@ class DjvuDocumentViewerController extends DocumentViewerController
   }
 
   @override
-  Future<void> setZoom(double zoom) async {
-    final target = zoom.clamp(minZoom, maxZoom).toDouble();
-    final scale = this.zoom;
+  Future<void> setZoom(double zoom) async => transform.value = zoomMatrix(
+    _viewport.center(Offset.zero),
+    zoom.clamp(minZoom, maxZoom).toDouble(),
+  );
+
+  @override
+  Future<void> toggleZoomAt(Offset focus) async {
+    final target = DocumentZoomToggle.next(
+      zoom: zoom,
+      fit: minZoom,
+      max: maxZoom,
+    );
+    final slot = currentSlot;
+    final matrix = target == minZoom && slot != null
+        ? slotMatrix(slot, scale: target)
+        : zoomMatrix(focus, target);
+    final animateTo = this.animateTo;
+    if (animateTo == null) {
+      transform.value = matrix;
+    } else {
+      animateTo(matrix);
+    }
+  }
+
+  Matrix4 zoomMatrix(Offset focus, double scale) {
     final translation = transform.value.getTranslation();
-    final centre = _viewport.center(Offset.zero);
-    // The document point under the viewport centre stays there.
-    final focus = (centre - Offset(translation.x, translation.y)) / scale;
-    final moved = centre - focus * target;
-    _setTranslation(moved.dx, moved.dy, target);
+    final point = (focus - Offset(translation.x, translation.y)) / zoom;
+    final moved = focus - point * scale;
+    return _matrix(moved.dx, moved.dy, scale);
   }
 
   @override
@@ -224,18 +255,34 @@ class DjvuDocumentViewerController extends DocumentViewerController
   /// The page under the reading line and how far down it the line is.
   (int, double) _readingAnchor(DjvuPageLayout layout) {
     final visible = visibleRect;
-    final y = visible.top + visible.height * _readingLine;
-    final index = layout.pageAt(y);
+    final index = layout.readingPage(visible, _readingLine);
     final page = layout.pages[index];
     final fraction = ((visible.top - page.top) / page.height).clamp(0.0, 1.0);
     return (index, fraction);
   }
 
-  void _setTranslation(double x, double y, double scale) {
+  int? get currentSlot {
+    final layout = _layout;
+    final spread = layout?.spread;
+    if (spread == null || _viewport.isEmpty) return null;
+    return spread.slotAt(visibleRect.center.dx);
+  }
+
+  Matrix4 slotMatrix(int index, {double? scale}) {
+    final spread = _layout!.spread!;
+    final slot = index.clamp(0, spread.lastSlot);
+    final target = scale ?? zoom;
+    return _matrix(-spread.offsetOf(slot) * target, 0, target);
+  }
+
+  void _setTranslation(double x, double y, double scale) =>
+      transform.value = _matrix(x, y, scale);
+
+  Matrix4 _matrix(double x, double y, double scale) {
     final size = _layout?.size ?? Size.zero;
     final minX = math.min(0.0, _viewport.width - size.width * scale);
     final minY = math.min(0.0, _viewport.height - size.height * scale);
-    transform.value = Matrix4.identity()
+    return Matrix4.identity()
       ..translateByDouble(x.clamp(minX, 0.0), y.clamp(minY, 0.0), 0, 1)
       ..scaleByDouble(scale, scale, 1, 1);
   }
@@ -244,8 +291,7 @@ class DjvuDocumentViewerController extends DocumentViewerController
     final layout = _layout;
     if (layout != null && layout.pageCount > 0 && !_viewport.isEmpty) {
       final visible = visibleRect;
-      final page =
-          layout.pageAt(visible.top + visible.height * _readingLine) + 1;
+      final page = layout.readingPage(visible, _readingLine) + 1;
       if (page != _currentPage) {
         _currentPage = page;
         onPageChanged(page);

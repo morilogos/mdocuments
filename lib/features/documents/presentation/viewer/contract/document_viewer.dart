@@ -43,6 +43,7 @@ abstract class DocumentViewer extends StatefulWidget {
     required this.buildMagnifier,
     required this.buildErrorBanner,
     required this.buildLoadingBanner,
+    this.paged = false,
     super.key,
   });
 
@@ -57,4 +58,5 @@ abstract class DocumentViewer extends StatefulWidget {
   final DocumentMagnifierBuilder buildMagnifier;
   final DocumentErrorBannerBuilder buildErrorBanner;
   final DocumentLoadingBannerBuilder buildLoadingBanner;
+  final bool paged;
 }

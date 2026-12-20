@@ -19,6 +19,8 @@ import 'package:reader_documents/features/documents/data/device/device_documents
 import 'package:reader_documents/features/documents/data/repositories/document_origins_repository.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
 import 'package:reader_documents/features/documents/data/utf8_document_text.dart';
+import 'package:reader_documents/features/documents/data/models/document_freshness.dart';
+import 'package:reader_documents/features/documents/data/repositories/document_arrivals_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
 import 'package:reader_documents/features/documents/data/repositories/documents_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/highlights_repository.dart';
@@ -416,6 +418,55 @@ void main() {
     expect(await container.read(favoritesProvider.future), isEmpty);
     expect(await container.read(tagsProvider.future), isEmpty);
     expect(File(file.path).existsSync(), isFalse);
+  });
+
+  group('new documents', () {
+    late ProviderContainer container;
+
+    setUp(() async {
+      await prepareDocumentKeys();
+      container = ProviderContainer();
+      addTearDown(container.dispose);
+      await container.read(documentsProvider.future);
+    });
+
+    Future<DocumentFile> import(String name) async => container
+        .read(documentsProvider.notifier)
+        .import(
+          (await write(p.join(root.path, 'in', name), name)).path,
+          origin: const DocumentOrigin.device(),
+        );
+
+    bool isNew(DocumentFile file) =>
+        container.read(isNewDocumentProvider(file.path));
+
+    test('an imported document is new until it is opened', () async {
+      final file = await import('Fresh.pdf');
+      expect(isNew(file), isTrue);
+
+      await container
+          .read(recentlyOpenedProvider.notifier)
+          .markOpened(file.path);
+      await container
+          .read(documentArrivalsProvider.notifier)
+          .markSeen(file.path);
+      expect(isNew(file), isFalse);
+
+      await import('Fresh.pdf');
+      expect(isNew(file), isFalse);
+    });
+
+    test('a document stops being new after a week', () async {
+      final path = p.join(library, 'Old.pdf');
+      await const DocumentArrivalsRepository().save(
+        path,
+        DateTime.now().subtract(DocumentFreshness.window),
+      );
+      final fresh = container.refresh(documentArrivalsProvider.future);
+
+      expect(await fresh, isEmpty);
+      expect(await const DocumentArrivalsRepository().load(path), isNull);
+    });
   });
 
   group('removing documents', () {

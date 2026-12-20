@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/document_origin.dart';
+import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
+import 'package:reader_documents/features/notifications/data/notification_event.dart';
 
 import '../data/models/library_book.dart';
 import '../data/network/network_client.dart';
@@ -109,6 +111,11 @@ class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
           document: document,
         ),
       );
+      await ref
+          .read(notificationsProvider.notifier)
+          .post(
+            LibraryDocumentDownloaded(path: document.path, name: book.title),
+          );
       return document;
     } on NetworkCancelledException {
       _remove(key);

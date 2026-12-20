@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/providers/gesture_hint.dart';
-import 'package:reader_documents/features/documents/application/providers/recent_shortcuts_hint.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_gesture_hint_banner.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/features/settings/presentation/settings_screen.dart';
@@ -17,7 +16,6 @@ void main() {
 
   testWidgets('reset hints button clears seen gesture hint', (tester) async {
     final hint = FakeGestureHintRepository(true);
-    final shortcutsHint = FakeRecentShortcutsHintRepository(true);
 
     await pumpTestApp(
       tester,
@@ -25,9 +23,6 @@ void main() {
         overrides: [
           settingsProvider.overrideWith(TestSettingsNotifier.new),
           gestureHintRepositoryProvider.overrideWithValue(hint),
-          recentShortcutsHintRepositoryProvider.overrideWithValue(
-            shortcutsHint,
-          ),
         ],
         child: const SettingsScreen(),
       ),
@@ -41,7 +36,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(hint.seen, isFalse);
-    expect(shortcutsHint.seen, isFalse);
     expect(find.text('Hints will be shown again'), findsOneWidget);
   });
 

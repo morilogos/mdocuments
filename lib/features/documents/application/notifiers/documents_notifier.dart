@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/document_origin.dart';
 import 'package:reader_documents/features/documents/data/models/document_removal.dart';
+import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
 
 import '../providers/documents_providers.dart';
+import 'document_arrivals_notifier.dart';
 import 'document_titles_notifier.dart';
 import 'favorites_notifier.dart';
 import 'recently_opened_notifier.dart';
@@ -45,8 +47,15 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
     for (final uri in change.releasedUris) {
       await device.forgetOriginal(uri);
     }
+    await _recordArrival(file.path);
     await refresh();
     return file;
+  }
+
+  Future<void> _recordArrival(String path) async {
+    final opened = await ref.read(recentlyOpenedProvider.future);
+    if (opened.containsKey(path)) return;
+    await ref.read(documentArrivalsProvider.notifier).record(path);
   }
 
   Future<DocumentRemovalResult> remove(DocumentRemoval removal) async {
@@ -74,10 +83,14 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
         ..invalidate(pageCountProvider(path));
     }
     ref
+      ..invalidate(documentArrivalsProvider)
       ..invalidate(favoritesProvider)
       ..invalidate(tagsProvider)
       ..invalidate(recentlyOpenedProvider)
       ..invalidate(documentTitlesProvider);
+    await ref
+        .read(notificationsProvider.notifier)
+        .forgetDocuments(removal.paths);
     await refresh();
     return DocumentRemovalResult(keptOriginals: keptOriginals);
   }

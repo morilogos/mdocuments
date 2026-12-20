@@ -42,6 +42,9 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   Future<void> setCorners(AppCornerStyle corners) =>
       _update((settings) => settings.copyWith(corners: corners));
 
+  Future<void> setPageFlow(DocumentPageFlow pageFlow) =>
+      _update((settings) => settings.copyWith(pageFlow: pageFlow));
+
   Future<void> _update(
     AppSettings Function(AppSettings current) transform,
   ) async {

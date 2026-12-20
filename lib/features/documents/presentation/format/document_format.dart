@@ -21,6 +21,7 @@ typedef DocumentViewerOptions = ({
   DocumentMagnifierBuilder buildMagnifier,
   DocumentErrorBannerBuilder buildErrorBanner,
   DocumentLoadingBannerBuilder buildLoadingBanner,
+  bool paged,
 });
 
 /// The capabilities every readable document format must provide.

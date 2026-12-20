@@ -1,10 +1,13 @@
 import 'package:flutter/services.dart';
 
+import 'android_version.dart';
+
 final class DeviceProfile {
   const DeviceProfile({
     required this.totalMemoryBytes,
     required this.lowRamDevice,
     required this.powerSaveMode,
+    this.android,
   });
 
   static const unknown = DeviceProfile(
@@ -17,11 +20,19 @@ final class DeviceProfile {
     totalMemoryBytes: (map['totalMemoryBytes'] as num?)?.toInt(),
     lowRamDevice: map['lowRamDevice'] == true,
     powerSaveMode: map['powerSaveMode'] == true,
+    android: switch (map['androidSdk']) {
+      final num sdk => AndroidVersion(
+        sdk.toInt(),
+        release: map['androidRelease'] as String?,
+      ),
+      _ => null,
+    },
   );
 
   final int? totalMemoryBytes;
   final bool lowRamDevice;
   final bool powerSaveMode;
+  final AndroidVersion? android;
 }
 
 final class DeviceProfileSource {

@@ -3,4 +3,15 @@
     <string name="continue_reading_tile_label">O‘qishni davom ettirish</string>
     <string name="continue_reading_tile_subtitle">Oxirgi hujjat</string>
     <string name="continue_reading_tile_empty">Hali hujjat ochilmadi</string>
+    <string name="continue_reading_widget_description">Joriy kitob — bir teginishda</string>
+    <string name="continue_reading_widget_read">O‘qish</string>
+    <string name="continue_reading_widget_open_app">Ilovani ochish</string>
+    <string name="continue_reading_widget_missing">Fayl o‘chirilgan yoki ko‘chirilgan</string>
+    <string name="continue_reading_widget_page_of">%2$d dan %1$d-sahifa</string>
+    <string name="continue_reading_widget_page">%1$d-sahifa</string>
+    <string name="continue_reading_widget_percent">%1$d%% o‘qildi</string>
+    <string name="continue_reading_widget_empty_title">Hozircha davom ettiradigan narsa yo‘q</string>
+    <string name="continue_reading_widget_empty_body">Hujjatni oching — u shu yerda paydo bo‘ladi</string>
+    <string name="continue_reading_widget_preview_title">Kitobingiz</string>
+    <string name="continue_reading_widget_preview_meta">210 dan 34-sahifa</string>
 </resources>

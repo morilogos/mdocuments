@@ -15,6 +15,7 @@ import 'package:reader_documents/features/library/data/models/library_book.dart'
 import 'package:reader_documents/features/library/data/models/library_format.dart';
 import 'package:reader_documents/features/library/data/network/network_client.dart';
 import 'package:reader_documents/features/library/presentation/downloads/library_downloads_indicator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
 import 'library_fakes.dart';
@@ -54,6 +55,7 @@ void main() {
   late _RecordingDocumentsNotifier documents;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     temp = await Directory.systemTemp.createTemp('downloads');
     documents = _RecordingDocumentsNotifier();
   });

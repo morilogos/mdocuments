@@ -78,6 +78,7 @@ void main() {
                 buildMagnifier: (_, content, _) => content,
                 buildErrorBanner: _errorBanner,
                 buildLoadingBanner: (_) => const SizedBox.shrink(),
+                paged: false,
               ));
           return const SizedBox();
         },

@@ -41,17 +41,32 @@ abstract interface class DocumentScrollNavigation {
   void seekToReadingProgress(double fraction);
 }
 
+final class DocumentSection {
+  const DocumentSection({required this.title, required this.depth});
+
+  final String title;
+  final int depth;
+}
+
+abstract interface class DocumentSectionNavigation {
+  List<DocumentSection> get sections;
+  int? get currentSection;
+  Future<void> goToSection(int index);
+}
+
 abstract interface class DocumentZoomControls {
   double get zoom;
   double get minZoom;
   double get maxZoom;
   Future<void> setZoom(double zoom);
+  Future<void> toggleZoomAt(Offset focus);
 }
 
 /// Notifies the reader when any of its available capabilities change.
 abstract class DocumentViewerController extends ChangeNotifier {
   DocumentPageNavigation? get pageNavigation => null;
   DocumentScrollNavigation? get scrollNavigation => null;
+  DocumentSectionNavigation? get sectionNavigation => null;
   DocumentZoomControls? get zoomControls => null;
   DocumentSearchSession? get search => null;
 }

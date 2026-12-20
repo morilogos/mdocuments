@@ -10,6 +10,7 @@ import 'package:reader_documents/features/documents/data/models/document_page_te
 import 'package:reader_documents/features/documents/data/djvu/djvu_workers.dart';
 
 import '../common/document_loading_overlay.dart';
+import '../common/document_page_spread.dart';
 import '../contract/document_viewer.dart';
 import '../common/page_text_selection.dart';
 import 'djvu_document_viewer_controller.dart';
@@ -34,6 +35,7 @@ class DjvuDocumentViewer extends DocumentViewer {
     required super.buildMagnifier,
     required super.buildErrorBanner,
     required super.buildLoadingBanner,
+    super.paged,
     super.key,
   });
 
@@ -41,7 +43,8 @@ class DjvuDocumentViewer extends DocumentViewer {
   State<DjvuDocumentViewer> createState() => _DjvuDocumentViewerState();
 }
 
-class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
+class _DjvuDocumentViewerState extends State<DjvuDocumentViewer>
+    with SingleTickerProviderStateMixin {
   /// Pages this many viewport heights above and below the screen are
   /// decoded ahead of time.
   static const _cacheExtent = 0.75;
@@ -56,6 +59,12 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
 
   /// Upper bound on one whole-page image, about 32 MB of RGBA.
   static const _maxRenderPixels = 8 * 1024 * 1024;
+
+  late final _slide =
+      AnimationController(vsync: this, duration: PageSwipe.duration)
+        ..addListener(_onSlide)
+        ..addStatusListener(_onSlideStatus);
+  Matrix4Tween? _slideTween;
 
   DjvuDocument? _document;
   DjvuDocumentViewerController? _controller;
@@ -94,6 +103,7 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
         _controller = DjvuDocumentViewerController(
           document: document,
           onPageChanged: widget.onPageChanged,
+          animateTo: _animateTo,
         )..addListener(_onControllerChanged);
       });
     } catch (error, stack) {
@@ -121,23 +131,70 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
       ..dispose();
     _document?.close();
     _selection.dispose();
+    _slide.dispose();
     super.dispose();
   }
 
   void _onControllerChanged() {
     // Page and zoom changes from the toolbar arrive without a gesture.
-    final controller = _controller!;
-    if (!_gestureActive && controller.zoom != _renderZoom) {
-      setState(() => _renderZoom = controller.zoom);
-    }
+    if (!_gestureActive && !_slide.isAnimating) _syncRenderZoom();
   }
 
-  void _onInteractionStart(ScaleStartDetails details) => _gestureActive = true;
+  void _syncRenderZoom() {
+    final zoom = _controller?.zoom ?? 1;
+    if (zoom != _renderZoom) setState(() => _renderZoom = zoom);
+  }
+
+  void _onInteractionStart(ScaleStartDetails details) {
+    _gestureActive = true;
+    _slide.stop();
+  }
 
   void _onInteractionEnd(ScaleEndDetails details) {
     _gestureActive = false;
-    final zoom = _controller?.zoom ?? 1;
-    if (zoom != _renderZoom) setState(() => _renderZoom = zoom);
+    _syncRenderZoom();
+    if (widget.paged) _snapToPage(details.velocity.pixelsPerSecond.dx);
+  }
+
+  bool get _atFit {
+    final controller = _controller;
+    return controller != null &&
+        PageSwipe.atFit(controller.zoom, controller.minZoom);
+  }
+
+  void _snapToPage(double velocity) {
+    final controller = _controller;
+    final spread = _layout?.spread;
+    if (controller == null || spread == null || !_atFit) return;
+    _slideTo(
+      spread.settle(
+        translation: controller.transform.value.getTranslation().x,
+        zoom: controller.zoom,
+        velocity: velocity,
+      ),
+    );
+  }
+
+  void _slideTo(int index) => _animateTo(_controller!.slotMatrix(index));
+
+  void _animateTo(Matrix4 target) {
+    _slideTween = Matrix4Tween(
+      begin: _controller!.transform.value.clone(),
+      end: target,
+    );
+    _slide.forward(from: 0);
+  }
+
+  void _onSlideStatus(AnimationStatus status) {
+    if (status.isCompleted && mounted) _syncRenderZoom();
+  }
+
+  void _onSlide() {
+    final tween = _slideTween;
+    if (tween == null) return;
+    _controller?.transform.value = tween.transform(
+      Curves.easeOutCubic.transform(_slide.value),
+    );
   }
 
   /// Applies a new viewport after this frame: moving the transform during
@@ -188,12 +245,9 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final viewport = constraints.biggest;
-          final pages = _layout?.size.width == viewport.width
+          final pages = _fitsLayout(viewport)
               ? _layout!
-              : _layout = DjvuPageLayout.compute(
-                  pageSizes: document.pageSizes,
-                  viewportWidth: viewport.width,
-                );
+              : _layout = _computeLayout(document, viewport);
           if (viewport != _viewport) {
             _viewport = viewport;
             _scheduleGeometry(pages, viewport);
@@ -201,7 +255,7 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
 
           final viewer = GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _onTap,
+            onTapUp: (details) => _onTap(details.localPosition),
             onLongPressStart: _onLongPressStart,
             onLongPressMoveUpdate: _onLongPressMove,
             onLongPressEnd: (_) => _endPress(),
@@ -212,6 +266,9 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
               minScale: controller.minZoom,
               maxScale: controller.maxZoom,
               boundaryMargin: EdgeInsets.zero,
+              interactionEndFrictionCoefficient: PageSwipe.friction(
+                paged: widget.paged,
+              ),
               onInteractionStart: _onInteractionStart,
               onInteractionEnd: _onInteractionEnd,
               child: SizedBox.fromSize(
@@ -247,9 +304,33 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
     );
   }
 
-  void _onTap() {
+  bool _fitsLayout(Size viewport) => switch ((widget.paged, _layout)) {
+    (_, null) => false,
+    (true, final layout?) => layout.spread?.slot == viewport,
+    (false, final layout?) =>
+      layout.spread == null && layout.size.width == viewport.width,
+  };
+
+  DjvuPageLayout _computeLayout(DjvuDocument document, Size viewport) =>
+      widget.paged
+      ? DjvuPageLayout.paged(pageSizes: document.pageSizes, viewport: viewport)
+      : DjvuPageLayout.compute(
+          pageSizes: document.pageSizes,
+          viewportWidth: viewport.width,
+        );
+
+  void _onTap(Offset position) {
     if (_selection.value != null) {
       _selection.clear();
+      return;
+    }
+    final current = _controller?.currentSlot;
+    final viewport = _viewport;
+    final zone = viewport == null
+        ? PageTapZone.middle
+        : PageSwipe.zoneAt(position.dx, viewport.width);
+    if (widget.paged && current != null && _atFit && zone.step != 0) {
+      _slideTo(current + zone.step);
     } else {
       widget.onBackgroundTap();
     }
@@ -309,11 +390,7 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
     final visible = controller.layout == null
         ? Rect.fromLTWH(0, 0, layout.size.width, layout.size.width * 2)
         : controller.visibleRect;
-    final extent = visible.height * _cacheExtent;
-    final range = layout.pagesBetween(
-      visible.top - extent,
-      visible.bottom + extent,
-    );
+    final range = layout.pagesNear(visible, _cacheExtent);
     final tileArea = visible.inflate(visible.shortestSide * _tileExtent);
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     return Stack(

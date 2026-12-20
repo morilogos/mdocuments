@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 abstract final class AppFonts {
   static const sans = 'IBM Plex Sans';
   static const mono = 'JetBrains Mono';
+  static const serif = 'IBM Plex Serif';
 }
 
 abstract final class AppTextStyles {

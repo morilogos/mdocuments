@@ -1,19 +1,20 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 
 import 'document_selection_area.dart';
 import 'document_text_scrollbars.dart';
+import 'text_section_anchors.dart';
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
 
-class TextDocumentViewer extends StatefulWidget {
+class TextDocumentViewer<T> extends StatefulWidget {
   const TextDocumentViewer({
     required this.file,
     required this.buildContent,
-    this.readContent,
+    required this.readContent,
+    this.sectionsOf,
     this.contentWidth = 720,
     required this.initialReadingFraction,
     required this.onReadingFractionChanged,
@@ -26,8 +27,9 @@ class TextDocumentViewer extends StatefulWidget {
   });
 
   final DocumentFile file;
-  final Widget Function(BuildContext, String) buildContent;
-  final Future<String> Function(String path)? readContent;
+  final Widget Function(BuildContext, T) buildContent;
+  final Future<T> Function(String path) readContent;
+  final TextSectionAnchors? Function(T content)? sectionsOf;
   final double contentWidth;
   final double initialReadingFraction;
   final ValueChanged<double> onReadingFractionChanged;
@@ -38,20 +40,19 @@ class TextDocumentViewer extends StatefulWidget {
   final DocumentLoadingBannerBuilder buildLoadingBanner;
 
   @override
-  State<TextDocumentViewer> createState() => _TextDocumentViewerState();
+  State<TextDocumentViewer<T>> createState() => _TextDocumentViewerState<T>();
 }
 
-class _TextDocumentViewerState extends State<TextDocumentViewer> {
+class _TextDocumentViewerState<T> extends State<TextDocumentViewer<T>> {
   final _scroll = ScrollController(keepScrollOffset: false);
   late final _controller = _TextViewerController(_scroll);
-  late final Future<String> _content =
-      widget.readContent?.call(widget.file.path) ??
-      File(widget.file.path).readAsString();
+  late final Future<T> _content = widget.readContent(widget.file.path);
   bool _restoreScheduled = false;
 
-  void _scheduleRestore() {
+  void _scheduleRestore(T content) {
     if (_restoreScheduled) return;
     _restoreScheduled = true;
+    _controller.anchors = widget.sectionsOf?.call(content);
     final initialFraction = widget.initialReadingFraction;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
@@ -79,7 +80,7 @@ class _TextDocumentViewerState extends State<TextDocumentViewer> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<String>(
+  Widget build(BuildContext context) => FutureBuilder<T>(
     future: _content,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
@@ -92,7 +93,7 @@ class _TextDocumentViewerState extends State<TextDocumentViewer> {
       final content = snapshot.data;
       if (content == null) return widget.buildLoadingBanner(context);
 
-      _scheduleRestore();
+      _scheduleRestore(content);
       final palette = context.tokens.palette;
 
       return DocumentTextScrollbars(
@@ -141,10 +142,45 @@ class _TextDocumentViewerState extends State<TextDocumentViewer> {
 }
 
 class _TextViewerController extends DocumentViewerController
-    implements DocumentScrollNavigation {
+    implements DocumentScrollNavigation, DocumentSectionNavigation {
   _TextViewerController(this._scroll);
 
+  static const _revealDuration = Duration(milliseconds: 280);
+
   final ScrollController _scroll;
+  TextSectionAnchors? anchors;
+
+  @override
+  DocumentSectionNavigation? get sectionNavigation =>
+      anchors == null || anchors!.sections.isEmpty ? null : this;
+
+  @override
+  List<DocumentSection> get sections => anchors?.sections ?? const [];
+
+  double get _topInset {
+    if (!_scroll.hasClients) return AppHeader.height;
+    final context = _scroll.position.context.notificationContext;
+    final top = context == null ? 0.0 : MediaQuery.paddingOf(context).top;
+    return AppHeader.height + top;
+  }
+
+  @override
+  int? get currentSection => anchors?.sectionAbove(_topInset + AppSpacing.xl);
+
+  @override
+  Future<void> goToSection(int index) async {
+    final box = anchors?.contextOf(index)?.findRenderObject();
+    if (box is! RenderBox || !_scroll.hasClients) return;
+    final viewport = RenderAbstractViewport.of(box);
+    final target = viewport.getOffsetToReveal(box, 0).offset - _topInset;
+    final position = _scroll.position;
+    await _scroll.animateTo(
+      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+      duration: _revealDuration,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   double _progress = 0;
   bool _canSeek = false;
 

@@ -1,10 +1,10 @@
+export 'notifiers/document_arrivals_notifier.dart';
 export 'notifiers/document_titles_notifier.dart';
 export 'notifiers/documents_notifier.dart';
 export 'notifiers/favorites_notifier.dart';
 export 'notifiers/recently_opened_notifier.dart';
 export 'notifiers/tag_definitions_notifier.dart';
 export 'notifiers/tags_notifier.dart';
-export 'providers/continue_reading_tile_hint.dart';
 export 'providers/document_filter.dart';
 export 'providers/document_selection.dart';
 export 'providers/document_stats.dart';

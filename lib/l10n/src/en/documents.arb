@@ -47,6 +47,10 @@
   "renameDocumentTitle": "Rename document",
   "renameDocumentHint": "Document name",
   "addedToFavorites": "Added to favorites",
+  "documentNewLabel": "New, not opened yet",
+  "@documentNewLabel": {
+    "description": "Screen-reader label for a document added recently and not opened yet."
+  },
   "removedFromFavorites": "Removed from favorites",
   "documentActionsTitle": "Document actions",
   "selectionDetails": "Details",
@@ -188,5 +192,24 @@
         "type": "int"
       }
     }
-  }
+  },
+  "documentUnavailable": "This document is no longer available",
+  "unreadableFb2Document": "This FB2 book is damaged or not a FictionBook file",
+  "fb2Chapters": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@fb2Chapters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fb2Note": "Note {label}",
+  "@fb2Note": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "fb2Contents": "Contents"
 }

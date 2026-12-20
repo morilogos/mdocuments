@@ -4,11 +4,11 @@ import 'source_code_language.dart';
 
 /// The formats that can be imported and opened in the document reader.
 enum DocumentType {
-  pdf('PDF', ['pdf'], supportsTextSelection: true),
-  docx('DOCX', ['docx'], supportsTextSelection: true),
+  pdf('PDF', ['pdf'], supportsTextSelection: true, supportsPaging: true),
+  docx('DOCX', ['docx'], supportsTextSelection: true, supportsPaging: true),
   powerpoint('PowerPoint', ['ppt', 'pptx'], supportsTextSelection: true),
   doc('DOC', ['doc'], isContinuous: true, supportsTextSelection: true),
-  djvu('DjVu', ['djvu'], supportsTextSelection: true),
+  djvu('DjVu', ['djvu'], supportsTextSelection: true, supportsPaging: true),
   plainText('TXT', ['txt'], isContinuous: true, supportsTextSelection: true),
   markdown(
     'Markdown',
@@ -16,6 +16,7 @@ enum DocumentType {
     isContinuous: true,
     supportsTextSelection: true,
   ),
+  fb2('FB2', ['fb2'], isContinuous: true, supportsTextSelection: true),
   sourceCode('Code', [], isContinuous: true, supportsTextSelection: true),
   other('Other', []);
 
@@ -24,6 +25,7 @@ enum DocumentType {
     this._extensions, {
     this.isContinuous = false,
     this.supportsTextSelection = false,
+    this.supportsPaging = false,
   });
 
   final String label;
@@ -41,6 +43,8 @@ enum DocumentType {
   /// Whether users can select text from documents of this type.
   final bool supportsTextSelection;
 
+  final bool supportsPaging;
+
   static final _byExtension = {
     for (final type in supported)
       for (final extension in type.extensions) extension: type,
@@ -50,9 +54,13 @@ enum DocumentType {
     _byExtension.keys,
   );
 
+  static const _zippedFb2 = '.fb2.zip';
+
   static DocumentType fromPath(String path) =>
-      _byExtension[p.extension(path).toLowerCase().replaceFirst('.', '')] ??
-      other;
+      path.toLowerCase().endsWith(_zippedFb2)
+      ? fb2
+      : _byExtension[p.extension(path).toLowerCase().replaceFirst('.', '')] ??
+            other;
 }
 
 class DocumentFile {

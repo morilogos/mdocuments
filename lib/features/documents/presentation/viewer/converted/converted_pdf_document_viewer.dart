@@ -20,6 +20,7 @@ class ConvertedPdfDocumentViewer extends DocumentViewer {
     required super.buildMagnifier,
     required super.buildErrorBanner,
     required super.buildLoadingBanner,
+    super.paged,
     required this.projection,
     super.key,
   });
@@ -82,6 +83,7 @@ class _ConvertedPdfDocumentViewerState
         buildMagnifier: widget.buildMagnifier,
         buildErrorBanner: widget.buildErrorBanner,
         buildLoadingBanner: widget.buildLoadingBanner,
+        paged: widget.paged,
       );
     },
   );

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
+import 'package:reader_documents/features/notifications/data/notification_event.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/document_conversion.dart';
@@ -36,7 +38,11 @@ abstract final class DocumentConversionAction {
       final result = await providers
           .read(documentConversionProvider.notifier)
           .convert(file, conversion);
-      if (!host.mounted || result == null) return;
+      if (result == null) return;
+      await providers
+          .read(notificationsProvider.notifier)
+          .post(DocumentConverted(path: result.path, name: result.name));
+      if (!host.mounted) return;
       final l10n = AppLocalizations.of(host)!;
       AppToast.show(
         context: host,

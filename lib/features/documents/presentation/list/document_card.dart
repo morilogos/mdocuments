@@ -42,6 +42,7 @@ class DocumentCard extends ConsumerWidget {
     final tags = ref.watch(documentTagsProvider(file.path));
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final isFavorite = ref.watch(isFavoriteProvider(file.path));
+    final isNew = ref.watch(isNewDocumentProvider(file.path));
     final progress = ref.watch(readingFractionProvider(file.path));
     final l10n = AppLocalizations.of(context)!;
     final pageCount = ref.watch(pageCountProvider(file.path)).value;
@@ -49,16 +50,21 @@ class DocumentCard extends ConsumerWidget {
         ? l10n.pageCountShort(pageCount)
         : null;
     final meta = _meta(tile ? const <String>[] : tags, pages);
+    final label = [
+      if (isNew) l10n.documentNewLabel,
+      if (isFavorite) l10n.addedToFavorites,
+    ].join(', ');
 
     return Semantics(
       selected: selectionMode ? selected : null,
-      label: isFavorite ? l10n.addedToFavorites : null,
+      label: label.isEmpty ? null : label,
       child: tile
           ? AppDocumentCard(
               title: title,
               meta: meta,
               format: file.type.label,
               favorite: isFavorite,
+              fresh: isNew,
               progress: progress,
               thumbnail: DocumentThumbnail.of(file),
               heroTag: DocumentPageHeroTag.of(file),
@@ -73,6 +79,7 @@ class DocumentCard extends ConsumerWidget {
               meta: meta,
               format: file.type.label,
               favorite: isFavorite,
+              fresh: isNew,
               progress: progress,
               thumbnail: DocumentThumbnail.of(file),
               heroTag: DocumentPageHeroTag.of(file),

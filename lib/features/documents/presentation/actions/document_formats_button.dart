@@ -242,6 +242,11 @@ class _FormatIcon extends StatelessWidget {
         const Color(0xFF7548A7),
         const Color(0xFFD5AAFF),
       ),
+      DocumentType.fb2 => (
+        LucideIcons.bookOpen,
+        const Color(0xFF6B4E1F),
+        const Color(0xFFE8C48A),
+      ),
       DocumentType.sourceCode => (
         LucideIcons.codeXml,
         const Color(0xFF235F87),

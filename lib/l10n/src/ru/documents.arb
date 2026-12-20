@@ -26,6 +26,7 @@
   "renameDocumentTitle": "Переименовать документ",
   "renameDocumentHint": "Название документа",
   "addedToFavorites": "Добавлено в избранное",
+  "documentNewLabel": "Новый, ещё не открыт",
   "removedFromFavorites": "Удалено из избранного",
   "documentActionsTitle": "Действия с документом",
   "selectionDetails": "Подробнее",
@@ -153,5 +154,10 @@
   "openDocuments": "Открыть документы",
   "openedToday": "сегодня",
   "openedYesterday": "вчера",
-  "openedDaysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}"
+  "openedDaysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
+  "documentUnavailable": "Документ больше недоступен",
+  "unreadableFb2Document": "Книга FB2 повреждена или это не файл FictionBook",
+  "fb2Chapters": "{count, plural, =1{1 глава} few{{count} главы} many{{count} глав} other{{count} главы}}",
+  "fb2Note": "Сноска {label}",
+  "fb2Contents": "Оглавление"
 }

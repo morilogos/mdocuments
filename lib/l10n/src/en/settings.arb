@@ -14,13 +14,13 @@
   "generalSectionTitle": "General",
   "accessibilitySectionTitle": "Accessibility",
   "continueReadingTileShortLabel": "Continue reading",
-  "continueReadingTileHomeHint": "Add a Quick Settings tile to open your current book in one tap",
   "continueReadingTileManualHint": "Open Quick Settings, tap Edit, then add the «Continue reading» tile",
   "addContinueReadingTile": "Add tile",
   "continueReadingTileAddedToast": "Tile added",
   "continueReadingTileAlreadyAddedToast": "Tile is already added",
   "continueReadingTileNotAddedToast": "Tile not added",
   "continueReadingTileErrorToast": "Could not add tile",
+  "continueReadingWidgetManualHint": "Your launcher can't add widgets from the app. Long-press the home screen and pick «Continue reading» in Widgets",
   "aboutTagline": "One calm place for all your documents",
   "aboutNoAdsTitle": "No ads",
   "aboutNoAdsBody": "Nothing distracts from reading: no banners, no pop-ups.",
@@ -83,6 +83,12 @@
   "paletteMonochromeThemes": "Paper · Graphite",
   "paletteInk": "Ink",
   "paletteInkThemes": "Day · Night",
+  "paletteEmerald": "Emerald",
+  "paletteEmeraldThemes": "Forest · Night forest",
+  "paletteTerracotta": "Terracotta",
+  "paletteTerracottaThemes": "Clay · Fireside",
+  "paletteViolet": "Lilac",
+  "paletteVioletThemes": "Dusk · Midnight",
   "languagePickerTitle": "App language",
   "languagesCount": "{count, plural, =1{1 language} other{{count} languages}}",
   "languageAppliesNow": "The app switches to the chosen language right away",
@@ -95,7 +101,6 @@
   "resetHintsTitle": "Reset hints",
   "resetHintsHint": "Show all tips again",
   "hintsResetToast": "Hints will be shown again",
-  "recentShortcutsHint": "Long press the app icon to open your recent documents",
   "exportAllTitle": "Export all documents",
   "exportAllHint": "A copy in case the app is removed",
   "exportAllAction": "Export",
@@ -143,5 +148,72 @@
   },
   "cornersSectionTitle": "Corners",
   "cornersRounded": "Rounded",
-  "cornersSharp": "Sharp"
+  "cornersSharp": "Sharp",
+  "pageFlowTitle": "Page turning",
+  "pageFlowScroll": "Scroll",
+  "pageFlowPaged": "Pages",
+  "pageFlowPagedHint": "PDF, DOCX, DjVu",
+  "pageFlowViewHint": "Swipe pages sideways or scroll down",
+  "pageFlowPrevious": "Previous page",
+  "pageFlowNext": "Next page",
+  "nativeFeaturesTitle": "Native features",
+  "nativeFeaturesRowTitle": "Android features",
+  "nativeFeaturesRowSubtitle": "Tile, widget, shortcuts and more",
+  "androidVersionName": "Android {version}",
+  "androidApiLevel": "API level {sdk}",
+  "nativeFeaturesSummary": "{available} of {total} available on this device",
+  "nativeGroupQuickAccess": "Quick access",
+  "nativeGroupFiles": "Files",
+  "nativeGroupSystem": "System",
+  "nativeNeedsAndroid": "Needs Android {version} or newer",
+  "nativeLauncherUnsupported": "Your launcher doesn't support this",
+  "nativeAvailable": "Available",
+  "nativeTileTitle": "Quick Settings tile",
+  "nativeTileBody": "«Continue reading» in Quick Settings opens your current book",
+  "nativeTileQuickAddTitle": "Add the tile from the app",
+  "nativeTileQuickAddBody": "One tap adds the tile, no need to edit Quick Settings",
+  "nativeWidgetTitle": "Home screen widget",
+  "nativeWidgetBody": "Cover, page and progress of your current book",
+  "nativeWidgetPinTitle": "Add the widget from the app",
+  "nativeWidgetPinBody": "A system dialog puts the widget straight on the home screen",
+  "nativeWidgetPinAction": "Add widget",
+  "nativeShortcutsTitle": "App icon shortcuts",
+  "nativeShortcutsBody": "Long-press the app icon to open recent documents",
+  "nativeOpenWithTitle": "«Open with»",
+  "nativeOpenWithBody": "Documents from other apps open right here",
+  "nativeShareTitle": "«Share» to the app",
+  "nativeShareBody": "Files shared from other apps land in your library",
+  "nativeUpdatesTitle": "Updates from Google Play",
+  "nativeUpdatesBody": "A new version downloads in the background and installs with one tap",
+  "@androidVersionName": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@androidApiLevel": {
+    "placeholders": {
+      "sdk": {
+        "type": "int"
+      }
+    }
+  },
+  "@nativeFeaturesSummary": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@nativeNeedsAndroid": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
 }

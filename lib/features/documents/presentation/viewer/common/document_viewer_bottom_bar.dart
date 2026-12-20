@@ -6,23 +6,20 @@ import 'package:reader_documents/features/documents/data/models/document_chapter
 
 import '../contract/document_viewer_controller.dart';
 import 'document_page_bubble.dart';
+import 'document_viewer_actions.dart';
 import 'document_reading_progress.dart';
 
 class DocumentViewerBottomBar extends StatelessWidget {
   const DocumentViewerBottomBar({
     required this.controller,
-    required this.onOpenView,
-    this.onOpenNavigator,
-    this.onOpenPageJump,
+    required this.actions,
     this.pageReturn,
     this.bookmarkPages = const [],
     super.key,
   });
 
   final DocumentViewerController? controller;
-  final VoidCallback onOpenView;
-  final VoidCallback? onOpenNavigator;
-  final VoidCallback? onOpenPageJump;
+  final DocumentViewerActions actions;
   final Widget? pageReturn;
   final List<int> bookmarkPages;
 
@@ -34,7 +31,7 @@ class DocumentViewerBottomBar extends StatelessWidget {
         key: ValueKey(context.tokens.graphics),
         controller: pages,
         bookmarkPages: bookmarkPages,
-        onThumbTap: onOpenPageJump,
+        onThumbTap: actions.openPageJump,
       );
     }
     final scroll = controller?.scrollNavigation;
@@ -52,9 +49,7 @@ class DocumentViewerBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final pages = controller?.pageNavigation;
-    final track = _track(context, l10n);
+    final track = _track(context, AppLocalizations.of(context)!);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -71,12 +66,10 @@ class DocumentViewerBottomBar extends StatelessWidget {
           AppCapsuleSurface(
             child: Row(
               children: [
-                if (pages != null && onOpenNavigator != null)
-                  AppIconButton(
-                    icon: AppIcons.tableOfContents,
-                    semanticsLabel: l10n.pdfMenuNavigator,
-                    onPressed: onOpenNavigator,
-                  ),
+                DocumentViewerActionButton.contents(
+                  actions: actions,
+                  controller: controller,
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -85,11 +78,8 @@ class DocumentViewerBottomBar extends StatelessWidget {
                     child: track,
                   ),
                 ),
-                AppIconButton(
-                  icon: AppIcons.type,
-                  semanticsLabel: l10n.viewSheetTitle,
-                  onPressed: onOpenView,
-                ),
+                DocumentViewerActionButton.rotate(actions: actions),
+                DocumentViewerActionButton.view(actions: actions),
               ],
             ),
           ),

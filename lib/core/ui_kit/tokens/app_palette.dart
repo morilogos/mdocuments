@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-enum AppPaletteFamily { monochrome, ink }
+enum AppPaletteFamily { monochrome, ink, emerald, terracotta, violet }
 
 @immutable
 final class AppPalette {
@@ -112,6 +112,138 @@ final class AppPalette {
     glass: Color(0xC7141A28),
   );
 
+  static const emeraldLight = AppPalette(
+    brightness: Brightness.light,
+    family: AppPaletteFamily.emerald,
+    paper: Color(0xFFEDF3EF),
+    sheet: Color(0xFFFFFFFF),
+    shade: Color(0xFFDEEAE2),
+    shadeStrong: Color(0xFFCDDDD3),
+    rule: Color(0xFFD3E1D8),
+    ruleStrong: Color(0xFF6F8A7D),
+    ink: Color(0xFF0B5A43),
+    ink2: Color(0xFF35594C),
+    ink3: Color(0xFF557264),
+    onInk: Color(0xFFFFFFFF),
+    danger: Color(0xFFB3261E),
+    onDanger: Color(0xFFFFFFFF),
+    dangerSoft: Color(0xFFF9E8E6),
+    mark: Color(0x240B5A43),
+    scrim: Color(0x52041510),
+    scrimSolid: Color(0x80041510),
+    glass: Color(0xB8FFFFFF),
+  );
+
+  static const emeraldDark = AppPalette(
+    brightness: Brightness.dark,
+    family: AppPaletteFamily.emerald,
+    paper: Color(0xFF07120E),
+    sheet: Color(0xFF0F1D17),
+    shade: Color(0xFF172A21),
+    shadeStrong: Color(0xFF22382D),
+    rule: Color(0xFF1F3329),
+    ruleStrong: Color(0xFF5E7F70),
+    ink: Color(0xFF6FD6AE),
+    ink2: Color(0xFFA9CFBF),
+    ink3: Color(0xFF86AA9A),
+    onInk: Color(0xFF07120E),
+    danger: Color(0xFFFF7A6E),
+    onDanger: Color(0xFF111111),
+    dangerSoft: Color(0xFF2C1513),
+    mark: Color(0x2E6FD6AE),
+    scrim: Color(0xA3000000),
+    scrimSolid: Color(0xC7000000),
+    glass: Color(0xC70F1D17),
+  );
+
+  static const terracottaLight = AppPalette(
+    brightness: Brightness.light,
+    family: AppPaletteFamily.terracotta,
+    paper: Color(0xFFF6EFE8),
+    sheet: Color(0xFFFFFCF9),
+    shade: Color(0xFFEFE2D6),
+    shadeStrong: Color(0xFFE4D2C3),
+    rule: Color(0xFFE7D8CA),
+    ruleStrong: Color(0xFF917466),
+    ink: Color(0xFFA13F1E),
+    ink2: Color(0xFF6A4B3D),
+    ink3: Color(0xFF7A5D4F),
+    onInk: Color(0xFFFFFFFF),
+    danger: Color(0xFF9E1B4B),
+    onDanger: Color(0xFFFFFFFF),
+    dangerSoft: Color(0xFFF8E4EA),
+    mark: Color(0x24A13F1E),
+    scrim: Color(0x52140D0A),
+    scrimSolid: Color(0x80140D0A),
+    glass: Color(0xB8FFFCF9),
+  );
+
+  static const terracottaDark = AppPalette(
+    brightness: Brightness.dark,
+    family: AppPaletteFamily.terracotta,
+    paper: Color(0xFF140D0A),
+    sheet: Color(0xFF1F1611),
+    shade: Color(0xFF2A1E18),
+    shadeStrong: Color(0xFF372820),
+    rule: Color(0xFF33251E),
+    ruleStrong: Color(0xFF7E6559),
+    ink: Color(0xFFF49A72),
+    ink2: Color(0xFFD8B8A8),
+    ink3: Color(0xFFAE8E7F),
+    onInk: Color(0xFF140D0A),
+    danger: Color(0xFFFF8AB0),
+    onDanger: Color(0xFF140D0A),
+    dangerSoft: Color(0xFF2E1220),
+    mark: Color(0x2EF49A72),
+    scrim: Color(0xA3000000),
+    scrimSolid: Color(0xC7000000),
+    glass: Color(0xC71F1611),
+  );
+
+  static const violetLight = AppPalette(
+    brightness: Brightness.light,
+    family: AppPaletteFamily.violet,
+    paper: Color(0xFFF3F1FA),
+    sheet: Color(0xFFFFFFFF),
+    shade: Color(0xFFE7E3F6),
+    shadeStrong: Color(0xFFD8D2EF),
+    rule: Color(0xFFDEDAEF),
+    ruleStrong: Color(0xFF7C7699),
+    ink: Color(0xFF4A2DB0),
+    ink2: Color(0xFF4C4570),
+    ink3: Color(0xFF686189),
+    onInk: Color(0xFFFFFFFF),
+    danger: Color(0xFFB3261E),
+    onDanger: Color(0xFFFFFFFF),
+    dangerSoft: Color(0xFFF9E8E6),
+    mark: Color(0x244A2DB0),
+    scrim: Color(0x520B0818),
+    scrimSolid: Color(0x800B0818),
+    glass: Color(0xB8FFFFFF),
+  );
+
+  static const violetDark = AppPalette(
+    brightness: Brightness.dark,
+    family: AppPaletteFamily.violet,
+    paper: Color(0xFF0E0C19),
+    sheet: Color(0xFF171427),
+    shade: Color(0xFF211D36),
+    shadeStrong: Color(0xFF2C2745),
+    rule: Color(0xFF2A2540),
+    ruleStrong: Color(0xFF6C6690),
+    ink: Color(0xFFB7A5FF),
+    ink2: Color(0xFFC4BEDE),
+    ink3: Color(0xFF958FB4),
+    onInk: Color(0xFF0E0C19),
+    danger: Color(0xFFFF7A6E),
+    onDanger: Color(0xFF111111),
+    dangerSoft: Color(0xFF2C1513),
+    mark: Color(0x2EB7A5FF),
+    scrim: Color(0xA3000000),
+    scrimSolid: Color(0xC7000000),
+    glass: Color(0xC7171427),
+  );
+
   static AppPalette of(
     Brightness brightness, [
     AppPaletteFamily family = AppPaletteFamily.monochrome,
@@ -120,6 +252,12 @@ final class AppPalette {
     (AppPaletteFamily.monochrome, Brightness.dark) => dark,
     (AppPaletteFamily.ink, Brightness.light) => inkLight,
     (AppPaletteFamily.ink, Brightness.dark) => inkDark,
+    (AppPaletteFamily.emerald, Brightness.light) => emeraldLight,
+    (AppPaletteFamily.emerald, Brightness.dark) => emeraldDark,
+    (AppPaletteFamily.terracotta, Brightness.light) => terracottaLight,
+    (AppPaletteFamily.terracotta, Brightness.dark) => terracottaDark,
+    (AppPaletteFamily.violet, Brightness.light) => violetLight,
+    (AppPaletteFamily.violet, Brightness.dark) => violetDark,
   };
 
   final Brightness brightness;

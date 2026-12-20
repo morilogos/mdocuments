@@ -24,6 +24,9 @@ class TrailedViewerController extends DocumentViewerController {
   DocumentScrollNavigation? get scrollNavigation => _inner.scrollNavigation;
 
   @override
+  DocumentSectionNavigation? get sectionNavigation => _inner.sectionNavigation;
+
+  @override
   DocumentZoomControls? get zoomControls => _inner.zoomControls;
 
   @override

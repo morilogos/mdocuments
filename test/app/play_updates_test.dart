@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/app/play_updates.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
 
@@ -100,6 +102,11 @@ Future<void> _pumpUpdates(
   messenger.setMockMethodCallHandler(_channel, handler);
   addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-  await pumpTestApp(tester, const PlayUpdates());
+  SharedPreferences.setMockInitialValues({});
+  await pumpTestApp(
+    tester,
+    const PlayUpdates(),
+    wrapApp: (app) => ProviderScope(child: app),
+  );
   await tester.pumpAndSettle();
 }
