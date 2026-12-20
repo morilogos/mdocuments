@@ -45,6 +45,7 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
   List<PdfViewerPagePaintCallback>? _pagePaintCallbacks;
   Size? _viewport;
   DocumentPageSpread? _spread;
+  int? _pageBeforeResize;
 
   @override
   void initState() {
@@ -147,38 +148,33 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
   Future<void> _goToSlot(int index, [Duration duration = PageSwipe.duration]) {
     final spread = _spread;
     if (spread == null || !_rawController.isReady) return Future.value();
-    final zoom = _rawController.currentZoom;
-    final slot = index.clamp(0, spread.lastSlot);
-    final matrix = _rawController.value.clone()
-      ..setTranslationRaw(
-        -spread.offsetOf(slot) * zoom,
-        _rawController.value.getTranslation().y,
-        0,
-      );
-    return _rawController.goTo(matrix, duration: duration);
+    return _rawController.goTo(
+      _rawController.calcMatrixFor(
+        spread.centerOf(index.clamp(0, spread.lastSlot)),
+        zoom: _rawController.coverScale,
+      ),
+      duration: duration,
+    );
   }
+
+  Future<void> _fitCurrentSlot() => _goToSlot(_currentSlot ?? 0);
 
   void _onViewportChanged(Size viewport) {
     final current = _currentSlot;
-    final page = current == null ? null : _spread?.firstPageOf(current);
+    _pageBeforeResize ??= current == null
+        ? null
+        : _spread?.firstPageOf(current);
     _viewport = viewport;
-    if (page == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_goToPage(page + 1, Duration.zero));
-    });
   }
 
-  Future<void> _fitCurrentSlot() {
-    final spread = _spread;
-    final slot = _currentSlot;
-    if (spread == null || slot == null) return Future.value();
-    return _rawController.goTo(
-      _rawController.calcMatrixFor(
-        spread.centerOf(slot),
-        zoom: _rawController.coverScale,
-      ),
-      duration: PageSwipe.duration,
-    );
+  void _onViewSizeChanged(
+    Size viewSize,
+    Size? oldViewSize,
+    PdfViewerController controller,
+  ) {
+    final page = _pageBeforeResize;
+    _pageBeforeResize = null;
+    if (page != null) unawaited(_goToPage(page + 1, Duration.zero));
   }
 
   Future<void> _goToPage(
@@ -194,7 +190,7 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
       zoom: _rawController.currentZoom,
       velocity: details.velocity.pixelsPerSecond.dx,
     );
-    unawaited(_goToSlot(index));
+    scheduleMicrotask(() => unawaited(_goToSlot(index)));
   }
 
   bool _onPagedTap(PdfViewerGeneralTapHandlerDetails details) {
@@ -310,6 +306,7 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
             paged: widget.paged,
           ),
           onInteractionEnd: widget.paged ? _snapToPage : null,
+          onViewSizeChanged: widget.paged ? _onViewSizeChanged : null,
           maxImageBytesCachedOnMemory:
               PdfDocumentViewer._maxImageBytesCachedOnMemory,
           horizontalCacheExtent: PdfDocumentViewer._pageCacheExtent,

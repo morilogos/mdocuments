@@ -10,7 +10,7 @@ final class DocumentPageSpread {
     required Size viewport,
     double padding = 8,
   }) {
-    final paired = viewport.width > viewport.height && pageSizes.length > 1;
+    final paired = _pairs(pageSizes, viewport);
     final columns = paired ? 2 : 1;
     final aspect = viewport.width / viewport.height;
     final content = pageSizes.fold(
@@ -56,6 +56,20 @@ final class DocumentPageSpread {
       }
     }
     return DocumentPageSpread._(slot, pages, starts);
+  }
+
+  static const _pairedScaleFloor = 0.75;
+
+  static bool _pairs(List<Size> pageSizes, Size viewport) {
+    if (viewport.width <= viewport.height || pageSizes.length < 2) {
+      return false;
+    }
+    final aspects = [for (final size in pageSizes) size.width / size.height]
+      ..sort();
+    final aspect = aspects[aspects.length ~/ 2];
+    double heightIn(double width) => math.min(width / aspect, viewport.height);
+    return heightIn(viewport.width / 2) >=
+        heightIn(viewport.width) * _pairedScaleFloor;
   }
 
   static List<(int, int)> _placements(int first, int count, bool paired) {
@@ -143,10 +157,11 @@ enum PageTapZone {
 
 abstract final class PageSwipe {
   static const flingVelocity = 300.0;
+  static const flingDistance = 48.0;
   static const edgeShare = 0.25;
   static const fitTolerance = 1.02;
   static const duration = Duration(milliseconds: 220);
-  static const _pagedFriction = 1e-9;
+  static const _pagedFriction = 1e-300;
   static const _scrollFriction = 0.0000135;
 
   static double friction({required bool paged}) =>
@@ -162,11 +177,15 @@ abstract final class PageSwipe {
     required int pageCount,
   }) {
     final current = position / extent;
-    final index = velocity < -flingVelocity
+    final nearest = current.round();
+    final flung = (position - nearest * extent).abs() >= flingDistance;
+    final index = !flung
+        ? nearest
+        : velocity < -flingVelocity
         ? current.floor() + 1
         : velocity > flingVelocity
         ? current.ceil() - 1
-        : current.round();
+        : nearest;
     return index.clamp(0, math.max(0, pageCount - 1));
   }
 

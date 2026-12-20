@@ -39,20 +39,43 @@ void main() {
     expect(spread.pages[5].right, closeTo(spread.offsetOf(3) + middle, 1e-9));
   });
 
+  test('wide pages stay one per screen even on a landscape viewport', () {
+    final spread = DocumentPageSpread.fit(
+      pageSizes: List.filled(6, const Size(1600, 900)),
+      viewport: const Size(800, 400),
+      padding: 0,
+    );
+
+    expect(spread.slotCount, 6);
+    expect(spread.firstPageOf(1), 1);
+  });
+
   test('a swipe settles on the page the reader aimed for', () {
     int settle(double position, double velocity) => PageSwipe.target(
       position: position,
-      extent: 100,
+      extent: 1000,
       velocity: velocity,
       pageCount: 5,
     );
 
-    expect(settle(130, 0), 1);
-    expect(settle(160, 0), 2);
-    expect(settle(110, -800), 2);
-    expect(settle(190, 800), 1);
+    expect(settle(1300, 0), 1);
+    expect(settle(1600, 0), 2);
+    expect(settle(1100, -800), 2);
+    expect(settle(1900, 800), 1);
     expect(settle(0, 800), 0);
-    expect(settle(400, -800), 4);
+    expect(settle(4000, -800), 4);
+  });
+
+  test('a finger that wobbles during a tap does not turn the page', () {
+    int settle(double position, double velocity) => PageSwipe.target(
+      position: position,
+      extent: 1000,
+      velocity: velocity,
+      pageCount: 5,
+    );
+
+    expect(settle(1012, -900), 1);
+    expect(settle(988, 900), 1);
   });
 
   test('edge taps turn pages and the middle toggles the bars', () {
