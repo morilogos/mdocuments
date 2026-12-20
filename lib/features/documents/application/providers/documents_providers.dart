@@ -229,7 +229,9 @@ const recentDocumentsLimit = 4;
 
 final recentDocumentsProvider = Provider<AsyncValue<List<DocumentFile>>>((ref) {
   final documents = ref.watch(documentsProvider);
-  final recentlyOpened = ref.watch(recentlyOpenedProvider).value ?? const {};
+  final history = ref.watch(recentlyOpenedProvider);
+  if (!history.hasValue && !history.hasError) return const AsyncLoading();
+  final recentlyOpened = history.value ?? const {};
 
   return documents.whenData((files) {
     final opened =
