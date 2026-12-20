@@ -7,6 +7,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
 import '../../data/doc/doc_text.dart';
+import '../../data/fb2/fb2_reader.dart';
 import '../../data/models/document_file.dart';
 import '../../data/models/document_origin.dart';
 import '../../data/models/document_removal.dart';
@@ -103,6 +104,9 @@ abstract final class DocumentCommands {
         UnreadableDocDocument() => (
           AppLocalizations l10n,
         ) => l10n.unreadableDocDocument,
+        UnreadableFb2Document() => (
+          AppLocalizations l10n,
+        ) => l10n.unreadableFb2Document,
         _ => null,
       };
       if (errorMessage == null) rethrow;

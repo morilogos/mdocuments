@@ -18,6 +18,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../actions/document_bookmark_prompt.dart';
 import '../actions/document_notes_export.dart';
 import '../actions/document_page_capture.dart';
+import 'common/document_sections_sheet.dart';
 import 'common/document_fast_scroller.dart';
 import 'common/document_page_jump_sheet.dart';
 import 'common/document_page_return.dart';
@@ -290,6 +291,14 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     );
   }
 
+  Future<void> _showSections() async {
+    final sections = _viewerController?.sectionNavigation;
+    if (sections == null) return;
+    _headerVisibility.beginInteraction();
+    await DocumentSectionsSheet.show(context: context, navigation: sections);
+    _headerVisibility.endInteraction();
+  }
+
   Future<void> _exportNotes(String documentTitle) => DocumentNotesExport.export(
     l10n: AppLocalizations.of(context)!,
     documentTitle: documentTitle,
@@ -477,6 +486,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                       child: DocumentViewerBottomBar(
                         controller: viewerController,
                         onOpenNavigator: _showNavigator,
+                        onOpenSections: _showSections,
                         onOpenView: _openViewSheet,
                         onOpenPageJump: _openPageJump,
                         bookmarkPages: [

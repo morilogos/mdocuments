@@ -13,6 +13,7 @@ class DocumentViewerBottomBar extends StatelessWidget {
     required this.controller,
     required this.onOpenView,
     this.onOpenNavigator,
+    this.onOpenSections,
     this.onOpenPageJump,
     this.pageReturn,
     this.bookmarkPages = const [],
@@ -22,6 +23,7 @@ class DocumentViewerBottomBar extends StatelessWidget {
   final DocumentViewerController? controller;
   final VoidCallback onOpenView;
   final VoidCallback? onOpenNavigator;
+  final VoidCallback? onOpenSections;
   final VoidCallback? onOpenPageJump;
   final Widget? pageReturn;
   final List<int> bookmarkPages;
@@ -76,6 +78,14 @@ class DocumentViewerBottomBar extends StatelessWidget {
                     icon: AppIcons.tableOfContents,
                     semanticsLabel: l10n.pdfMenuNavigator,
                     onPressed: onOpenNavigator,
+                  ),
+                if (pages == null &&
+                    controller?.sectionNavigation != null &&
+                    onOpenSections != null)
+                  AppIconButton(
+                    icon: AppIcons.tableOfContents,
+                    semanticsLabel: l10n.fb2Contents,
+                    onPressed: onOpenSections,
                   ),
                 Expanded(
                   child: Padding(

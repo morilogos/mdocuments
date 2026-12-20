@@ -16,6 +16,7 @@ enum DocumentType {
     isContinuous: true,
     supportsTextSelection: true,
   ),
+  fb2('FB2', ['fb2'], isContinuous: true, supportsTextSelection: true),
   sourceCode('Code', [], isContinuous: true, supportsTextSelection: true),
   other('Other', []);
 
@@ -53,9 +54,13 @@ enum DocumentType {
     _byExtension.keys,
   );
 
+  static const _zippedFb2 = '.fb2.zip';
+
   static DocumentType fromPath(String path) =>
-      _byExtension[p.extension(path).toLowerCase().replaceFirst('.', '')] ??
-      other;
+      path.toLowerCase().endsWith(_zippedFb2)
+      ? fb2
+      : _byExtension[p.extension(path).toLowerCase().replaceFirst('.', '')] ??
+            other;
 }
 
 class DocumentFile {

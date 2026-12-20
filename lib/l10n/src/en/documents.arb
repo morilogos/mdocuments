@@ -189,5 +189,23 @@
       }
     }
   },
-  "documentUnavailable": "This document is no longer available"
+  "documentUnavailable": "This document is no longer available",
+  "unreadableFb2Document": "This FB2 book is damaged or not a FictionBook file",
+  "fb2Chapters": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@fb2Chapters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fb2Note": "Note {label}",
+  "@fb2Note": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "fb2Contents": "Contents"
 }
