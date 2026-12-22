@@ -8,6 +8,7 @@ import 'package:reader_documents/features/documents/application/controllers/docu
 import 'package:reader_documents/features/documents/application/controllers/document_bookmarks_controller.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_highlights_controller.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
+import 'package:reader_documents/features/documents/application/controllers/reading_completion.dart';
 import 'package:reader_documents/features/documents/application/controllers/reading_progress_controller.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
@@ -16,6 +17,7 @@ import 'package:reader_documents/features/settings/presentation/warm_filter_comm
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../actions/document_bookmark_prompt.dart';
+import '../actions/document_commands.dart';
 import '../actions/document_notes_export.dart';
 import '../actions/document_page_capture.dart';
 import 'common/document_sections_sheet.dart';
@@ -81,6 +83,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   final _captureKey = GlobalKey();
 
   final _trail = DocumentPageTrail();
+  late final _completion = ReadingCompletion(onFinished: _onFinished);
   final _scrollActivity = DocumentScrollActivity();
   TrailedViewerController? _viewerController;
   // Early page events must not overwrite a legacy DOCX offset being migrated.
@@ -174,7 +177,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _viewerController?.removeListener(_onControllerChanged);
     controller.addListener(_onControllerChanged);
     setState(
-      () => _viewerController = TrailedViewerController(controller, _trail),
+      () => _viewerController = TrailedViewerController(
+        controller,
+        _trail,
+        onJump: _completion.onJump,
+      ),
     );
     widget.onReady?.call();
     final pages = controller.pageNavigation;
@@ -212,8 +219,27 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   void _handlePageChanged(int? page) {
-    if (_progressTrackingReady) _pageProgress?.onPositionChanged(page);
+    if (_progressTrackingReady) {
+      _pageProgress?.onPositionChanged(page);
+      _completion.onPage(
+        page,
+        _viewerController?.pageNavigation?.pageCount ?? 0,
+      );
+    }
     _trail.onPageChanged(page);
+  }
+
+  void _handleReadingFractionChanged(double fraction) {
+    _scrollProgress?.onPositionChanged(fraction);
+    final scroll = _viewerController?.scrollNavigation;
+    if (scroll != null && scroll.canSeekReadingProgress) {
+      _completion.onScroll(fraction, atEnd: scroll.showsEnd);
+    }
+  }
+
+  void _onFinished() {
+    if (!mounted || !widget.file.type.canBeMarkedRead) return;
+    unawaited(DocumentCommands.finishReading(context, ref, widget.file));
   }
 
   void _openPageJump() {
@@ -372,8 +398,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           _viewerController?.scrollNavigation?.readProgress ??
           _scrollProgress?.initialPosition ??
           0,
-      onReadingFractionChanged: (fraction) =>
-          _scrollProgress?.onPositionChanged(fraction),
+      onReadingFractionChanged: _handleReadingFractionChanged,
       highlights: _highlights,
       onPageChanged: _handlePageChanged,
       onReady: _handleViewerReady,

@@ -39,6 +39,14 @@ final class BookPageChain {
     _lastPage = null;
   }
 
+  void resetToEnd(int page) {
+    _breaks
+      ..clear()
+      ..[page + 1] = bookEnd;
+    _firstPage = null;
+    _lastPage = page;
+  }
+
   bool resolve(int page, BookReadingPosition start, BookReadingPosition end) {
     final changed = _breaks[page] != start || _breaks[page + 1] != end;
     if (_breaks.containsKey(page) && _breaks[page] != start) {

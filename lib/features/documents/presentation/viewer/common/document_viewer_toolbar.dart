@@ -72,6 +72,7 @@ class DocumentViewerToolbar extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     final isFavorite = ref.watch(isFavoriteProvider(file.path));
+    final isRead = ref.watch(isReadProvider(file.path));
     final onExportNotes = this.onExportNotes;
     final conversions = DocumentConversion.forType(file.type);
     return _ViewerMenu(
@@ -82,6 +83,13 @@ class DocumentViewerToolbar extends ConsumerWidget {
           selected: isFavorite,
           onSelect: () => DocumentCommands.toggleFavorite(context, ref, file),
         ),
+        if (file.type.canBeMarkedRead)
+          AppCommandItem(
+            label: l10n.menuReadTile,
+            icon: AppIcons.bookCheck,
+            selected: isRead,
+            onSelect: () => DocumentCommands.toggleRead(context, ref, file),
+          ),
         AppCommandItem(
           label: l10n.pdfMenuShare,
           icon: AppIcons.share2,

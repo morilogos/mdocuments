@@ -9,6 +9,7 @@ import 'documents_repository.dart';
 import 'favorites_repository.dart';
 import 'highlights_repository.dart';
 import 'page_count_repository.dart';
+import 'read_marks_repository.dart';
 import 'reading_offset_repository.dart';
 import 'reading_progress_repository.dart';
 import 'recently_opened_repository.dart';
@@ -25,6 +26,7 @@ const List<DocumentScopedStore> documentDataStores = [
   FavoritesRepository(),
   HighlightsRepository(),
   PageCountRepository(),
+  ReadMarksRepository(),
   ReadingOffsetRepository(),
   ReadingProgressRepository(),
   RecentlyOpenedRepository(),

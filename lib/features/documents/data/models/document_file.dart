@@ -154,6 +154,8 @@ enum DocumentType {
 
   bool get isSupported => extensions.isNotEmpty;
 
+  bool get canBeMarkedRead => this != image && this != sourceCode;
+
   static final supported = List<DocumentType>.unmodifiable(
     values.where((type) => type.isSupported),
   );

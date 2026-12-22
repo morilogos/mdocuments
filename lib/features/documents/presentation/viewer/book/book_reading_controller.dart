@@ -24,6 +24,7 @@ final class BookReadingController extends DocumentViewerController
 
   BookReadingPosition _position = BookReadingPosition.start;
   double _progress = 0;
+  bool _showsEnd = false;
   bool _canSeek = false;
 
   bool get _ready => _scroll.hasClients && _list.isAttached;
@@ -44,6 +45,9 @@ final class BookReadingController extends DocumentViewerController
 
   @override
   double get readProgress => _progress;
+
+  @override
+  bool get showsEnd => _showsEnd;
 
   @override
   bool get canSeekReadingProgress => _canSeek;
@@ -85,15 +89,24 @@ final class BookReadingController extends DocumentViewerController
     final canSeek = metrics.maxScrollExtent > 0;
     final atEnd = metrics.pixels >= metrics.maxScrollExtent - _endTolerance;
     final position = _positionAt(metrics.pixels);
+    final showsEnd =
+        atEnd ||
+        document.showsEnd(
+          _positionAt(metrics.pixels + metrics.viewportDimension),
+        );
     final progress = !canSeek
         ? 0.0
         : atEnd
         ? 1.0
         : position.fractionOf(document.itemCount);
-    if (position == _position && progress == _progress && canSeek == _canSeek) {
+    if (position == _position &&
+        progress == _progress &&
+        canSeek == _canSeek &&
+        showsEnd == _showsEnd) {
       return;
     }
     _position = position;
+    _showsEnd = showsEnd;
     _progress = progress;
     _canSeek = canSeek;
     notifyListeners();

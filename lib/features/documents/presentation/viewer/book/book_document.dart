@@ -1,7 +1,9 @@
 import 'package:reader_documents/features/documents/data/book/book.dart';
+import 'package:reader_documents/features/documents/data/book/book_back_matter.dart';
 import 'package:reader_documents/features/documents/data/book/book_reader.dart';
 
 import '../contract/document_viewer_controller.dart';
+import 'book_reading_position.dart';
 
 final class BookDocument {
   BookDocument(this.book)
@@ -12,7 +14,8 @@ final class BookDocument {
       _chapterItems = [
         for (final (index, block) in book.blocks.indexed)
           if (block is BookTitle) index + titlePageItems,
-      ];
+      ],
+      _contentEnd = BookBackMatter.startOf(book.blocks) + titlePageItems;
 
   static Future<BookDocument> read(BookReader reader, String path) async =>
       BookDocument(await reader.read(path));
@@ -22,6 +25,10 @@ final class BookDocument {
   final Book book;
   final List<DocumentSection> sections;
   final List<int> _chapterItems;
+  final int _contentEnd;
+
+  bool showsEnd(BookReadingPosition visibleEnd) =>
+      visibleEnd.item >= _contentEnd;
 
   int get itemCount => book.blocks.length + titlePageItems;
 

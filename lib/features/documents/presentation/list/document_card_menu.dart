@@ -56,6 +56,7 @@ class _DocumentCardMenuView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final isFavorite = ref.watch(isFavoriteProvider(file.path));
+    final isRead = ref.watch(isReadProvider(file.path));
 
     void closeAnd(VoidCallback action) {
       Navigator.of(context).pop();
@@ -106,6 +107,20 @@ class _DocumentCardMenuView extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (file.type.canBeMarkedRead)
+                    AppListItem(
+                      title: isRead
+                          ? l10n.markAsUnreadAction
+                          : l10n.markAsReadAction,
+                      leading: AppIcons.bookCheck,
+                      onTap: () => closeAnd(
+                        () async => DocumentCommands.toggleRead(
+                          actionContext,
+                          ref,
+                          file,
+                        ),
+                      ),
+                    ),
                   if (onSelectMultiple != null)
                     AppListItem(
                       title: l10n.selectMultiple,

@@ -19,15 +19,32 @@ class DocumentFilterBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(documentStatsProvider).value;
+    final readCount = ref.watch(readDocumentCountProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return AppChipBar(
       children: [
         AppChip(
-          label: AppLocalizations.of(context)!.filterAll,
+          label: l10n.filterAll,
           count: stats?.count,
           selected: filter.isEmpty,
           onPressed: () => onChanged(filter.clear()),
         ),
+        for (final state in DocumentReadState.values)
+          AppChip(
+            label: switch (state) {
+              DocumentReadState.unread => l10n.filterUnread,
+              DocumentReadState.read => l10n.filterRead,
+            },
+            count: switch (state) {
+              DocumentReadState.unread when stats != null =>
+                stats.count - readCount,
+              DocumentReadState.unread => null,
+              DocumentReadState.read => readCount,
+            },
+            selected: filter.selectsReadState(state),
+            onPressed: () => onChanged(filter.toggleReadState(state)),
+          ),
         for (final type in DocumentType.supported)
           AppChip(
             label: type.label,

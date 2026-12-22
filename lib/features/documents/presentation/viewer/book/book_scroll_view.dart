@@ -63,10 +63,10 @@ class _BookScrollViewState extends State<BookScrollView> {
   }
 
   void _onScroll() {
-    final previous = _controller.readProgress;
+    final previous = (_controller.readProgress, _controller.showsEnd);
     _controller.updatePosition();
     if (_controller.canSeekReadingProgress &&
-        _controller.readProgress != previous) {
+        (_controller.readProgress, _controller.showsEnd) != previous) {
       widget.onReadingFractionChanged(_controller.readProgress);
     }
   }

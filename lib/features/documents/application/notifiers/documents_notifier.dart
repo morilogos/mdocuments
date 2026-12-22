@@ -8,6 +8,7 @@ import '../providers/documents_providers.dart';
 import 'document_arrivals_notifier.dart';
 import 'document_titles_notifier.dart';
 import 'favorites_notifier.dart';
+import 'read_marks_notifier.dart';
 import 'recently_opened_notifier.dart';
 import 'tags_notifier.dart';
 
@@ -85,6 +86,7 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
     ref
       ..invalidate(documentArrivalsProvider)
       ..invalidate(favoritesProvider)
+      ..invalidate(readMarksProvider)
       ..invalidate(tagsProvider)
       ..invalidate(recentlyOpenedProvider)
       ..invalidate(documentTitlesProvider);

@@ -142,6 +142,8 @@ class _TextViewerController extends DocumentViewerController
 
   final ScrollController _scroll;
 
+  static const _endProgress = 0.99;
+
   double _progress = 0;
   bool _canSeek = false;
 
@@ -165,6 +167,9 @@ class _TextViewerController extends DocumentViewerController
 
   @override
   double get readProgress => _progress;
+
+  @override
+  bool get showsEnd => _progress >= _endProgress;
 
   @override
   bool get canSeekReadingProgress => _canSeek;

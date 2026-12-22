@@ -54,6 +54,7 @@ class _BookPagedViewState extends State<BookPagedView> {
   final _selection = GlobalKey<DocumentSelectionAreaState>();
   Size? _size;
   double? _progress;
+  bool? _showsEnd;
 
   @override
   void initState() {
@@ -66,8 +67,10 @@ class _BookPagedViewState extends State<BookPagedView> {
 
   void _onChanged() {
     final progress = _controller.readProgress;
-    if (progress == _progress) return;
+    final showsEnd = _controller.showsEnd;
+    if (progress == _progress && showsEnd == _showsEnd) return;
     _progress = progress;
+    _showsEnd = showsEnd;
     widget.onReadingFractionChanged(progress);
   }
 

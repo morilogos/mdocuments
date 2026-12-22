@@ -39,6 +39,13 @@ final class BookPagedController extends DocumentViewerController
   }
 
   @override
+  bool get showsEnd {
+    if (chain.lastPage == _page) return true;
+    final end = chain.spanOf(_page)?.end;
+    return end != null && document.showsEnd(end);
+  }
+
+  @override
   bool get canSeekReadingProgress =>
       chain.firstPage == null || chain.firstPage != chain.lastPage;
 
@@ -52,8 +59,15 @@ final class BookPagedController extends DocumentViewerController
   }
 
   @override
-  void seekToReadingProgress(double fraction) =>
-      restartAt(BookReadingPosition.fromFraction(fraction, document.itemCount));
+  void seekToReadingProgress(double fraction) {
+    if (fraction < 1) {
+      return restartAt(
+        BookReadingPosition.fromFraction(fraction, document.itemCount),
+      );
+    }
+    chain.resetToEnd(_page);
+    notifyListeners();
+  }
 
   @override
   Future<void> goToSection(int index) async {

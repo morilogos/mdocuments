@@ -22,6 +22,7 @@ class DocumentCompactCard extends ConsumerWidget {
       meta: file.formattedSize,
       format: file.type.label,
       favorite: ref.watch(isFavoriteProvider(file.path)),
+      read: ref.watch(isReadProvider(file.path)),
       fresh: ref.watch(isNewDocumentProvider(file.path)),
       scanned: file.type == DocumentType.djvu,
       progress: ref.watch(readingFractionProvider(file.path)),

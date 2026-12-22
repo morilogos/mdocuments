@@ -42,6 +42,7 @@ class DocumentCard extends ConsumerWidget {
     final tags = ref.watch(documentTagsProvider(file.path));
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final isFavorite = ref.watch(isFavoriteProvider(file.path));
+    final isRead = ref.watch(isReadProvider(file.path));
     final isNew = ref.watch(isNewDocumentProvider(file.path));
     final progress = ref.watch(readingFractionProvider(file.path));
     final l10n = AppLocalizations.of(context)!;
@@ -53,6 +54,7 @@ class DocumentCard extends ConsumerWidget {
     final label = [
       if (isNew) l10n.documentNewLabel,
       if (isFavorite) l10n.addedToFavorites,
+      if (isRead) l10n.documentReadLabel,
     ].join(', ');
 
     return Semantics(
@@ -64,6 +66,7 @@ class DocumentCard extends ConsumerWidget {
               meta: meta,
               format: file.type.label,
               favorite: isFavorite,
+              read: isRead,
               fresh: isNew,
               progress: progress,
               thumbnail: DocumentThumbnail.of(file),
@@ -79,6 +82,7 @@ class DocumentCard extends ConsumerWidget {
               meta: meta,
               format: file.type.label,
               favorite: isFavorite,
+              read: isRead,
               fresh: isNew,
               progress: progress,
               thumbnail: DocumentThumbnail.of(file),

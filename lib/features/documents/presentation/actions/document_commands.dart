@@ -52,6 +52,53 @@ abstract final class DocumentCommands {
     );
   }
 
+  static Future<void> toggleRead(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentFile file,
+  ) async {
+    final marks = ref.read(readMarksProvider.notifier);
+    final previous = marks.markOf(file.path);
+    final read = !(previous?.read ?? false);
+    await marks.mark(file.path, read: read);
+    if (!context.mounted) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    _showReadToast(
+      context,
+      title: read ? l10n.documentMarkedRead : l10n.documentMarkedUnread,
+      onUndo: () => marks.restore(file.path, previous),
+    );
+  }
+
+  static Future<void> finishReading(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentFile file,
+  ) async {
+    final marks = ref.read(readMarksProvider.notifier);
+    if (!await marks.finish(file.path) || !context.mounted) return;
+    _showReadToast(
+      context,
+      title: AppLocalizations.of(context)!.documentFinished,
+      onUndo: () => marks.restore(file.path, null),
+    );
+  }
+
+  static void _showReadToast(
+    BuildContext context, {
+    required String title,
+    required VoidCallback onUndo,
+  }) => AppToast.show(
+    context: context,
+    icon: AppIcons.bookCheck,
+    title: Text(title),
+    action: AppToastAction(
+      label: AppLocalizations.of(context)!.undo,
+      onPressed: onUndo,
+    ),
+  );
+
   static Future<void> importDocument(
     BuildContext context,
     WidgetRef ref, {

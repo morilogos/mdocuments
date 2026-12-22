@@ -13,6 +13,7 @@ abstract final class AppIcons {
   static const bookOpen = LucideIcons.bookOpen;
   static const bell = LucideIcons.bell;
   static const bookmark = LucideIcons.bookmark;
+  static const bookCheck = LucideIcons.bookCheck;
   static const bookmarkCheck = LucideIcons.bookmarkCheck;
   static const camera = LucideIcons.camera;
   static const chartPie = LucideIcons.chartPie;

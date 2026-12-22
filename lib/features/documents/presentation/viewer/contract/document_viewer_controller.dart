@@ -35,6 +35,8 @@ abstract interface class DocumentScrollNavigation {
   /// Scroll position as a fraction in 0..1.
   double get readProgress;
 
+  bool get showsEnd;
+
   /// A document that fits the viewport has nothing to scroll.
   bool get canSeekReadingProgress;
 

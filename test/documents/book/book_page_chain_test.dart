@@ -20,4 +20,11 @@ void main() {
     expect(chain.lastPage, isNull);
     expect(chain.firstPage, 0);
   });
+
+  test('a page laid out back from the end closes the book', () {
+    final chain = BookPageChain(10)..resetToEnd(4);
+
+    expect(chain.spanOf(4), (start: null, end: chain.bookEnd));
+    expect(chain.lastPage, 4);
+  });
 }
