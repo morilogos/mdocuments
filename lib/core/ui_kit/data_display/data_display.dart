@@ -6,6 +6,7 @@ export 'copy_text.dart';
 export 'corners_preview.dart';
 export 'dismissible.dart';
 export 'donut_chart.dart';
+export 'document_skeletons.dart';
 export 'document_tiles.dart';
 export 'effects_preview.dart';
 export 'empty_state.dart';

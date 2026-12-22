@@ -324,8 +324,15 @@ class AppDocumentRow extends StatelessWidget {
     super.key,
   });
 
-  static const _thumbWidth = 42.0;
-  static const _minHeight = 76.0;
+  static const thumbWidth = 42.0;
+  static const minHeight = 76.0;
+  static const padding = EdgeInsets.fromLTRB(
+    AppSpacing.lg,
+    AppSpacing.sm,
+    AppSpacing.sm,
+    AppSpacing.sm,
+  );
+  static const dividerIndent = AppSpacing.lg + thumbWidth + AppSpacing.md;
 
   final String title;
   final String meta;
@@ -360,13 +367,8 @@ class AppDocumentRow extends StatelessWidget {
       pressedOpacity: 0.8,
       child: AnimatedContainer(
         duration: tokens.motion.quick,
-        constraints: const BoxConstraints(minHeight: _minHeight),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
-        ),
+        constraints: const BoxConstraints(minHeight: minHeight),
+        padding: padding,
         color: selected ?? false ? palette.shade : const Color(0x00000000),
         child: Row(
           spacing: AppSpacing.md,
@@ -374,7 +376,7 @@ class AppDocumentRow extends StatelessWidget {
             if (selected != null)
               AppCheckMark(checked: selected, round: true, size: 20),
             SizedBox(
-              width: _thumbWidth,
+              width: thumbWidth,
               child: AppPageThumbnail(
                 image: thumbnail,
                 heroTag: heroTag,

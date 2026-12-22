@@ -13,6 +13,7 @@ mixin _LoopingAnimation<T extends StatefulWidget>
 
   Duration get loopDuration;
   double get restingValue => 0;
+  double get startValue => restingValue;
   bool get reverses => false;
 
   bool get animates => context.tokens.motion.loops;
@@ -21,7 +22,9 @@ mixin _LoopingAnimation<T extends StatefulWidget>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (animates && !loop.isAnimating) {
-      loop.repeat(reverse: reverses);
+      loop
+        ..value = startValue
+        ..repeat(reverse: reverses);
     } else if (!animates && loop.isAnimating) {
       loop
         ..stop()
@@ -37,10 +40,16 @@ mixin _LoopingAnimation<T extends StatefulWidget>
 }
 
 class AppPulse extends StatefulWidget {
-  const AppPulse({required this.child, this.minOpacity = 0.45, super.key});
+  const AppPulse({
+    required this.child,
+    this.minOpacity = 0.45,
+    this.phase = 0,
+    super.key,
+  }) : assert(phase >= 0 && phase <= 1);
 
   final Widget child;
   final double minOpacity;
+  final double phase;
 
   @override
   State<AppPulse> createState() => _AppPulseState();
@@ -53,6 +62,9 @@ class _AppPulseState extends State<AppPulse>
 
   @override
   double get restingValue => 1;
+
+  @override
+  double get startValue => 1 - widget.phase;
 
   @override
   bool get reverses => true;

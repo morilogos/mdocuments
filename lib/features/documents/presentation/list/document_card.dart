@@ -92,33 +92,3 @@ class DocumentCard extends ConsumerWidget {
     );
   }
 }
-
-class DocumentCardSkeleton extends StatelessWidget {
-  const DocumentCardSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      AppSpacing.sm,
-      AppSpacing.lg,
-      AppSpacing.sm,
-    ),
-    child: Row(
-      spacing: AppSpacing.md,
-      children: [
-        AppSkeleton(width: 42, height: 59),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.sm,
-            children: [
-              AppSkeleton(width: 180, height: 14),
-              AppSkeleton(width: 110, height: 10),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
