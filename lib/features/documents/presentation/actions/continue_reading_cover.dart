@@ -6,7 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_workers.dart';
-import 'package:reader_documents/features/documents/data/fb2/fb2_reader.dart';
+import 'package:reader_documents/features/documents/data/book/book_preview_store.dart';
+import 'package:reader_documents/features/documents/data/models/document_fingerprint.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/list/thumbnail/pdf_document_thumbnail_engine.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/djvu/djvu_page_image.dart';
@@ -16,8 +17,6 @@ final class ContinueReadingCover {
 
   static const _width = 320;
   static const _folder = 'continue_reading_widget';
-  static const _fnvOffset = 0x811c9dc5;
-  static const _fnvPrime = 0x01000193;
 
   Future<String?> render(DocumentFile file) async {
     try {
@@ -38,20 +37,13 @@ final class ContinueReadingCover {
     }
   }
 
-  String _nameOf(DocumentFile file) {
-    final key =
-        '${file.path}|${file.modifiedAt.millisecondsSinceEpoch}|${file.sizeBytes}';
-    var hash = _fnvOffset;
-    for (final unit in key.codeUnits) {
-      hash = ((hash ^ unit) * _fnvPrime) & 0xffffffff;
-    }
-    return 'cover_${hash.toRadixString(16)}';
-  }
+  String _nameOf(DocumentFile file) =>
+      'cover_${DocumentFingerprint.ofFile(file).hash}';
 
   Future<Uint8List?> _bytesOf(DocumentFile file) => switch (file.type) {
     DocumentType.pdf => _pdf(file.path),
     DocumentType.djvu => _djvu(file.path),
-    DocumentType.fb2 => Fb2Reader.readCover(file.path),
+    DocumentType.fb2 || DocumentType.mobi => _book(file.path),
     _ => Future.value(),
   };
 
@@ -74,6 +66,17 @@ final class ContinueReadingCover {
       return await _png(await djvuRasterToImage(raster));
     } finally {
       document.close();
+    }
+  }
+
+  Future<Uint8List?> _book(String path) async {
+    final cover = await BookPreviewStore.instance.cover(path);
+    if (cover == null) return null;
+    final codec = await ui.instantiateImageCodec(cover, targetWidth: _width);
+    try {
+      return await _png((await codec.getNextFrame()).image);
+    } finally {
+      codec.dispose();
     }
   }
 

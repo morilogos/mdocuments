@@ -50,7 +50,7 @@ class _ContinueReadingTilePublisherState
           ref.watch(documentTitleProvider(file.path)),
           file.name,
         ),
-        format: file.type.label,
+        format: file.formatLabel,
         page: ref.watch(lastReadingProgressPageProvider(file.path)).value,
         pageCount: ref.watch(pageCountProvider(file.path)).value,
         fraction: ref.watch(readingFractionProvider(file.path)),

@@ -232,6 +232,16 @@ class _FormatIcon extends StatelessWidget {
         const Color(0xFF8D5719),
         const Color(0xFFF5BC77),
       ),
+      DocumentType.image => (
+        LucideIcons.image,
+        const Color(0xFF25766F),
+        const Color(0xFF91DDD3),
+      ),
+      DocumentType.video => (
+        AppIcons.video,
+        const Color(0xFF8A2F3B),
+        const Color(0xFFF4A3AE),
+      ),
       DocumentType.plainText => (
         LucideIcons.alignLeft,
         const Color(0xFF24665C),
@@ -246,6 +256,11 @@ class _FormatIcon extends StatelessWidget {
         LucideIcons.bookOpen,
         const Color(0xFF6B4E1F),
         const Color(0xFFE8C48A),
+      ),
+      DocumentType.mobi => (
+        LucideIcons.bookMarked,
+        const Color(0xFF7A3E5C),
+        const Color(0xFFF2A8CB),
       ),
       DocumentType.sourceCode => (
         LucideIcons.codeXml,

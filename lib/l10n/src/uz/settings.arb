@@ -131,7 +131,7 @@
   "pageFlowTitle": "Varaqlash",
   "pageFlowScroll": "Aylantirish",
   "pageFlowPaged": "Sahifalar",
-  "pageFlowPagedHint": "PDF, DOCX, DjVu",
+  "pageFlowPagedHint": "PDF, DOCX, DjVu, FB2, MOBI",
   "pageFlowViewHint": "Sahifalarni yon tomonga suring yoki pastga aylantiring",
   "pageFlowPrevious": "Oldingi sahifa",
   "pageFlowNext": "Keyingi sahifa",

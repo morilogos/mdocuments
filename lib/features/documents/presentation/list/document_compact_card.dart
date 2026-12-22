@@ -20,8 +20,9 @@ class DocumentCompactCard extends ConsumerWidget {
     child: AppDocumentCard(
       title: ref.watch(documentTitleProvider(file.path)) ?? file.name,
       meta: file.formattedSize,
-      format: file.type.label,
+      format: file.formatLabel,
       favorite: ref.watch(isFavoriteProvider(file.path)),
+      read: ref.watch(isReadProvider(file.path)),
       fresh: ref.watch(isNewDocumentProvider(file.path)),
       scanned: file.type == DocumentType.djvu,
       progress: ref.watch(readingFractionProvider(file.path)),

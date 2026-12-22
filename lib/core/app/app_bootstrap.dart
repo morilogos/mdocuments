@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/config/app_brand.dart';
 import 'package:reader_documents/core/navigation/app_shell.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/achievements/presentation/achievement_unlock_listener.dart';
 import 'package:reader_documents/features/documents/application/continue_reading_tile.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/application/document_shortcuts.dart';
@@ -15,7 +16,10 @@ import 'package:reader_documents/features/documents/presentation/actions/continu
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/actions/recent_document_shortcuts.dart';
 import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
+import 'package:reader_documents/features/documents/presentation/format/document_format_registry.dart';
 import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
+import 'package:reader_documents/features/release_notes/application/whats_new.dart';
+import 'package:reader_documents/features/release_notes/presentation/release_notes_commands.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -57,6 +61,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
   String? _openingPath;
   bool _documentsReady = false;
   bool _sharedDocumentOpened = false;
+  Future<void> _versionNoticed = Future.value();
 
   @override
   void initState() {
@@ -65,29 +70,51 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     _shortcutSubscription = DocumentShortcuts.opened.listen(_onExternalOpen);
     _tileSubscription = ContinueReadingTile.opened.listen(_onExternalOpen);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _versionNoticed = _noticeVersion();
       unawaited(_checkInitialSharedDocument());
       unawaited(_start());
-      unawaited(
-        ref
-            .read(notificationsProvider.notifier)
-            .noticeAppVersion(AppBrand.version),
-      );
     });
   }
 
   Future<void> _start() async {
     if (!await _initialize()) return;
     await _sharedSettled.future;
-    _documentsReady = true;
-    if (!_sharedDocumentOpened) {
-      final shortcutPath = DocumentShortcuts.takePending();
-      final tilePath =
-          ContinueReadingTile.takePending() ??
-          await ContinueReadingTile.takeLaunch();
-      final path = _pendingOpenPath ?? shortcutPath ?? tilePath;
-      if (path != null) await _openExternalDocument(path);
+    final launchPath = _sharedDocumentOpened ? null : await _takeLaunchPath();
+    if (_sharedDocumentOpened) {
+      _dismissSplash();
+      _documentsReady = true;
+      return;
     }
-    await _reveal();
+    final path = _pendingOpenPath ?? launchPath;
+    _pendingOpenPath = null;
+    if (path == null || !await _openExternalDocument(path, startup: true)) {
+      await _reveal();
+      await _showWhatsNew();
+    } else {
+      _dismissSplash();
+    }
+    _documentsReady = true;
+  }
+
+  Future<void> _noticeVersion() async {
+    final previous = await ref
+        .read(notificationsProvider.notifier)
+        .noticeAppVersion(AppBrand.version);
+    if (previous == null) return;
+    await ref.read(whatsNewProvider).noticeUpdate(previous);
+  }
+
+  Future<void> _showWhatsNew() async {
+    await _versionNoticed.catchError((_) {});
+    if (mounted) await ReleaseNotesCommands.showPending(context, ref);
+  }
+
+  Future<String?> _takeLaunchPath() async {
+    final shortcutPath = DocumentShortcuts.takePending();
+    final tilePath =
+        ContinueReadingTile.takePending() ??
+        await ContinueReadingTile.takeLaunch();
+    return shortcutPath ?? tilePath;
   }
 
   Future<bool> _initialize() async {
@@ -129,8 +156,11 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     unawaited(_openExternalDocument(path));
   }
 
-  Future<void> _openExternalDocument(String path) async {
-    if (_openingPath == path) return;
+  Future<bool> _openExternalDocument(
+    String path, {
+    bool startup = false,
+  }) async {
+    if (_openingPath == path) return false;
     _openingPath = path;
     try {
       DocumentFile? file;
@@ -141,18 +171,29 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
         }
       }
       final selected = file;
-      if (!mounted) return;
+      if (!mounted) return false;
       if (selected == null) {
         AppToast.show(
           context: context,
           title: Text(AppLocalizations.of(context)!.documentUnavailable),
           variant: AppToastVariant.destructive,
         );
-        return;
+        return false;
       }
 
       if (!_splashGone) setState(() => _openingName = selected.name);
-      await DocumentCommands.open(context, selected);
+      await DocumentCommands.open(
+        context,
+        selected,
+        routeBuilder: startup
+            ? (file) => PageRouteBuilder<void>(
+                transitionDuration: Duration.zero,
+                reverseTransitionDuration: Duration.zero,
+                pageBuilder: (_, _, _) => _StartupDocumentViewer(file: file),
+              )
+            : null,
+      );
+      return true;
     } finally {
       _openingPath = null;
     }
@@ -183,6 +224,12 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     if (mounted) setState(() => _splashGone = true);
   }
 
+  void _dismissSplash() {
+    if (!mounted) return;
+    _revealed = true;
+    setState(() => _splashGone = true);
+  }
+
   @override
   void dispose() {
     _fade.dispose();
@@ -199,6 +246,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
       children: [
         const RecentDocumentShortcuts(),
         const ContinueReadingTilePublisher(),
+        const AchievementUnlockListener(),
         const AppShell(),
         if (_splashGone && Platform.isAndroid) const PlayUpdates(),
         if (!_splashGone)
@@ -214,6 +262,57 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
       ],
     );
   }
+}
+
+class _StartupDocumentViewer extends StatefulWidget {
+  const _StartupDocumentViewer({required this.file});
+
+  final DocumentFile file;
+
+  @override
+  State<_StartupDocumentViewer> createState() => _StartupDocumentViewerState();
+}
+
+class _StartupDocumentViewerState extends State<_StartupDocumentViewer> {
+  static const _fallbackDelay = Duration(seconds: 10);
+  Timer? _fallback;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fallback = Timer(_fallbackDelay, _showViewer);
+  }
+
+  void _showViewer() {
+    if (!mounted || _ready) return;
+    _fallback?.cancel();
+    setState(() => _ready = true);
+  }
+
+  @override
+  void dispose() {
+    _fallback?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      DocumentFormatRegistry.screenFor(
+        widget.file,
+        onReady: _showViewer,
+        onLoadFailed: _showViewer,
+      ),
+      AnimatedSwitcher(
+        duration: context.tokens.motion.reveal,
+        child: _ready
+            ? const SizedBox.shrink()
+            : AppSplash(openingName: widget.file.name),
+      ),
+    ],
+  );
 }
 
 class AppSplash extends StatefulWidget {

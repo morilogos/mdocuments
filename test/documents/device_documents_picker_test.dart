@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/device/device_documents.dart';
+import 'package:reader_documents/features/documents/data/models/document_file.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -12,13 +13,14 @@ void main() {
         'uz.freyzan.mdocumentsmanager/device_documents',
       );
       final modes = <bool>[];
+      final mimeLists = <List<Object?>?>[];
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {
         expect(call.method, 'pick');
-        modes.add(
-          (call.arguments as Map<Object?, Object?>)['showAllFiles'] == true,
-        );
+        final arguments = call.arguments as Map<Object?, Object?>;
+        modes.add(arguments['showAllFiles'] == true);
+        mimeLists.add(arguments['mimeTypes'] as List<Object?>?);
         return null;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -27,6 +29,8 @@ void main() {
       expect(await device.pick(), isNull);
       expect(await device.pick(showAllFiles: true), isNull);
       expect(modes, [false, true]);
+      expect(mimeLists.first, DocumentType.supportedMimeTypes);
+      expect(mimeLists.last, isNull);
     },
   );
 }

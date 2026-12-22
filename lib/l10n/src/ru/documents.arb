@@ -1,5 +1,6 @@
 {
   "unreadableDocDocument": "Не удалось прочитать DOC. Возможно, файл повреждён или защищён паролем.",
+  "unreadableImageDocument": "Изображение повреждено или не соответствует формату файла.",
   "invalidUtf8DocumentText": "Выберите текстовый файл в кодировке UTF-8.",
   "documentConversionPdfHint": "Текст в Word можно редактировать. Сложная вёрстка может измениться.",
   "documentConversionNeedsOcr": "В PDF не найден текст. Для сканов нужно распознавание.",
@@ -31,6 +32,15 @@
   "documentActionsTitle": "Действия с документом",
   "selectionDetails": "Подробнее",
   "addToFavoritesAction": "Добавить в избранное",
+  "markAsReadAction": "Отметить прочитанным",
+  "markAsUnreadAction": "Снять отметку «Прочитано»",
+  "documentMarkedRead": "Отмечено как прочитанное",
+  "documentMarkedUnread": "Отметка «Прочитано» снята",
+  "documentFinished": "Дочитано — отмечено как прочитанное",
+  "documentReadLabel": "Прочитано",
+  "filterRead": "Прочитанные",
+  "filterUnread": "Непрочитанные",
+  "menuReadTile": "Прочитано",
   "removeFromFavoritesAction": "Убрать из избранного",
   "selectMultiple": "Выбрать несколько",
   "documentCardHint": "Удерживайте для действий",
@@ -157,7 +167,10 @@
   "openedDaysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
   "documentUnavailable": "Документ больше недоступен",
   "unreadableFb2Document": "Книга FB2 повреждена или это не файл FictionBook",
-  "fb2Chapters": "{count, plural, =1{1 глава} few{{count} главы} many{{count} глав} other{{count} главы}}",
-  "fb2Note": "Сноска {label}",
-  "fb2Contents": "Оглавление"
+  "unreadableMobiDocument": "Книга MOBI повреждена или это не файл Mobipocket",
+  "protectedMobiDocument": "Книга MOBI защищена DRM, её нельзя открыть",
+  "unsupportedMobiDocument": "Книга в формате KF8 (AZW3), он пока не поддерживается",
+  "bookChapters": "{count, plural, =1{1 глава} few{{count} главы} many{{count} глав} other{{count} главы}}",
+  "bookNote": "Сноска {label}",
+  "bookContents": "Оглавление"
 }

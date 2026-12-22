@@ -5,10 +5,11 @@ import 'package:reader_documents/features/documents/data/models/document_outline
 import 'document_viewer_controller.dart';
 
 class TrailedViewerController extends DocumentViewerController {
-  TrailedViewerController(this._inner, this.trail);
+  TrailedViewerController(this._inner, this.trail, {this.onJump});
 
   final DocumentViewerController _inner;
   final DocumentPageTrail trail;
+  final VoidCallback? onJump;
   _TrailedPageNavigation? _pages;
 
   @override
@@ -17,14 +18,24 @@ class TrailedViewerController extends DocumentViewerController {
     if (inner == null) return null;
     final pages = _pages;
     if (pages != null && identical(pages.inner, inner)) return pages;
-    return _pages = _TrailedPageNavigation(inner, trail);
+    return _pages = _TrailedPageNavigation(inner, trail, onJump);
   }
 
   @override
-  DocumentScrollNavigation? get scrollNavigation => _inner.scrollNavigation;
+  DocumentScrollNavigation? get scrollNavigation {
+    final inner = _inner.scrollNavigation;
+    final onJump = this.onJump;
+    if (inner == null || onJump == null) return inner;
+    return _JumpingScrollNavigation(inner, onJump);
+  }
 
   @override
-  DocumentSectionNavigation? get sectionNavigation => _inner.sectionNavigation;
+  DocumentSectionNavigation? get sectionNavigation {
+    final inner = _inner.sectionNavigation;
+    final onJump = this.onJump;
+    if (inner == null || onJump == null) return inner;
+    return _JumpingSectionNavigation(inner, onJump);
+  }
 
   @override
   DocumentZoomControls? get zoomControls => _inner.zoomControls;
@@ -42,15 +53,18 @@ class TrailedViewerController extends DocumentViewerController {
     final pages = _inner.pageNavigation;
     if (pages == null) return;
     final target = trail.swapReturn(pages.currentPage);
-    if (target != null) await pages.goToPage(target);
+    if (target == null) return;
+    onJump?.call();
+    await pages.goToPage(target);
   }
 }
 
 class _TrailedPageNavigation implements DocumentPageNavigation {
-  _TrailedPageNavigation(this.inner, this._trail);
+  _TrailedPageNavigation(this.inner, this._trail, this._onJump);
 
   final DocumentPageNavigation inner;
   final DocumentPageTrail _trail;
+  final VoidCallback? _onJump;
 
   @override
   int? get currentPage => inner.currentPage;
@@ -64,6 +78,7 @@ class _TrailedPageNavigation implements DocumentPageNavigation {
   @override
   Future<void> goToPage(int pageNumber) {
     _trail.recordJump(from: inner.currentPage, to: pageNumber);
+    _onJump?.call();
     return inner.goToPage(pageNumber);
   }
 
@@ -79,4 +94,45 @@ class _TrailedPageNavigation implements DocumentPageNavigation {
 
   @override
   void removeListener(VoidCallback listener) => inner.removeListener(listener);
+}
+
+class _JumpingScrollNavigation implements DocumentScrollNavigation {
+  _JumpingScrollNavigation(this._inner, this._onJump);
+
+  final DocumentScrollNavigation _inner;
+  final VoidCallback _onJump;
+
+  @override
+  double get readProgress => _inner.readProgress;
+
+  @override
+  bool get showsEnd => _inner.showsEnd;
+
+  @override
+  bool get canSeekReadingProgress => _inner.canSeekReadingProgress;
+
+  @override
+  void seekToReadingProgress(double fraction) {
+    _onJump();
+    _inner.seekToReadingProgress(fraction);
+  }
+}
+
+class _JumpingSectionNavigation implements DocumentSectionNavigation {
+  _JumpingSectionNavigation(this._inner, this._onJump);
+
+  final DocumentSectionNavigation _inner;
+  final VoidCallback _onJump;
+
+  @override
+  List<DocumentSection> get sections => _inner.sections;
+
+  @override
+  int? get currentSection => _inner.currentSection;
+
+  @override
+  Future<void> goToSection(int index) {
+    _onJump();
+    return _inner.goToSection(index);
+  }
 }

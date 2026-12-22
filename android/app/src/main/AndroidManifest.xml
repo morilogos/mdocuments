@@ -36,11 +36,25 @@
                 <data android:mimeType="application/pdf"/>
                 <data android:mimeType="application/msword"/>
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
                 <data android:mimeType="image/vnd.djvu"/>
                 <data android:mimeType="image/x-djvu"/>
+                <data android:mimeType="application/x-djvu"/>
+                <data android:mimeType="image/png"/>
+                <data android:mimeType="image/jpeg"/>
+                <data android:mimeType="image/jpg"/>
+                <data android:mimeType="image/webp"/>
+                <data android:mimeType="video/mp4"/>
+                <data android:mimeType="video/x-m4v"/>
+                <data android:mimeType="video/webm"/>
+                <data android:mimeType="video/x-matroska"/>
+                <data android:mimeType="video/quicktime"/>
+                <data android:mimeType="video/3gpp"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>
+                <data android:mimeType="application/x-mobipocket-ebook"/>
                 <data android:mimeType="text/markdown"/>
                 <data android:mimeType="text/plain"/>
                 <data android:mimeType="text/x-markdown"/>
@@ -56,7 +70,11 @@
                 <data android:mimeType="application/json"/>
                 <data android:mimeType="application/yaml"/>
                 <data android:mimeType="text/yaml"/>
-
+                <data android:mimeType="text/html"/>
+                <data android:mimeType="text/css"/>
+                <data android:mimeType="text/xml"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="image/svg+xml"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
@@ -64,11 +82,25 @@
                 <data android:mimeType="application/pdf"/>
                 <data android:mimeType="application/msword"/>
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
                 <data android:mimeType="image/vnd.djvu"/>
                 <data android:mimeType="image/x-djvu"/>
+                <data android:mimeType="application/x-djvu"/>
+                <data android:mimeType="image/png"/>
+                <data android:mimeType="image/jpeg"/>
+                <data android:mimeType="image/jpg"/>
+                <data android:mimeType="image/webp"/>
+                <data android:mimeType="video/mp4"/>
+                <data android:mimeType="video/x-m4v"/>
+                <data android:mimeType="video/webm"/>
+                <data android:mimeType="video/x-matroska"/>
+                <data android:mimeType="video/quicktime"/>
+                <data android:mimeType="video/3gpp"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>
+                <data android:mimeType="application/x-mobipocket-ebook"/>
                 <data android:mimeType="text/markdown"/>
                 <data android:mimeType="text/x-markdown"/>
                 <data android:mimeType="text/javascript"/>
@@ -83,7 +115,11 @@
                 <data android:mimeType="application/json"/>
                 <data android:mimeType="application/yaml"/>
                 <data android:mimeType="text/yaml"/>
-
+                <data android:mimeType="text/html"/>
+                <data android:mimeType="text/css"/>
+                <data android:mimeType="text/xml"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="image/svg+xml"/>
             </intent-filter>
         </activity>
         <service
@@ -109,6 +145,15 @@
         </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

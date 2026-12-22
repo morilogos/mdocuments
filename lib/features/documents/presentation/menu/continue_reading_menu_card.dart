@@ -61,7 +61,7 @@ class ContinueReadingMenuCard extends ConsumerWidget {
                   ),
                   if (progress == null)
                     AppText(
-                      file.type.label,
+                      file.formatLabel,
                       variant: AppTextVariant.meta,
                       color: dim,
                     )

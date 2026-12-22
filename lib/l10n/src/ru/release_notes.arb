@@ -1,0 +1,10 @@
+{
+  "whatsNewTitle": "Что нового",
+  "whatsNewVersion": "Версия {version} · {date}",
+  "whatsNewUpdates": "{count, plural, one{{count} обновление} few{{count} обновления} many{{count} обновлений} other{{count} обновления}}",
+  "whatsNewMore": "{count, plural, one{и ещё {count} изменение} few{и ещё {count} изменения} many{и ещё {count} изменений} other{и ещё {count} изменения}}",
+  "whatsNewDone": "Понятно",
+  "releaseHistoryTitle": "История обновлений",
+  "releaseHistoryCurrent": "Текущая",
+  "releaseHistoryVersions": "{count, plural, one{{count} версия} few{{count} версии} many{{count} версий} other{{count} версии}}"
+}

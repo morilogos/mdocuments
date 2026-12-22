@@ -42,7 +42,7 @@ class DocumentList extends StatelessWidget {
             onDelete: onDelete,
             layout: layout,
           ),
-    loading: () => DocumentListSkeleton(count: skeletonCount),
+    loading: () => DocumentListSkeleton(count: skeletonCount, layout: layout),
     error: (error, _) => DocumentListErrorBanner(error: error),
   );
 }

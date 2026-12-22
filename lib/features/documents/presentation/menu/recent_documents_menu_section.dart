@@ -35,7 +35,7 @@ class RecentDocumentsMenuSection extends ConsumerWidget {
             onTap: () => onOpen(file),
             subtitle: AppText(
               opened[file.path] == null
-                  ? file.type.label
+                  ? file.formatLabel
                   : ago.format(opened[file.path]!),
               variant: AppTextVariant.meta,
             ),

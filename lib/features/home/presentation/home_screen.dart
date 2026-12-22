@@ -46,7 +46,11 @@ class HomeScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: AppSpacing.sm,
-                      children: [HomeAboutCard(), HomeAppearanceCard()],
+                      children: [
+                        HomeAboutCard(),
+                        HomeAppearanceCard(),
+                        HomeWhatsNewCard(),
+                      ],
                     ),
                   ),
                 ],

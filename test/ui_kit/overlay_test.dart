@@ -101,6 +101,35 @@ void main() {
     expect(find.text('Added to favorites'), findsNothing);
   });
 
+  testWidgets('a toast shown after the current one waits its turn', (
+    tester,
+  ) async {
+    await pumpTestApp(
+      tester,
+      _launcher((context) {
+        AppToast.show(context: context, title: const Text('Finished'));
+        AppToast.show(
+          context: context,
+          title: const Text('New achievement'),
+          afterCurrent: true,
+        );
+      }),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Finished'), findsOneWidget);
+    expect(find.text('New achievement'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Finished'), findsNothing);
+    expect(find.text('New achievement'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('toast action runs and dismisses the toast', (tester) async {
     var undone = 0;
     await pumpTestApp(

@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_thumbnail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:reader_documents/features/achievements/application/achievement_metrics.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_page_trail.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_bookmarks_controller.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_highlights_controller.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
+import 'package:reader_documents/features/documents/application/controllers/reading_completion.dart';
 import 'package:reader_documents/features/documents/application/controllers/reading_progress_controller.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
@@ -16,6 +18,7 @@ import 'package:reader_documents/features/settings/presentation/warm_filter_comm
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../actions/document_bookmark_prompt.dart';
+import '../actions/document_commands.dart';
 import '../actions/document_notes_export.dart';
 import '../actions/document_page_capture.dart';
 import 'common/document_sections_sheet.dart';
@@ -48,9 +51,16 @@ import '../format/document_format_registry.dart';
 import 'header_visibility_controller.dart';
 
 class DocumentViewerScreen extends ConsumerStatefulWidget {
-  const DocumentViewerScreen({required this.file, super.key});
+  const DocumentViewerScreen({
+    required this.file,
+    this.onReady,
+    this.onLoadFailed,
+    super.key,
+  });
 
   final DocumentFile file;
+  final VoidCallback? onReady;
+  final VoidCallback? onLoadFailed;
 
   @override
   ConsumerState<DocumentViewerScreen> createState() =>
@@ -74,6 +84,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   final _captureKey = GlobalKey();
 
   final _trail = DocumentPageTrail();
+  late final _completion = ReadingCompletion(onFinished: _onFinished);
   final _scrollActivity = DocumentScrollActivity();
   TrailedViewerController? _viewerController;
   // Early page events must not overwrite a legacy DOCX offset being migrated.
@@ -121,7 +132,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _password.addListener(_onControllerChanged);
     _headerVisibility.scheduleAutoHide();
     _readingProgress.load();
-    _highlights.load();
+    _highlights
+      ..addListener(_onHighlightsChanged)
+      ..load();
     _bookmarks.load();
   }
 
@@ -167,8 +180,13 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _viewerController?.removeListener(_onControllerChanged);
     controller.addListener(_onControllerChanged);
     setState(
-      () => _viewerController = TrailedViewerController(controller, _trail),
+      () => _viewerController = TrailedViewerController(
+        controller,
+        _trail,
+        onJump: _completion.onJump,
+      ),
     );
+    widget.onReady?.call();
     final pages = controller.pageNavigation;
     if (pages != null && pages.pageCount > 0) {
       _rememberPageCount(pages.pageCount);
@@ -204,8 +222,30 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   void _handlePageChanged(int? page) {
-    if (_progressTrackingReady) _pageProgress?.onPositionChanged(page);
+    if (_progressTrackingReady) {
+      _pageProgress?.onPositionChanged(page);
+      _completion.onPage(
+        page,
+        _viewerController?.pageNavigation?.pageCount ?? 0,
+      );
+    }
     _trail.onPageChanged(page);
+  }
+
+  void _handleReadingFractionChanged(double fraction) {
+    _scrollProgress?.onPositionChanged(fraction);
+    final scroll = _viewerController?.scrollNavigation;
+    if (scroll != null && scroll.canSeekReadingProgress) {
+      _completion.onScroll(fraction, atEnd: scroll.showsEnd);
+    }
+  }
+
+  void _onHighlightsChanged() =>
+      _providers.invalidate(AchievementMetrics.highlights);
+
+  void _onFinished() {
+    if (!mounted || !widget.file.type.canBeMarkedRead) return;
+    unawaited(DocumentCommands.finishReading(context, ref, widget.file));
   }
 
   void _openPageJump() {
@@ -341,13 +381,17 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       widget.file.type.supportsPaging &&
       ref.watch(settingsProvider).value?.pageFlow == DocumentPageFlow.paged;
 
-  Widget _buildLoadingBanner(DocumentFile file, {required bool paged}) =>
-      DocumentLoadingBanner(
-        type: file.type,
-        heroTag: DocumentPageHeroTag.of(file),
-        cover: DocumentThumbnail.of(file),
-        paged: paged,
-      );
+  Widget _buildLoadingBanner(DocumentFile file, {required bool paged}) {
+    final heroTag = DocumentPageHeroTag.of(file);
+    final buildLoading = DocumentFormatRegistry.forType(file.type).buildLoading;
+    if (buildLoading != null) return buildLoading(file, heroTag: heroTag);
+    return DocumentLoadingBanner(
+      type: file.type,
+      heroTag: heroTag,
+      cover: DocumentThumbnail.of(file),
+      paged: paged,
+    );
+  }
 
   Widget _buildContent(BuildContext context, DocumentFile file) {
     final paged = _paged;
@@ -364,8 +408,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           _viewerController?.scrollNavigation?.readProgress ??
           _scrollProgress?.initialPosition ??
           0,
-      onReadingFractionChanged: (fraction) =>
-          _scrollProgress?.onPositionChanged(fraction),
+      onReadingFractionChanged: _handleReadingFractionChanged,
       highlights: _highlights,
       onPageChanged: _handlePageChanged,
       onReady: _handleViewerReady,
@@ -375,11 +418,15 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       buildMagnifier: (context, content, contentSize) =>
           DocumentMagnifier(content: content, contentSize: contentSize),
       buildErrorBanner:
-          (context, {required isPasswordProtected, required onBack}) =>
-              DocumentErrorView(
-                isPasswordProtected: isPasswordProtected,
-                onBack: onBack,
-              ),
+          (context, {required isPasswordProtected, required onBack}) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) widget.onLoadFailed?.call();
+            });
+            return DocumentErrorView(
+              isPasswordProtected: isPasswordProtected,
+              onBack: onBack,
+            );
+          },
       buildLoadingBanner: (context) => _buildLoadingBanner(file, paged: paged),
       paged: paged,
     ));

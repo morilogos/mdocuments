@@ -16,5 +16,5 @@
   "notificationConvertedTitle": "Konvertatsiya tugadi",
   "notificationUpdateReadyBody": "Yangi versiya yuklab olindi, o‘rnatish bir necha soniya oladi.",
   "notificationAppUpdatedTitle": "{version} versiyasiga yangilandi",
-  "notificationAppUpdatedBody": "Ilova yangi versiyaga yangilandi."
+  "notificationAppUpdatedBody": "Bu versiyada nima yangiliklar borligini ko‘ring."
 }

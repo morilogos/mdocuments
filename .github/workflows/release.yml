@@ -2,7 +2,8 @@ name: Release (Android)
 
 # Semantic Release starts this workflow for every new version with Android
 # changes and sends it to closed testing. Run it manually to build an
-# artifact or select a different Play track.
+# artifact or select a testing track. Promote the tested bundle to production
+# with promote-android.yml.
 
 on:
   workflow_dispatch:
@@ -16,7 +17,6 @@ on:
           - internal
           - alpha
           - beta
-          - production
       status:
         description: "Release status on that track"
         type: choice
@@ -28,13 +28,17 @@ on:
         description: "Version name (empty = latest v* tag)"
         type: string
         default: ""
+      source_sha:
+        description: "Source commit SHA (empty = selected ref HEAD)"
+        type: string
+        default: ""
 
 permissions:
   actions: read
   contents: read
 
 env:
-  SOURCE_SHA: ${{ github.sha }}
+  SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
   PLAY_TRACK: ${{ inputs.track }}
 
 jobs:
@@ -43,20 +47,51 @@ jobs:
     timeout-minutes: 5
     outputs:
       build: ${{ steps.ci.outputs.build }}
+      version: ${{ steps.ci.outputs.version }}
     steps:
+      - uses: actions/checkout@v4
+        if: env.PLAY_TRACK != 'none'
+        with:
+          ref: main
+          fetch-depth: 0
       - name: Check release eligibility
         id: ci
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ inputs.version }}
         run: |
+          if [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::source_sha must be a full commit SHA."
+            exit 1
+          fi
           if [[ "$PLAY_TRACK" != 'none' ]]; then
             if [[ "$GITHUB_REF" != 'refs/heads/main' ]]; then
               echo "::error::Google Play uploads must run from main."
               exit 1
             fi
 
-            runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
-              -f branch=main -f head_sha="$SOURCE_SHA" -f status=success \
+            if ! git merge-base --is-ancestor "$SOURCE_SHA" origin/main; then
+              echo "::error::$SOURCE_SHA is not on main."
+              exit 1
+            fi
+            if [[ -z "$VERSION_NAME" ]]; then
+              tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$SOURCE_SHA") || {
+                echo "::error::A Play upload needs a version tag on $SOURCE_SHA."
+                exit 1
+              }
+              VERSION_NAME=${tag#v}
+            fi
+            tag_sha=$(git rev-parse -q --verify "refs/tags/v${VERSION_NAME}^{commit}") || {
+              echo "::error::Tag v$VERSION_NAME does not exist."
+              exit 1
+            }
+            if [[ "$tag_sha" != "$SOURCE_SHA" ]]; then
+              echo "::error::Tag v$VERSION_NAME points to $tag_sha, not $SOURCE_SHA."
+              exit 1
+            fi
+
+            runs=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+              -f branch=main -f head_sha="$SOURCE_SHA" -f status=success -f per_page=100 \
               --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id')
             passed=false
             while read -r run; do
@@ -76,16 +111,17 @@ jobs:
           fi
 
           echo "build=true" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
 
   android:
     needs: eligibility
     if: needs.eligibility.outputs.build == 'true'
     uses: ./.github/workflows/android-package.yml
     with:
-      source_sha: ${{ github.sha }}
+      source_sha: ${{ inputs.source_sha || github.sha }}
       track: ${{ inputs.track }}
       status: ${{ inputs.status }}
-      version: ${{ inputs.version }}
+      version: ${{ needs.eligibility.outputs.version }}
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}

@@ -1,0 +1,45 @@
+{
+  "version": "1.2.0",
+  "date": "2026-12-20",
+  "changes": [
+    {
+      "icon": "book",
+      "title": {
+        "en": "FB2 books",
+        "ru": "Книги FB2",
+        "uz": "FB2 kitoblar"
+      },
+      "body": {
+        "en": "Read .fb2 and .fb2.zip with the cover, chapters, poems and footnotes.",
+        "ru": "Читайте .fb2 и .fb2.zip с обложкой, главами, стихами и сносками.",
+        "uz": ".fb2 va .fb2.zip fayllarini muqova, boblar, she’rlar va izohlar bilan o‘qing."
+      }
+    },
+    {
+      "icon": "columns",
+      "title": {
+        "en": "Paged reading",
+        "ru": "Постраничное чтение",
+        "uz": "Sahifalab o‘qish"
+      },
+      "body": {
+        "en": "Turn PDF, DOCX and DjVu pages one by one, like a book.",
+        "ru": "PDF, DOCX и DjVu можно листать по страницам, как книгу.",
+        "uz": "PDF, DOCX va DjVu sahifalarini kitob kabi birma-bir varaqlang."
+      }
+    },
+    {
+      "icon": "wrench",
+      "title": {
+        "en": "Fixes",
+        "ru": "Исправления",
+        "uz": "Tuzatishlar"
+      },
+      "body": {
+        "en": "Documents opened from other apps now show up in Recent and Continue reading.",
+        "ru": "Документ из другого приложения попадает в «Недавние» и «Продолжить чтение».",
+        "uz": "Boshqa ilovadan ochilgan hujjat endi «So‘nggi» va «O‘qishni davom ettirish»da ko‘rinadi."
+      }
+    }
+  ]
+}

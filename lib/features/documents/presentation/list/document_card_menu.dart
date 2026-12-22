@@ -1,3 +1,5 @@
+import '../actions/read_mark_texts.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -56,6 +58,7 @@ class _DocumentCardMenuView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final isFavorite = ref.watch(isFavoriteProvider(file.path));
+    final isRead = ref.watch(isReadProvider(file.path));
 
     void closeAnd(VoidCallback action) {
       Navigator.of(context).pop();
@@ -106,6 +109,21 @@ class _DocumentCardMenuView extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (file.type.canBeMarkedRead)
+                    AppListItem(
+                      title: ReadMarkTexts.of(
+                        file.type,
+                        l10n,
+                      ).action(read: isRead),
+                      leading: AppIcons.bookCheck,
+                      onTap: () => closeAnd(
+                        () async => DocumentCommands.toggleRead(
+                          actionContext,
+                          ref,
+                          file,
+                        ),
+                      ),
+                    ),
                   if (onSelectMultiple != null)
                     AppListItem(
                       title: l10n.selectMultiple,

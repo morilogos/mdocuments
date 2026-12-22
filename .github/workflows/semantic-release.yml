@@ -68,6 +68,7 @@ jobs:
           VERSION: ${{ steps.semantic.outputs.new_release_version }}
           PREVIOUS: ${{ steps.semantic.outputs.last_release_version }}
         run: |
+          source_sha=$(git rev-parse HEAD)
           if [[ -n "$PREVIOUS" ]]; then
             changes=$(bash .github/scripts/classify-changes.sh "v$PREVIOUS..HEAD")
             if ! grep -Fxq 'android_changed=true' <<< "$changes"; then
@@ -76,5 +77,6 @@ jobs:
             fi
           fi
           gh workflow run release.yml --ref main \
-            -f track=alpha -f status=completed -f version="$VERSION"
-          echo "Started Release (Android) for $VERSION" >> "$GITHUB_STEP_SUMMARY"
+            -f track=alpha -f status=completed -f version="$VERSION" \
+            -f source_sha="$source_sha"
+          echo "Started Release (Android) for $VERSION at $source_sha" >> "$GITHUB_STEP_SUMMARY"

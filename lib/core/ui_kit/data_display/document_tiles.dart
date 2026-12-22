@@ -24,6 +24,7 @@ class AppPageThumbnail extends StatelessWidget {
     this.format,
     this.progress,
     this.favorite = false,
+    this.read = false,
     this.selected,
     this.scanned = false,
     this.borderRadius,
@@ -36,6 +37,7 @@ class AppPageThumbnail extends StatelessWidget {
   final String? format;
   final double? progress;
   final bool favorite;
+  final bool read;
   final bool? selected;
   final bool scanned;
   final BorderRadius? borderRadius;
@@ -90,14 +92,25 @@ class AppPageThumbnail extends StatelessWidget {
               Positioned(
                 right: 4,
                 top: 4,
-                child: AppPop(
-                  active: favorite,
-                  child: favorite
-                      ? const _FavoriteBadge()
-                      : const SizedBox.shrink(),
+                child: Row(
+                  spacing: 4,
+                  children: [
+                    AppPop(
+                      active: read,
+                      child: read
+                          ? const _StateBadge(AppIcons.bookCheck)
+                          : const SizedBox.shrink(),
+                    ),
+                    AppPop(
+                      active: favorite,
+                      child: favorite
+                          ? const _StateBadge(AppIcons.star)
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
                 ),
               ),
-            if (progress != null)
+            if (progress != null && !read)
               Positioned(
                 left: 0,
                 right: 0,
@@ -115,10 +128,12 @@ class AppPageThumbnail extends StatelessWidget {
   }
 }
 
-class _FavoriteBadge extends StatelessWidget {
-  const _FavoriteBadge();
+class _StateBadge extends StatelessWidget {
+  const _StateBadge(this.icon);
 
   static const _size = 26.0;
+
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +146,7 @@ class _FavoriteBadge extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: palette.rule),
       ),
-      child: Icon(AppIcons.star, size: 14, color: palette.ink),
+      child: Icon(icon, size: 14, color: palette.ink),
     );
   }
 }
@@ -242,6 +257,7 @@ class AppDocumentCard extends StatelessWidget {
     this.heroTag,
     this.progress,
     this.favorite = false,
+    this.read = false,
     this.fresh = false,
     this.selected,
     this.scanned = false,
@@ -258,6 +274,7 @@ class AppDocumentCard extends StatelessWidget {
   final Object? heroTag;
   final double? progress;
   final bool favorite;
+  final bool read;
   final bool fresh;
   final bool? selected;
   final bool scanned;
@@ -283,6 +300,7 @@ class AppDocumentCard extends StatelessWidget {
           format: format,
           progress: progress,
           favorite: favorite,
+          read: read,
           selected: selected,
           scanned: scanned,
         ),
@@ -313,6 +331,7 @@ class AppDocumentRow extends StatelessWidget {
     this.heroTag,
     this.progress,
     this.favorite = false,
+    this.read = false,
     this.fresh = false,
     this.selected,
     this.scanned = false,
@@ -324,8 +343,15 @@ class AppDocumentRow extends StatelessWidget {
     super.key,
   });
 
-  static const _thumbWidth = 42.0;
-  static const _minHeight = 76.0;
+  static const thumbWidth = 42.0;
+  static const minHeight = 76.0;
+  static const padding = EdgeInsets.fromLTRB(
+    AppSpacing.lg,
+    AppSpacing.sm,
+    AppSpacing.sm,
+    AppSpacing.sm,
+  );
+  static const dividerIndent = AppSpacing.lg + thumbWidth + AppSpacing.md;
 
   final String title;
   final String meta;
@@ -334,6 +360,7 @@ class AppDocumentRow extends StatelessWidget {
   final Object? heroTag;
   final double? progress;
   final bool favorite;
+  final bool read;
   final bool fresh;
   final bool? selected;
   final bool scanned;
@@ -360,13 +387,8 @@ class AppDocumentRow extends StatelessWidget {
       pressedOpacity: 0.8,
       child: AnimatedContainer(
         duration: tokens.motion.quick,
-        constraints: const BoxConstraints(minHeight: _minHeight),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
-        ),
+        constraints: const BoxConstraints(minHeight: minHeight),
+        padding: padding,
         color: selected ?? false ? palette.shade : const Color(0x00000000),
         child: Row(
           spacing: AppSpacing.md,
@@ -374,7 +396,7 @@ class AppDocumentRow extends StatelessWidget {
             if (selected != null)
               AppCheckMark(checked: selected, round: true, size: 20),
             SizedBox(
-              width: _thumbWidth,
+              width: thumbWidth,
               child: AppPageThumbnail(
                 image: thumbnail,
                 heroTag: heroTag,
@@ -396,6 +418,8 @@ class AppDocumentRow extends StatelessWidget {
                           variant: AppBadgeVariant.outline,
                           child: Text(format.toUpperCase()),
                         ),
+                      if (read)
+                        Icon(AppIcons.bookCheck, size: 12, color: palette.ink),
                       if (favorite)
                         Icon(AppIcons.star, size: 12, color: palette.ink),
                       Flexible(
@@ -408,7 +432,7 @@ class AppDocumentRow extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (progress != null)
+                  if (progress != null && !read)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: ConstrainedBox(

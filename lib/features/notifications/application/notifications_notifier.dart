@@ -37,13 +37,15 @@ class NotificationsNotifier extends AsyncNotifier<NotificationInbox> {
   Future<void> forgetDocuments(Iterable<String> paths) =>
       _apply((inbox) => inbox.forgetDocuments(paths));
 
-  Future<void> noticeAppVersion(String version) async {
-    if (version.isEmpty) return;
+  Future<String?> noticeAppVersion(String version) async {
+    if (version.isEmpty) return null;
     final versions = ref.read(lastAppVersionRepositoryProvider);
     final previous = await versions.load();
-    if (previous == version) return;
+    if (previous == version) return null;
     await versions.save(version);
-    if (previous != null) await post(AppUpdated(version: version));
+    if (previous == null) return null;
+    await post(AppUpdated(version: version));
+    return previous;
   }
 
   Future<void> _apply(

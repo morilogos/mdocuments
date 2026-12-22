@@ -5,31 +5,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/doc/doc_text.dart';
-import 'package:reader_documents/features/documents/data/fb2/fb2_reader.dart';
+import 'package:reader_documents/features/documents/data/book/book_preview_store.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
 
 import '../list/thumbnail/converted_pdf_thumbnail_engine.dart';
 import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
-import '../list/thumbnail/fb2_document_thumbnail_engine.dart';
+import '../list/thumbnail/book_thumbnail_engine.dart';
+import '../list/thumbnail/image_document_thumbnail_engine.dart';
 import '../list/thumbnail/text_document_thumbnail_engine.dart';
+import '../list/thumbnail/video_thumbnail_engine.dart';
 import '../viewer/common/text_document_viewer.dart';
 import '../list/thumbnail/pdf_document_thumbnail_engine.dart';
 import '../list/thumbnail/powerpoint_document_thumbnail_engine.dart';
 import '../viewer/converted/converted_pdf_document_viewer.dart';
 import '../viewer/djvu/djvu_document_viewer.dart';
 import '../viewer/doc/word_document_body.dart';
-import '../viewer/common/text_section_anchors.dart';
-import '../viewer/fb2/fb2_document.dart';
-import '../viewer/fb2/fb2_document_body.dart';
+import '../viewer/book/book_document_viewer.dart';
+import '../viewer/image/image_document_viewer.dart';
+import '../viewer/image/image_loading_skeleton.dart';
 import '../viewer/markdown/markdown_document_body.dart';
 import '../viewer/pdf/pdf_document_viewer.dart';
 import '../viewer/powerpoint/powerpoint_document_viewer.dart';
 import '../viewer/source_code/source_code_view.dart';
+import '../viewer/document_viewer_screen.dart';
+import '../viewer/video/video_player_screen.dart';
 import 'document_format.dart';
 
 abstract final class DocumentFormatRegistry {
+  static Widget screenFor(
+    DocumentFile file, {
+    VoidCallback? onReady,
+    VoidCallback? onLoadFailed,
+  }) {
+    final build = forType(file.type).buildScreen;
+    if (build != null) {
+      return build(file, onReady: onReady, onLoadFailed: onLoadFailed);
+    }
+    return DocumentViewerScreen(
+      file: file,
+      onReady: onReady,
+      onLoadFailed: onLoadFailed,
+    );
+  }
+
   static DocumentFormat forType(DocumentType type) => switch (type) {
     DocumentType.pdf => const DocumentFormat(
       buildViewer: _pdfViewer,
@@ -57,6 +77,15 @@ abstract final class DocumentFormatRegistry {
       buildViewer: _djvuViewer,
       preview: DjvuDocumentThumbnailEngine(),
     ),
+    DocumentType.image => const DocumentFormat(
+      buildViewer: _imageViewer,
+      preview: ImageDocumentThumbnailEngine(),
+      buildLoading: _imageLoading,
+    ),
+    DocumentType.video => const DocumentFormat.screen(
+      buildScreen: _videoScreen,
+      preview: VideoThumbnailEngine(),
+    ),
     DocumentType.plainText => const DocumentFormat(
       buildViewer: _plainTextViewer,
       preview: TextDocumentThumbnailEngine(buildContent: _plainTextPreview),
@@ -65,12 +94,12 @@ abstract final class DocumentFormatRegistry {
       buildViewer: _markdownViewer,
       preview: TextDocumentThumbnailEngine(buildContent: _markdownPreview),
     ),
-    DocumentType.fb2 => const DocumentFormat(
-      buildViewer: _fb2Viewer,
-      preview: Fb2DocumentThumbnailEngine(
+    DocumentType.fb2 || DocumentType.mobi => const DocumentFormat(
+      buildViewer: _bookViewer,
+      preview: BookThumbnailEngine(
         text: TextDocumentThumbnailEngine(
           buildContent: _plainTextPreview,
-          readExcerpt: Fb2Reader.readExcerpt,
+          readExcerpt: BookPreviewStore.readExcerpt,
         ),
       ),
     ),
@@ -97,6 +126,19 @@ abstract final class DocumentFormatRegistry {
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
     paged: options.paged,
+  );
+
+  static Widget _imageLoading(DocumentFile file, {Object? heroTag}) =>
+      ImageLoadingSkeleton(file: file, heroTag: heroTag);
+
+  static Widget _videoScreen(
+    DocumentFile file, {
+    VoidCallback? onReady,
+    VoidCallback? onLoadFailed,
+  }) => VideoPlayerScreen(
+    file: file,
+    onReady: onReady,
+    onLoadFailed: onLoadFailed,
   );
 
   static PdfProjection _docxProjection(BuildContext context) =>
@@ -159,6 +201,23 @@ abstract final class DocumentFormatRegistry {
     buildLoadingBanner: options.buildLoadingBanner,
   );
 
+  static Widget _imageViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => ImageDocumentViewer(
+    file: options.file,
+    initialPageNumber: options.initialPageNumber,
+    highlights: options.highlights,
+    onPageChanged: options.onPageChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    passwordProvider: options.passwordProvider,
+    buildContextMenu: options.buildContextMenu,
+    buildMagnifier: options.buildMagnifier,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+  );
+
   static Widget _plainTextBody(BuildContext context, String content) => Text(
     content,
     style: AppTextStyles.body.copyWith(color: context.tokens.palette.ink),
@@ -191,14 +250,19 @@ abstract final class DocumentFormatRegistry {
     readContent: readDocMarkdown,
   );
 
-  static Widget _fb2Viewer(
+  static Widget _bookViewer(
     BuildContext context,
     DocumentViewerOptions options,
-  ) => _textViewer<Fb2Document>(
-    options,
-    readContent: Fb2Document.read,
-    sectionsOf: (document) => document.anchors,
-    buildContent: (_, document) => Fb2DocumentBody(document: document),
+  ) => BookDocumentViewer(
+    file: options.file,
+    initialReadingFraction: options.initialReadingFraction,
+    onReadingFractionChanged: options.onReadingFractionChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    buildContextMenu: options.buildContextMenu,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+    paged: options.paged,
   );
 
   static Widget _markdownPreview(DocumentFile file, String content) =>
@@ -239,14 +303,12 @@ abstract final class DocumentFormatRegistry {
     DocumentViewerOptions options, {
     required Widget Function(BuildContext, T) buildContent,
     required Future<T> Function(String path) readContent,
-    TextSectionAnchors? Function(T content)? sectionsOf,
     double contentWidth = 720,
   }) => TextDocumentViewer<T>(
     file: options.file,
     contentWidth: contentWidth,
     buildContent: buildContent,
     readContent: readContent,
-    sectionsOf: sectionsOf,
     initialReadingFraction: options.initialReadingFraction,
     onReadingFractionChanged: options.onReadingFractionChanged,
     onReady: options.onReady,

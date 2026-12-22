@@ -23,7 +23,11 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
     init {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
-                "pick" -> pick(result, call.argument<Boolean>("showAllFiles") == true)
+                "pick" -> pick(
+                    result,
+                    call.argument<Boolean>("showAllFiles") == true,
+                    call.argument<List<String>>("mimeTypes").orEmpty(),
+                )
                 "delete" -> background(result) { delete(call.argument<String>("uri")) }
                 "release" -> background(result) {
                     release(call.argument<String>("uri"))
@@ -54,16 +58,20 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
         return true
     }
 
-    private fun pick(result: MethodChannel.Result, showAllFiles: Boolean) {
+    private fun pick(result: MethodChannel.Result, showAllFiles: Boolean, mimeTypes: List<String>) {
         if (pending != null) {
             result.error("busy", "A document is already being picked", null)
             return
         }
+        if (!showAllFiles && mimeTypes.isEmpty()) {
+            result.error("missing_mime_types", "No supported MIME types were supplied", null)
+            return
+        }
         pending = result
-        activity.startActivityForResult(openDocumentIntent(showAllFiles), PICK_REQUEST)
+        activity.startActivityForResult(openDocumentIntent(showAllFiles, mimeTypes), PICK_REQUEST)
     }
 
-    private fun openDocumentIntent(showAllFiles: Boolean) =
+    private fun openDocumentIntent(showAllFiles: Boolean, mimeTypes: List<String>) =
         Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
@@ -72,7 +80,8 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
                     Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
             )
-            if (!showAllFiles) putExtra(Intent.EXTRA_MIME_TYPES, SUPPORTED_MIME_TYPES)
+            // DocumentsUI filters by provider MIME; Dart owns the supported list.
+            if (!showAllFiles) putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toTypedArray())
         }
 
     private fun import(uri: Uri, flags: Int): Map<String, String?> {
@@ -158,36 +167,5 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
     private companion object {
         const val CHANNEL = "uz.freyzan.mdocumentsmanager/device_documents"
         const val PICK_REQUEST = 0x4d44
-        // DocumentsUI filters by provider-reported MIME type, not extension.
-        // Keep the result-side extension check for providers with inaccurate types.
-        val SUPPORTED_MIME_TYPES = arrayOf(
-            "application/pdf",
-            "application/msword",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "application/vnd.ms-powerpoint",
-            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            "image/vnd.djvu",
-            "image/x-djvu",
-            "text/plain",
-            "text/markdown",
-            "text/x-markdown",
-            "text/javascript",
-            "application/javascript",
-            "text/typescript",
-            "text/x-typescript",
-            "text/x-rust",
-            "text/x-python",
-            "text/x-java-source",
-            "text/x-shellscript",
-            "application/x-shellscript",
-            "application/json",
-            "application/yaml",
-            "text/yaml",
-            "text/html",
-            "text/css",
-            "text/xml",
-            "application/xml",
-            "image/svg+xml",
-        )
     }
 }

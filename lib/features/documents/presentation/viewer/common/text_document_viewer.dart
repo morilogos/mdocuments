@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 
 import 'document_selection_area.dart';
 import 'document_text_scrollbars.dart';
-import 'text_section_anchors.dart';
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
 
@@ -14,7 +12,6 @@ class TextDocumentViewer<T> extends StatefulWidget {
     required this.file,
     required this.buildContent,
     required this.readContent,
-    this.sectionsOf,
     this.contentWidth = 720,
     required this.initialReadingFraction,
     required this.onReadingFractionChanged,
@@ -29,7 +26,6 @@ class TextDocumentViewer<T> extends StatefulWidget {
   final DocumentFile file;
   final Widget Function(BuildContext, T) buildContent;
   final Future<T> Function(String path) readContent;
-  final TextSectionAnchors? Function(T content)? sectionsOf;
   final double contentWidth;
   final double initialReadingFraction;
   final ValueChanged<double> onReadingFractionChanged;
@@ -52,7 +48,6 @@ class _TextDocumentViewerState<T> extends State<TextDocumentViewer<T>> {
   void _scheduleRestore(T content) {
     if (_restoreScheduled) return;
     _restoreScheduled = true;
-    _controller.anchors = widget.sectionsOf?.call(content);
     final initialFraction = widget.initialReadingFraction;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
@@ -142,44 +137,12 @@ class _TextDocumentViewerState<T> extends State<TextDocumentViewer<T>> {
 }
 
 class _TextViewerController extends DocumentViewerController
-    implements DocumentScrollNavigation, DocumentSectionNavigation {
+    implements DocumentScrollNavigation {
   _TextViewerController(this._scroll);
 
-  static const _revealDuration = Duration(milliseconds: 280);
-
   final ScrollController _scroll;
-  TextSectionAnchors? anchors;
 
-  @override
-  DocumentSectionNavigation? get sectionNavigation =>
-      anchors == null || anchors!.sections.isEmpty ? null : this;
-
-  @override
-  List<DocumentSection> get sections => anchors?.sections ?? const [];
-
-  double get _topInset {
-    if (!_scroll.hasClients) return AppHeader.height;
-    final context = _scroll.position.context.notificationContext;
-    final top = context == null ? 0.0 : MediaQuery.paddingOf(context).top;
-    return AppHeader.height + top;
-  }
-
-  @override
-  int? get currentSection => anchors?.sectionAbove(_topInset + AppSpacing.xl);
-
-  @override
-  Future<void> goToSection(int index) async {
-    final box = anchors?.contextOf(index)?.findRenderObject();
-    if (box is! RenderBox || !_scroll.hasClients) return;
-    final viewport = RenderAbstractViewport.of(box);
-    final target = viewport.getOffsetToReveal(box, 0).offset - _topInset;
-    final position = _scroll.position;
-    await _scroll.animateTo(
-      target.clamp(position.minScrollExtent, position.maxScrollExtent),
-      duration: _revealDuration,
-      curve: Curves.easeOutCubic,
-    );
-  }
+  static const _endProgress = 0.99;
 
   double _progress = 0;
   bool _canSeek = false;
@@ -204,6 +167,9 @@ class _TextViewerController extends DocumentViewerController
 
   @override
   double get readProgress => _progress;
+
+  @override
+  bool get showsEnd => _progress >= _endProgress;
 
   @override
   bool get canSeekReadingProgress => _canSeek;

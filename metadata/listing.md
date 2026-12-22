@@ -7,7 +7,7 @@ selection and highlights work wherever a document has a text layer: scanned
 DjVu/PDF files without recognized text (OCR) can be read but not searched,
 so the copy says "text" features, not "every document".
 
-Privacy wording must stay in line with `docs/privacy-policy.html` and
+Privacy wording must stay in line with `web/privacy-policy/src/locales/` and
 `DATA_SAFETY.md`: documents never leave the device; the Library tab and the
 "open selected text in…" actions are the only network use.
 

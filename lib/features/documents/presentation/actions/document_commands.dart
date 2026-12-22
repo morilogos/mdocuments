@@ -1,3 +1,5 @@
+import 'read_mark_texts.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -14,12 +16,14 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../application/documents_providers.dart';
 import '../../data/doc/doc_text.dart';
 import '../../data/fb2/fb2_reader.dart';
+import '../../data/mobi/mobi_problem.dart';
+import '../../data/image/image_import_validator.dart';
 import '../../data/models/document_file.dart';
 import '../../data/models/document_origin.dart';
 import '../../data/models/document_removal.dart';
 import '../../data/utf8_document_text.dart';
 import '../favorites/favorites_screen.dart';
-import '../viewer/document_viewer_screen.dart';
+import '../format/document_format_registry.dart';
 import 'document_removal_dialog.dart';
 
 abstract final class DocumentCommands {
@@ -49,6 +53,56 @@ abstract final class DocumentCommands {
       ),
     );
   }
+
+  static Future<void> toggleRead(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentFile file,
+  ) async {
+    final marks = ref.read(readMarksProvider.notifier);
+    final previous = marks.markOf(file.path);
+    final read = !(previous?.read ?? false);
+    await marks.mark(file.path, read: read);
+    if (!context.mounted) return;
+
+    final texts = ReadMarkTexts.of(file.type, AppLocalizations.of(context)!);
+    _showReadToast(
+      context,
+      title: texts.toggled(read: read),
+      onUndo: () => marks.restore(file.path, previous),
+    );
+  }
+
+  static Future<void> finishReading(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentFile file,
+  ) async {
+    final marks = ref.read(readMarksProvider.notifier);
+    if (!await marks.finish(file.path) || !context.mounted) return;
+    _showReadToast(
+      context,
+      title: ReadMarkTexts.of(
+        file.type,
+        AppLocalizations.of(context)!,
+      ).finished,
+      onUndo: () => marks.restore(file.path, null),
+    );
+  }
+
+  static void _showReadToast(
+    BuildContext context, {
+    required String title,
+    required VoidCallback onUndo,
+  }) => AppToast.show(
+    context: context,
+    icon: AppIcons.bookCheck,
+    title: Text(title),
+    action: AppToastAction(
+      label: AppLocalizations.of(context)!.undo,
+      onPressed: onUndo,
+    ),
+  );
 
   static Future<void> importDocument(
     BuildContext context,
@@ -115,6 +169,12 @@ abstract final class DocumentCommands {
         InvalidUtf8DocumentText() => DocumentImportFailure.invalidText,
         UnreadableDocDocument() => DocumentImportFailure.unreadableDoc,
         UnreadableFb2Document() => DocumentImportFailure.unreadableFb2,
+        UnreadableMobiDocument(:final problem) => switch (problem) {
+          MobiProblem.damaged => DocumentImportFailure.unreadableMobi,
+          MobiProblem.protected => DocumentImportFailure.protectedMobi,
+          MobiProblem.unsupportedKf8 => DocumentImportFailure.unsupportedMobi,
+        },
+        UnreadableImageDocument() => DocumentImportFailure.unreadableImage,
         _ => null,
       };
       if (failure == null) rethrow;
@@ -152,7 +212,11 @@ abstract final class DocumentCommands {
         AppNavDestination.documents;
   }
 
-  static Future<void> open(BuildContext context, DocumentFile file) async {
+  static Future<void> open(
+    BuildContext context,
+    DocumentFile file, {
+    Route<void> Function(DocumentFile file)? routeBuilder,
+  }) async {
     final providers = ProviderScope.containerOf(context, listen: false);
     await providers.read(recentlyOpenedProvider.notifier).markOpened(file.path);
     await providers.read(documentArrivalsProvider.notifier).markSeen(file.path);
@@ -168,7 +232,10 @@ abstract final class DocumentCommands {
     }
 
     Navigator.of(context).push(
-      AppPageRoute(builder: (context) => DocumentViewerScreen(file: file)),
+      routeBuilder?.call(file) ??
+          AppPageRoute<void>(
+            builder: (context) => DocumentFormatRegistry.screenFor(file),
+          ),
     );
   }
 

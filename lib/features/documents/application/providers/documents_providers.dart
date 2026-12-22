@@ -26,6 +26,7 @@ import 'package:reader_documents/features/documents/data/conversion/file_convert
 import 'package:reader_documents/features/documents/data/conversion/isolate_pdf_converter.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/repositories/page_count_repository.dart';
+import 'package:reader_documents/features/documents/data/repositories/read_marks_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/recently_opened_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/tag_definitions_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/tags_repository.dart';
@@ -33,6 +34,7 @@ import 'package:reader_documents/features/documents/data/repositories/tags_repos
 import '../notifiers/document_titles_notifier.dart';
 import '../notifiers/documents_notifier.dart';
 import '../notifiers/favorites_notifier.dart';
+import '../notifiers/read_marks_notifier.dart';
 import '../notifiers/recently_opened_notifier.dart';
 import '../notifiers/tag_definitions_notifier.dart';
 import '../notifiers/tags_notifier.dart';
@@ -110,6 +112,10 @@ final favoritesRepositoryProvider = Provider<FavoritesRepository>(
   (ref) => const FavoritesRepository(),
 );
 
+final readMarksRepositoryProvider = Provider<ReadMarksRepository>(
+  (ref) => const ReadMarksRepository(),
+);
+
 final documentArrivalsRepositoryProvider = Provider<DocumentArrivalsRepository>(
   (ref) => const DocumentArrivalsRepository(),
 );
@@ -151,6 +157,25 @@ final isFavoriteProvider = Provider.family<bool, String>((ref, documentPath) {
   return favorites?.contains(documentPath) ?? false;
 });
 
+final readDocumentPathsProvider = Provider<Set<String>>((ref) {
+  final marks = ref.watch(readMarksProvider).value ?? const {};
+  return {
+    for (final MapEntry(key: path, value: mark) in marks.entries)
+      if (mark.read) path,
+  };
+});
+
+final isReadProvider = Provider.family<bool, String>(
+  (ref, documentPath) =>
+      ref.watch(readDocumentPathsProvider).contains(documentPath),
+);
+
+final readDocumentCountProvider = Provider<int>((ref) {
+  final documents = ref.watch(documentsProvider).value ?? const [];
+  final read = ref.watch(readDocumentPathsProvider);
+  return documents.where((file) => read.contains(file.path)).length;
+});
+
 final filteredDocumentsProvider = Provider<AsyncValue<List<DocumentFile>>>((
   ref,
 ) {
@@ -158,9 +183,11 @@ final filteredDocumentsProvider = Provider<AsyncValue<List<DocumentFile>>>((
   final documents = ref.watch(documentsProvider);
   final query = filter.query.trim().toLowerCase();
 
+  final read = ref.watch(readDocumentPathsProvider);
   return documents.whenData(
     (files) => files.where((file) {
       if (!filter.matches(file.type)) return false;
+      if (!filter.matchesReadState(read.contains(file.path))) return false;
       if (filter.tags.isNotEmpty) {
         final fileTags = ref.watch(documentTagsProvider(file.path));
         if (!filter.tags.any(fileTags.contains)) return false;
@@ -244,10 +271,13 @@ final recentDocumentsProvider = Provider<AsyncValue<List<DocumentFile>>>((ref) {
   });
 });
 
-final mostRecentDocumentProvider = Provider<AsyncValue<DocumentFile?>>(
-  (ref) =>
-      ref.watch(recentDocumentsProvider).whenData((files) => files.firstOrNull),
-);
+final mostRecentDocumentProvider = Provider<AsyncValue<DocumentFile?>>((ref) {
+  final recent = ref.watch(recentDocumentsProvider);
+  final read = ref.watch(readDocumentPathsProvider);
+  return recent.whenData(
+    (files) => files.where((file) => !read.contains(file.path)).firstOrNull,
+  );
+});
 
 final documentStatsProvider = Provider<AsyncValue<DocumentStats>>(
   (ref) => ref.watch(documentsProvider).whenData(DocumentStats.from),

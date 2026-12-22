@@ -38,7 +38,12 @@ class ReadingProgressController<T extends num> extends ChangeNotifier {
   T get initialPosition => _initialPosition;
 
   Future<void> load() async {
-    final saved = await repository.load(documentPath);
+    T? saved;
+    try {
+      saved = await repository.load(documentPath);
+    } catch (_) {
+      // A damaged saved position must not keep the document behind a loader.
+    }
     if (_disposed) return;
     _initialPosition = saved ?? _defaultPosition;
     _isReady = true;

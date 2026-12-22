@@ -1,3 +1,9 @@
+import '../actions/read_mark_texts.dart';
+
+import 'package:reader_documents/features/documents/application/video_providers.dart';
+
+import '../viewer/video/video_style.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -42,6 +48,7 @@ class DocumentCard extends ConsumerWidget {
     final tags = ref.watch(documentTagsProvider(file.path));
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final isFavorite = ref.watch(isFavoriteProvider(file.path));
+    final isRead = ref.watch(isReadProvider(file.path));
     final isNew = ref.watch(isNewDocumentProvider(file.path));
     final progress = ref.watch(readingFractionProvider(file.path));
     final l10n = AppLocalizations.of(context)!;
@@ -49,10 +56,14 @@ class DocumentCard extends ConsumerWidget {
     final pages = pageCount != null && pageCount > 0
         ? l10n.pageCountShort(pageCount)
         : null;
-    final meta = _meta(tile ? const <String>[] : tags, pages);
+    final duration = file.type == DocumentType.video
+        ? ref.watch(videoInfoProvider(file.path)).value?.duration.clock
+        : null;
+    final meta = _meta(tile ? const <String>[] : tags, pages ?? duration);
     final label = [
       if (isNew) l10n.documentNewLabel,
       if (isFavorite) l10n.addedToFavorites,
+      if (isRead) ReadMarkTexts.of(file.type, l10n).label,
     ].join(', ');
 
     return Semantics(
@@ -62,8 +73,9 @@ class DocumentCard extends ConsumerWidget {
           ? AppDocumentCard(
               title: title,
               meta: meta,
-              format: file.type.label,
+              format: file.formatLabel,
               favorite: isFavorite,
+              read: isRead,
               fresh: isNew,
               progress: progress,
               thumbnail: DocumentThumbnail.of(file),
@@ -77,8 +89,9 @@ class DocumentCard extends ConsumerWidget {
           : AppDocumentRow(
               title: title,
               meta: meta,
-              format: file.type.label,
+              format: file.formatLabel,
               favorite: isFavorite,
+              read: isRead,
               fresh: isNew,
               progress: progress,
               thumbnail: DocumentThumbnail.of(file),
@@ -91,34 +104,4 @@ class DocumentCard extends ConsumerWidget {
             ),
     );
   }
-}
-
-class DocumentCardSkeleton extends StatelessWidget {
-  const DocumentCardSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      AppSpacing.sm,
-      AppSpacing.lg,
-      AppSpacing.sm,
-    ),
-    child: Row(
-      spacing: AppSpacing.md,
-      children: [
-        AppSkeleton(width: 42, height: 59),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.sm,
-            children: [
-              AppSkeleton(width: 180, height: 14),
-              AppSkeleton(width: 110, height: 10),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 }

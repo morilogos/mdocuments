@@ -1,0 +1,10 @@
+{
+  "whatsNewTitle": "Yangiliklar",
+  "whatsNewVersion": "{version}-versiya · {date}",
+  "whatsNewUpdates": "{count, plural, one{{count} ta yangilanish} other{{count} ta yangilanish}}",
+  "whatsNewMore": "{count, plural, one{yana {count} ta o‘zgarish} other{yana {count} ta o‘zgarish}}",
+  "whatsNewDone": "Tushunarli",
+  "releaseHistoryTitle": "Yangilanishlar tarixi",
+  "releaseHistoryCurrent": "Joriy",
+  "releaseHistoryVersions": "{count, plural, one{{count} ta versiya} other{{count} ta versiya}}"
+}

@@ -1,6 +1,7 @@
 {
   "invalidUtf8DocumentText": "Choose a file saved as UTF-8 text.",
   "unreadableDocDocument": "Could not read the DOC file. It may be damaged or password-protected.",
+  "unreadableImageDocument": "This image is damaged or does not match its file format.",
   "documentConversionPdfHint": "Word text will be editable. Complex layouts may change.",
   "documentConversionNeedsOcr": "This PDF has no extractable text. Scans require text recognition.",
   "documentConversionProtectedPdf": "This PDF is protected.",
@@ -55,6 +56,15 @@
   "documentActionsTitle": "Document actions",
   "selectionDetails": "Details",
   "addToFavoritesAction": "Add to favorites",
+  "markAsReadAction": "Mark as read",
+  "markAsUnreadAction": "Mark as unread",
+  "documentMarkedRead": "Marked as read",
+  "documentMarkedUnread": "Marked as unread",
+  "documentFinished": "Finished — marked as read",
+  "documentReadLabel": "Read",
+  "filterRead": "Read",
+  "filterUnread": "Unread",
+  "menuReadTile": "Read",
   "removeFromFavoritesAction": "Remove from favorites",
   "selectMultiple": "Select multiple",
   "documentCardHint": "Long press for actions",
@@ -195,21 +205,24 @@
   },
   "documentUnavailable": "This document is no longer available",
   "unreadableFb2Document": "This FB2 book is damaged or not a FictionBook file",
-  "fb2Chapters": "{count, plural, =1{1 chapter} other{{count} chapters}}",
-  "@fb2Chapters": {
+  "unreadableMobiDocument": "This MOBI book is damaged or not a Mobipocket file",
+  "protectedMobiDocument": "This MOBI book is DRM-protected and can’t be opened",
+  "unsupportedMobiDocument": "This book uses the KF8 (AZW3) format, which isn’t supported yet",
+  "bookChapters": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@bookChapters": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "fb2Note": "Note {label}",
-  "@fb2Note": {
+  "bookNote": "Note {label}",
+  "@bookNote": {
     "placeholders": {
       "label": {
         "type": "String"
       }
     }
   },
-  "fb2Contents": "Contents"
+  "bookContents": "Contents"
 }

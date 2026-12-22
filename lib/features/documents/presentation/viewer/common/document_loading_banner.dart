@@ -48,7 +48,7 @@ class DocumentLoadingBanner extends StatelessWidget {
                 ),
               Positioned.fromRect(
                 rect: layout.focus,
-                child: const Center(child: _ProgressPill()),
+                child: const Center(child: DocumentLoadingPill()),
               ),
             ],
           );
@@ -101,8 +101,8 @@ class _SoftCover extends StatelessWidget {
   );
 }
 
-class _ProgressPill extends StatelessWidget {
-  const _ProgressPill();
+class DocumentLoadingPill extends StatelessWidget {
+  const DocumentLoadingPill({super.key});
 
   static const _width = 96.0;
 

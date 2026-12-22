@@ -4,9 +4,13 @@ import 'package:reader_documents/features/documents/data/repositories/reading_pr
 
 final class _MemoryRepository extends ReadingProgressRepository {
   final saved = <String, int>{};
+  bool failToLoad = false;
 
   @override
-  Future<int?> load(String documentPath) async => saved[documentPath];
+  Future<int?> load(String documentPath) async {
+    if (failToLoad) throw const FormatException('invalid saved position');
+    return saved[documentPath];
+  }
 
   @override
   Future<void> save(String documentPath, int value) async =>
@@ -44,5 +48,15 @@ void main() {
     controller().dispose();
     await pumpEventQueue();
     expect(reports, 0);
+  });
+
+  test('a damaged saved position still makes the viewer ready', () async {
+    repository.failToLoad = true;
+    final progress = controller();
+    await progress.load();
+
+    expect(progress.isReady, isTrue);
+    expect(progress.initialPosition, 1);
+    progress.dispose();
   });
 }

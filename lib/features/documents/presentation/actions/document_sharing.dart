@@ -9,16 +9,8 @@ abstract final class DocumentSharing {
         ShareParams(
           files: [
             for (final file in files)
-              XFile(file.path, mimeType: file.type.shareMimeType),
+              XFile(file.path, mimeType: file.shareMimeType),
           ],
         ),
       );
-}
-
-extension DocumentShareMimeType on DocumentType {
-  String? get shareMimeType => switch (this) {
-    DocumentType.markdown => 'text/markdown',
-    DocumentType.djvu => 'application/x-djvu',
-    _ => null,
-  };
 }

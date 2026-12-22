@@ -175,12 +175,14 @@ class _LegendEntry extends StatelessWidget {
               ),
             ),
           ),
-          AppSkeletonMask.text(
-            enabled: skeleton,
-            child: AppText(
-              label,
-              variant: AppTextVariant.caption,
-              color: selected ? context.tokens.palette.ink : null,
+          Flexible(
+            child: AppSkeletonMask.text(
+              enabled: skeleton,
+              child: AppText(
+                label,
+                variant: AppTextVariant.caption,
+                color: selected ? context.tokens.palette.ink : null,
+              ),
             ),
           ),
         ],

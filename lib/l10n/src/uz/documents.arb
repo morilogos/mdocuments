@@ -1,5 +1,6 @@
 {
   "unreadableDocDocument": "DOC faylini o‘qib bo‘lmadi. Fayl shikastlangan yoki parol bilan himoyalangan bo‘lishi mumkin.",
+  "unreadableImageDocument": "Rasm shikastlangan yoki fayl formatiga mos kelmaydi.",
   "invalidUtf8DocumentText": "UTF-8 formatida saqlangan matn faylini tanlang.",
   "documentConversionPdfHint": "Word faylidagi matnni tahrirlash mumkin. Murakkab joylashuv o‘zgarishi mumkin.",
   "documentConversionNeedsOcr": "PDF faylda ajratib olinadigan matn yo‘q. Skanerlangan hujjatlar matnni tanib olishni talab qiladi.",
@@ -31,6 +32,15 @@
   "documentActionsTitle": "Hujjat harakatlari",
   "selectionDetails": "Tafsilotlar",
   "addToFavoritesAction": "Sevimlilarga qoʻshish",
+  "markAsReadAction": "O‘qilgan deb belgilash",
+  "markAsUnreadAction": "O‘qilmagan deb belgilash",
+  "documentMarkedRead": "O‘qilgan deb belgilandi",
+  "documentMarkedUnread": "O‘qilmagan deb belgilandi",
+  "documentFinished": "Tugatildi — o‘qilgan deb belgilandi",
+  "documentReadLabel": "O‘qilgan",
+  "filterRead": "O‘qilganlar",
+  "filterUnread": "O‘qilmaganlar",
+  "menuReadTile": "O‘qildi",
   "removeFromFavoritesAction": "Sevimlilardan olib tashlash",
   "selectMultiple": "Bir nechtasini tanlash",
   "documentCardHint": "Harakatlar uchun uzoq bosing",
@@ -157,7 +167,10 @@
   "openedDaysAgo": "{count, plural, other{{count} kun oldin}}",
   "documentUnavailable": "Bu hujjat endi mavjud emas",
   "unreadableFb2Document": "FB2 kitob shikastlangan yoki FictionBook fayli emas",
-  "fb2Chapters": "{count, plural, =1{1 bob} other{{count} bob}}",
-  "fb2Note": "Izoh {label}",
-  "fb2Contents": "Mundarija"
+  "unreadableMobiDocument": "MOBI kitob shikastlangan yoki Mobipocket fayli emas",
+  "protectedMobiDocument": "MOBI kitob DRM bilan himoyalangan, uni ochib bo‘lmaydi",
+  "unsupportedMobiDocument": "Kitob KF8 (AZW3) formatida, u hozircha qo‘llab-quvvatlanmaydi",
+  "bookChapters": "{count, plural, =1{1 bob} other{{count} bob}}",
+  "bookNote": "Izoh {label}",
+  "bookContents": "Mundarija"
 }

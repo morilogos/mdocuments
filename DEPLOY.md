@@ -97,13 +97,25 @@ and picks the next version:
 When there is something to release, it tags the checked commit `vx.y.z`,
 publishes a GitHub Release with the notes, and, if Android build inputs
 changed since the previous tag, starts `Release (Android)` with
-`track=alpha` and that version. Nothing is committed back to `main`, so
+`track=alpha`, that version, and the exact tagged commit SHA. Nothing is
+committed back to `main`, so
 the `Protect main` ruleset needs no bypass and no personal token is
 involved. The configuration lives in [`.releaserc.json`](.releaserc.json).
 
 The `version:` line in `pubspec.yaml` is only used for local builds and
 when no tag exists. Release builds pass the tag's version as
 `--build-name`.
+
+### Release notes
+
+Before merging a release, add `assets/release_notes/<x.y.z>.json` for the
+version semantic-release will pick: the date and each user-facing change
+with an icon and a title and body in en, ru and uz. The app shows it once
+after the update and keeps every file in its release history. The Android
+build turns the same file into Google Play's "What's new" for `en-US` and
+`ru-RU` (`tool/play_whats_new.dart`, 500 characters each: bodies are
+dropped from the end when they do not fit). Without the file the release
+still ships, with no notes in the app or on Play.
 
 Pull requests are squash-merged, so the PR title becomes the commit
 message. `.github/workflows/pr-title.yml` checks that it is a conventional
@@ -114,29 +126,38 @@ commit, such as `feat(viewer): grouped actions menu`.
 `.github/workflows/release.yml` (`Release (Android)`) is started by
 Semantic Release for every new version with Android changes and releases
 that commit to the `alpha` closed testing track.
-To publish to production, run `Release (Android)` manually from `main`
-with `track=production`. After the AAB is built, the `publish` job waits
-for approval from the required reviewer in the GitHub `production`
-environment. The service account also needs production release permission
+To publish a tested bundle to production, run `Promote Android to production`
+from `main` and enter the `versionCode` of the latest completed `alpha`
+release in Play Console. The job waits for approval from the required
+reviewer in the GitHub `production` environment, then assigns that same
+bundle to production through the Google Play API. It does not rebuild or
+upload the bundle. The service account needs production release permission
 for MDocuments in Play Console. Testing tracks use the `play-testing`
-environment without an approval gate.
+environment without an approval gate. Promotion refuses an older alpha
+bundle, a version already on production, or a production track with a
+pending release. Resolve those cases in Play Console first.
 
 Documentation and store metadata changes use a lightweight `check`.
 Other changes run static checks, Flutter tests, and Rust tests in
-parallel. Tests, workflow files, and desktop or iOS files can require
-full CI without changing the Android bundle. The path rules live in
-[`classify-changes.sh`](.github/scripts/classify-changes.sh).
+parallel. Changes to Android build inputs also compile a debug Android APK.
+Outdated CI runs for the same pull request are cancelled; `main` and
+release runs are not cancelled. Tests, workflow files, and desktop or iOS
+files can require full CI without changing the Android bundle. The path
+rules live in [`classify-changes.sh`](.github/scripts/classify-changes.sh).
 
 For an eligible release, the packaging workflow validates inputs and
 secrets in `prepare`, signs and stores the AAB in `build`, then verifies
 the downloaded artifact before `publish` uploads it to Play.
 
 Run the workflow manually from the Actions tab to build an artifact
-(`track=none`) or choose a Play track and release status. Manual Play
+(`track=none`) or choose a testing track and release status. Manual Play
 uploads require full successful CI for the selected commit on `main`.
+Use `source_sha` to select an earlier tested commit; when a version is
+given, its `v*` tag must point to that commit. Play uploads always require
+a version tag at the selected commit.
 Run CI manually if the automatic run took the lightweight path.
 Every run builds and verifies a signed AAB and keeps it as a 30-day
-artifact.
+artifact. The Android build jobs cache Flutter, Rust, and Gradle dependencies.
 
 Builds use the `version` input or, when it is empty, the latest `v*`
 tag as the version name (`pubspec.yaml` only without tags). Play uploads set
@@ -144,5 +165,6 @@ tag as the version name (`pubspec.yaml` only without tags). Play uploads set
 build 8, so this continues from the highest code already in Play. Every
 new workflow run has a new number. A rerun keeps its original number,
 so start a new run if Google Play already accepted that build number.
-Build-only runs keep the build number from `pubspec.yaml`. Release builds display
-only the version name in the app; debug builds also show the build number.
+Production promotion retains the alpha bundle's `versionCode`. Build-only
+runs keep the build number from `pubspec.yaml`. Release builds display only
+the version name in the app; debug builds also show the build number.

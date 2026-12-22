@@ -9,6 +9,7 @@ import '../../application/documents_providers.dart';
 import '../actions/document_commands.dart';
 import 'document_card.dart';
 import 'document_gesture_hint_banner.dart';
+import 'document_grid.dart';
 
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 
@@ -114,23 +115,30 @@ class _PaginatedDocumentListState extends ConsumerState<PaginatedDocumentList> {
             ),
           ),
         if (widget.layout.useCardRow(context.screenSize))
-          _DocumentGrid(
-            files: pageFiles,
-            builder: (file) => DocumentCard(
-              file: file,
-              tile: true,
-              onTap: () =>
-                  selecting ? _toggleSelection(file) : widget.onOpen(file),
-              onLongPress: () =>
-                  selecting ? _toggleSelection(file) : _startSelection(file),
-              selectionMode: selecting,
-              selected: selection.contains(file.path),
-            ),
+          DocumentGrid(
+            itemCount: pageFiles.length,
+            itemBuilder: (context, index) {
+              final file = pageFiles[index];
+              return AppEntrance(
+                index: index,
+                child: DocumentCard(
+                  file: file,
+                  tile: true,
+                  onTap: () =>
+                      selecting ? _toggleSelection(file) : widget.onOpen(file),
+                  onLongPress: () => selecting
+                      ? _toggleSelection(file)
+                      : _startSelection(file),
+                  selectionMode: selecting,
+                  selected: selection.contains(file.path),
+                ),
+              );
+            },
           )
         else
           for (final (index, file) in pageFiles.indexed) ...[
             if (index > 0)
-              const AppDivider(indent: AppSpacing.lg + 42 + AppSpacing.md),
+              const AppDivider(indent: AppDocumentRow.dividerIndent),
             AppEntrance(
               index: index,
               child: AppDismissible(
@@ -174,44 +182,4 @@ class _PaginatedDocumentListState extends ConsumerState<PaginatedDocumentList> {
       ],
     );
   }
-}
-
-class _DocumentGrid extends StatelessWidget {
-  const _DocumentGrid({required this.files, required this.builder});
-
-  static const _minTileWidth = 140.0;
-
-  final List<DocumentFile> files;
-  final Widget Function(DocumentFile file) builder;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = (constraints.maxWidth / _minTileWidth).floor().clamp(
-          2,
-          6,
-        );
-        return Column(
-          spacing: AppSpacing.lg,
-          children: [
-            for (var start = 0; start < files.length; start += columns)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.md,
-                children: [
-                  for (var i = start; i < start + columns; i++)
-                    Expanded(
-                      child: i < files.length
-                          ? AppEntrance(index: i, child: builder(files[i]))
-                          : const SizedBox.shrink(),
-                    ),
-                ],
-              ),
-          ],
-        );
-      },
-    ),
-  );
 }

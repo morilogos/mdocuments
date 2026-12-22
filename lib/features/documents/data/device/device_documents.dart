@@ -36,6 +36,7 @@ class AndroidDeviceDocuments implements DeviceDocuments {
   Future<PickedDocument?> pick({bool showAllFiles = false}) async {
     final picked = await _channel.invokeMapMethod<String, Object?>('pick', {
       'showAllFiles': showAllFiles,
+      'mimeTypes': showAllFiles ? null : DocumentType.supportedMimeTypes,
     });
     final path = picked?['path'] as String?;
     if (path == null) return null;

@@ -16,5 +16,5 @@
   "notificationConvertedTitle": "Конвертация завершена",
   "notificationUpdateReadyBody": "Новая версия скачана, установка займёт пару секунд.",
   "notificationAppUpdatedTitle": "Обновлено до {version}",
-  "notificationAppUpdatedBody": "Приложение обновлено до новой версии."
+  "notificationAppUpdatedBody": "Посмотрите, что нового в этой версии."
 }

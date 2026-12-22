@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
-import 'fb2_book.dart';
+import '../book/book.dart';
 
 final class Fb2Parser {
   Fb2Parser._(this._root);
@@ -11,16 +11,16 @@ final class Fb2Parser {
   static const _noteBodies = {'notes', 'comments', 'footnotes'};
   static final _spaces = RegExp(r'\s+');
 
-  static Fb2Book parse(String source) =>
+  static Book parse(String source) =>
       Fb2Parser._(XmlDocument.parse(source).rootElement)._book();
 
   final XmlElement _root;
-  final _blocks = <Fb2Block>[];
-  final _chapters = <Fb2Chapter>[];
-  final _notes = <String, List<Fb2Block>>{};
+  final _blocks = <BookBlock>[];
+  final _chapters = <BookChapter>[];
+  final _notes = <String, List<BookBlock>>{};
   final _images = <String, Uint8List>{};
 
-  Fb2Book _book() {
+  Book _book() {
     for (final binary in _children(_root, 'binary')) {
       final id = binary.getAttribute('id');
       if (id == null) continue;
@@ -38,7 +38,7 @@ final class Fb2Parser {
         _readBody(body);
       }
     }
-    return Fb2Book(
+    return Book(
       info: _info(),
       blocks: List.unmodifiable(_blocks),
       chapters: List.unmodifiable(_chapters),
@@ -47,9 +47,9 @@ final class Fb2Parser {
     );
   }
 
-  Fb2Info _info() {
+  BookInfo _info() {
     final titleInfo = _first(_first(_root, 'description'), 'title-info');
-    return Fb2Info(
+    return BookInfo(
       title: _textOf(titleInfo, 'book-title'),
       authors: [
         for (final author in _children(titleInfo, 'author'))
@@ -97,12 +97,12 @@ final class Fb2Parser {
         case 'title':
           final lines = _titleLines(child);
           if (lines.isEmpty) continue;
-          final title = Fb2Title(
+          final title = BookTitle(
             lines,
             depth: depth,
             chapter: _chapters.length,
           );
-          _chapters.add(Fb2Chapter(title: title.plainText, depth: depth));
+          _chapters.add(BookChapter(title: title.plainText, depth: depth));
           _blocks.add(title);
         case 'section':
           _readSection(child, depth + 1);
@@ -125,29 +125,29 @@ final class Fb2Parser {
     }
   }
 
-  List<Fb2Paragraph> _titleLines(XmlElement title) => [
+  List<BookParagraph> _titleLines(XmlElement title) => [
     for (final line in title.childElements)
-      if (line.localName == 'p') ?_paragraph(line, Fb2ParagraphRole.body),
+      if (line.localName == 'p') ?_paragraph(line, BookParagraphRole.body),
   ];
 
-  List<Fb2Block> _blocksOf(XmlElement? element) => element == null
+  List<BookBlock> _blocksOf(XmlElement? element) => element == null
       ? const []
       : [for (final child in element.childElements) ..._block(child)];
 
-  List<Fb2Block> _block(XmlElement element) => switch (element.localName) {
-    'p' => [?_paragraph(element, Fb2ParagraphRole.body)],
-    'subtitle' => [?_paragraph(element, Fb2ParagraphRole.subtitle)],
-    'text-author' => [?_paragraph(element, Fb2ParagraphRole.author)],
-    'v' => [?_paragraph(element, Fb2ParagraphRole.verse)],
-    'empty-line' => const [Fb2Gap()],
-    'image' => [if (_imageId(element) case final id?) Fb2Image(id)],
-    'epigraph' => [Fb2Quote(Fb2QuoteKind.epigraph, _blocksOf(element))],
-    'cite' => [Fb2Quote(Fb2QuoteKind.cite, _blocksOf(element))],
-    'poem' => [Fb2Quote(Fb2QuoteKind.poem, _blocksOf(element))],
-    'stanza' => [..._blocksOf(element), const Fb2Gap()],
+  List<BookBlock> _block(XmlElement element) => switch (element.localName) {
+    'p' => [?_paragraph(element, BookParagraphRole.body)],
+    'subtitle' => [?_paragraph(element, BookParagraphRole.subtitle)],
+    'text-author' => [?_paragraph(element, BookParagraphRole.author)],
+    'v' => [?_paragraph(element, BookParagraphRole.verse)],
+    'empty-line' => const [BookGap()],
+    'image' => [if (_imageId(element) case final id?) BookImage(id)],
+    'epigraph' => [BookQuote(BookQuoteKind.epigraph, _blocksOf(element))],
+    'cite' => [BookQuote(BookQuoteKind.cite, _blocksOf(element))],
+    'poem' => [BookQuote(BookQuoteKind.poem, _blocksOf(element))],
+    'stanza' => [..._blocksOf(element), const BookGap()],
     'title' => [
       for (final line in _titleLines(element))
-        Fb2Paragraph(line.inlines, Fb2ParagraphRole.subtitle),
+        BookParagraph(line.inlines, BookParagraphRole.subtitle),
     ],
     'table' => [
       for (final row in element.descendantElements)
@@ -156,39 +156,39 @@ final class Fb2Parser {
     'date' || 'binary' => const [],
     _ =>
       element.childElements.isEmpty
-          ? [?_paragraph(element, Fb2ParagraphRole.body)]
+          ? [?_paragraph(element, BookParagraphRole.body)]
           : _blocksOf(element),
   };
 
-  Fb2Paragraph? _tableRow(XmlElement row) {
+  BookParagraph? _tableRow(XmlElement row) {
     final cells = [for (final cell in row.childElements) _clean(cell.innerText)]
         .where((cell) => cell.isNotEmpty);
-    return cells.isEmpty ? null : Fb2Paragraph([Fb2Text(cells.join(' · '))]);
+    return cells.isEmpty ? null : BookParagraph([BookText(cells.join(' · '))]);
   }
 
-  Fb2Paragraph? _paragraph(XmlElement element, Fb2ParagraphRole role) {
-    final inlines = _trim(_inlines(element, Fb2Style.plain));
-    return inlines.isEmpty ? null : Fb2Paragraph(inlines, role);
+  BookParagraph? _paragraph(XmlElement element, BookParagraphRole role) {
+    final inlines = _trim(_inlines(element, BookStyle.plain));
+    return inlines.isEmpty ? null : BookParagraph(inlines, role);
   }
 
-  List<Fb2Inline> _inlines(XmlElement element, Fb2Style style) => [
+  List<BookInline> _inlines(XmlElement element, BookStyle style) => [
     for (final node in element.children) ..._inline(node, style),
   ];
 
-  List<Fb2Inline> _inline(XmlNode node, Fb2Style style) => switch (node) {
+  List<BookInline> _inline(XmlNode node, BookStyle style) => switch (node) {
     XmlText(:final value) || XmlCDATA(:final value) when value.isNotEmpty => [
-      Fb2Text(value.replaceAll(_spaces, ' '), style),
+      BookText(value.replaceAll(_spaces, ' '), style),
     ],
     XmlElement() => _inlineElement(node, style),
     _ => const [],
   };
 
-  List<Fb2Inline> _inlineElement(XmlElement element, Fb2Style style) {
+  List<BookInline> _inlineElement(XmlElement element, BookStyle style) {
     if (element.localName == 'a') {
       final href = _href(element);
       final text = _clean(element.innerText);
       if (href != null && href.startsWith('#') && text.isNotEmpty) {
-        return [Fb2NoteRef(text, href.substring(1))];
+        return [BookNoteRef(text, href.substring(1))];
       }
       return _inlines(element, style);
     }
@@ -196,24 +196,24 @@ final class Fb2Parser {
     return _inlines(element, style.apply(element.localName));
   }
 
-  List<Fb2Inline> _trim(List<Fb2Inline> inlines) {
+  List<BookInline> _trim(List<BookInline> inlines) {
     final result = [...inlines];
     while (result.isNotEmpty &&
-        result.first is Fb2Text &&
+        result.first is BookText &&
         result.first.text.trim().isEmpty) {
       result.removeAt(0);
     }
     while (result.isNotEmpty &&
-        result.last is Fb2Text &&
+        result.last is BookText &&
         result.last.text.trim().isEmpty) {
       result.removeLast();
     }
     if (result.isEmpty) return result;
-    if (result.first case Fb2Text(:final text, :final style)) {
-      result[0] = Fb2Text(text.trimLeft(), style);
+    if (result.first case BookText(:final text, :final style)) {
+      result[0] = BookText(text.trimLeft(), style);
     }
-    if (result.last case Fb2Text(:final text, :final style)) {
-      result[result.length - 1] = Fb2Text(text.trimRight(), style);
+    if (result.last case BookText(:final text, :final style)) {
+      result[result.length - 1] = BookText(text.trimRight(), style);
     }
     return result;
   }
