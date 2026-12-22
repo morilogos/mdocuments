@@ -1,0 +1,91 @@
+{
+  "documentTitle": "MDocuments — Maxfiylik siyosati",
+  "brandCaption": "Maxfiylik",
+  "languageSwitch": "Til",
+  "overline": "Maxfiylik siyosati",
+  "updatedLabel": "Yangilangan",
+  "contents": "Mundarija",
+  "summaryTitle": "Qisqacha",
+  "dataExitsTitle": "Ma’lumotlar qurilmadan faqat quyidagi hollarda chiqadi",
+  "readMore": "Batafsil",
+  "contactTitle": "Aloqa",
+  "contactBody": "Ushbu siyosat bo‘yicha savollar:",
+  "backToTop": "Yuqoriga",
+  "title": "Maxfiylik siyosati — MDocuments",
+  "updated": "2026-yil 30-noyabr",
+  "intro": "MDocuments («ilova») — Android uchun hujjatlarni o‘qish va tartiblash ilovasi bo‘lib, sizning qurilmangizda ishlaydi. Ushbu siyosat ilova ma’lumotlaringiz bilan nima qilishi va nima qilmasligini sodda tilda tushuntiradi.",
+  "facts": ["Akkauntsiz", "Bizning serverimizsiz", "Analitikasiz", "Reklamasiz"],
+  "summary": "Ilovada akkauntlar tizimi, bizning server qismimiz, analitika, nosozliklar haqida hisobot yig‘ish va reklama SDK’lari yo‘q. Hujjatlaringiz, belgilashlaringiz, eslatmalaringiz va o‘qish jarayoningiz qurilmangizda qoladi. Ma’lumotlar qurilmadan faqat quyidagi uch holatda chiqadi va ularning har birini o‘zingiz yoki Android sozlamalaringiz ishga tushiradi:",
+  "dataExits": {
+    "library": "<strong>«Kutubxona»</strong> bo‘limida kitob qidirish va yuklab olish;",
+    "selected-text": "belgilangan matnni o‘zingiz tanlagan tarjima, qidiruv yoki sun’iy intellekt xizmatida ochish;",
+    "backup": "Android’ning Google akkauntingizga o‘z zaxira nusxasini olishi."
+  },
+  "sections": {
+    "on-device": {
+      "title": "Qurilmangizda nimalar saqlanadi",
+      "blocks": [
+        { "text": "Faqat qurilmangizdagi ilovaning yopiq xotirasida saqlanadi:" },
+        {
+          "items": [
+            "Siz import qilgan yoki yuklab olgan hujjatlar (PDF, DOCX, DjVu)",
+            "Siz yaratgan belgilashlar, eslatmalar, xatcho‘plar, teglar, sevimlilar va hujjatlarning o‘zingiz bergan nomlari",
+            "Har bir hujjat bo‘yicha o‘qish jarayoni va yaqinda ochilgan hujjatlar",
+            "Ilova sozlamalari: mavzu, til, ko‘rinish parametrlari hamda Sozlamalarda o‘zingiz uchun kiritishingiz mumkin bo‘lgan ixtiyoriy profil ismi/email — ular hech qayerga yuborilmaydi",
+            "Vaqtinchalik keshlar, masalan, DOCX fayllarni ko‘rsatish uchun yaratilgan PDF nusxalari; ularni Sozlamalarda tozalash mumkin"
+          ]
+        },
+        { "text": "DOCX va DjVu fayllar qurilmaning o‘zida o‘zgartiriladi va ochiladi. Hech bir hujjat hech qayerga yuklanmaydi." }
+      ]
+    },
+    "library": {
+      "title": "«Kutubxona» bo‘limi (Internet Archive va arXiv)",
+      "blocks": [
+        { "text": "«Kutubxona» bo‘limi bepul, jamoat mulki bo‘lgan va ochiq litsenziyali kitoblar hamda maqolalarni topadi. Undan foydalanganingizda ilova HTTPS orqali <strong>archive.org</strong> (Internet Archive) va <strong>export.arxiv.org / arxiv.org</strong> (arXiv) bilan bog‘lanadi va quyidagilarni yuboradi:" },
+        {
+          "items": [
+            "siz kiritgan qidiruv so‘zlari va tanlagan filtrlar;",
+            "kitob tafsilotlari, muqova rasmlari va yuklab olishni tanlagan fayllaringiz uchun so‘rovlar."
+          ]
+        },
+        { "text": "Hech qanday akkaunt, identifikator, hujjat mazmuni, eslatma yoki profil maydoni yuborilmaydi; ilova o‘zini faqat umumiy nom bilan tanishtiradi. Ilova qidiruv so‘zlaringizni saqlamaydi va ular bizga hech qachon yetib kelmaydi. Har qanday veb-xizmat kabi, bu saytlar har bir so‘rov bilan IP-manzilingizni oladi; ularning o‘z maxfiylik siyosatlari amal qiladi. Agar «Kutubxona»dan foydalanmasangiz, ilova u uchun hech qanday tarmoq so‘rovini yubormaydi." }
+      ]
+    },
+    "selected-text": {
+      "title": "Belgilangan matnni boshqa xizmatlarga yuborish",
+      "blocks": [
+        { "text": "Hujjatda matnni belgilaganingizda, uni Google Search, Vikipediya, Google Tarjimon, Yandex Tarjimon, ChatGPT yoki Claude’da ochishni tanlashingiz mumkin. Shunda ilova o‘sha xizmatni brauzeringizda yoki uning ilovasida, belgilangan matn havolaga qo‘shilgan holda ochadi (Claude uchun matn o‘zingiz qo‘yishingiz uchun almashish buferiga nusxalanadi). Bu faqat shunday amalni bosganingizda sodir bo‘ladi va xizmat qabul qilgan matnga o‘sha xizmatning maxfiylik siyosati amal qiladi. Iqtiboslarni nusxalash va ulashish Android’ning almashish buferi va «Ulashish» menyusi orqali siz tanlagan ilovaga o‘tadi." }
+      ]
+    },
+    "backup": {
+      "title": "Android zaxira nusxasi",
+      "blocks": [
+        { "text": "Agar Android sozlamalarida zaxiralash yoqilgan bo‘lsa, Android ilova sozlamalari va o‘qish ma’lumotlarini (belgilashlar, eslatmalar, xatcho‘plar, jarayon, teglar) Google akkauntingizga saqlashi va yangi telefonda tiklashi mumkin. Hujjatlaringiz bu zaxira nusxaga kirmaydi; ular faqat eski telefondan yangisiga to‘g‘ridan-to‘g‘ri ko‘chirish paytida nusxalanadi. Bu Google akkauntingizdagi Android xizmati bo‘lib, ma’lumotlarni bizga uzatish emas. Uni Android sozlamalarida o‘chirib qo‘yishingiz mumkin." }
+      ]
+    },
+    "permissions": {
+      "title": "Ruxsatlar",
+      "blocks": [
+        { "text": "Ilova faqat internetga kirish ruxsatini so‘raydi, u «Kutubxona» uchun kerak. Ilova hech qanday runtime (xavfli) ruxsat so‘ramaydi va xotiraga keng kirishni hech qachon talab qilmaydi: hujjatni import qilish, boshqa ilovadan faylni ochish va hujjatni ulashish Android’ning fayl tanlash oynasi va «Ulashish» menyusi orqali, faqat siz tanlagan fayl bilan amalga oshiriladi." }
+      ]
+    },
+    "retention": {
+      "title": "Ma’lumotlarni saqlash va o‘chirish",
+      "blocks": [
+        { "text": "Yuqorida tavsiflangan ma’lumotlar siz ularni o‘chirmaguningizcha qurilmangizda saqlanadi. Hujjatni o‘chirish faylni va ilova u haqida saqlagan hamma narsani (belgilashlar, eslatmalar, xatcho‘plar, jarayon, teglar) o‘chiradi. Ilovani o‘chirish bularning barchasini, jumladan boshqa hech qayerda saqlanmaydigan hujjatlaringizni ham o‘chirib yuboradi — ilovani o‘chirishdan oldin saqlab qolmoqchi bo‘lgan hujjatlarni o‘zingizga ulashing." }
+      ]
+    },
+    "children": {
+      "title": "Bolalar maxfiyligi",
+      "blocks": [
+        { "text": "Ilova hech kimdan, jumladan bolalardan ham shaxsiy ma’lumot to‘plamaydi. «Kutubxona» qidiruvlari yuqorida tavsiflanganidek, hech qanday identifikatorsiz Internet Archive va arXiv’ga yuboriladi." }
+      ]
+    },
+    "changes": {
+      "title": "Siyosatdagi o‘zgarishlar",
+      "blocks": [
+        { "text": "Ushbu siyosat o‘zgarsa, yuqoridagi «Yangilangan» sanasi ham shunga mos ravishda o‘zgaradi." }
+      ]
+    }
+  }
+}

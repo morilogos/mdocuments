@@ -1,0 +1,91 @@
+{
+  "documentTitle": "MDocuments — Privacy Policy",
+  "brandCaption": "Privacy",
+  "languageSwitch": "Language",
+  "overline": "Privacy Policy",
+  "updatedLabel": "Last updated",
+  "contents": "Contents",
+  "summaryTitle": "Summary",
+  "dataExitsTitle": "Data leaves the device only when",
+  "readMore": "Details",
+  "contactTitle": "Contact",
+  "contactBody": "Questions about this policy:",
+  "backToTop": "Back to top",
+  "title": "Privacy Policy — MDocuments",
+  "updated": "November 30, 2026",
+  "intro": "MDocuments (\"the app\") is a document reader and organizer for Android that works on your device. This policy explains, plainly, what the app does and does not do with your data.",
+  "facts": ["No account", "No server of ours", "No analytics", "No ads"],
+  "summary": "The app has no account system, no backend server of ours, and no analytics, crash-reporting or advertising SDK. Your documents, highlights, notes and reading progress stay on your device. Data leaves the device only in the three cases below, each started by you or by your own Android settings:",
+  "dataExits": {
+    "library": "searching and downloading books in the <strong>Library</strong> tab;",
+    "selected-text": "opening selected text in a translation, search or AI service of your choice;",
+    "backup": "Android's own backup to your Google account."
+  },
+  "sections": {
+    "on-device": {
+      "title": "What's stored on your device",
+      "blocks": [
+        { "text": "Kept only in the app's private storage on your device:" },
+        {
+          "items": [
+            "Documents you import or download (PDF, DOCX, DjVu)",
+            "Highlights, notes, bookmarks, tags, favorites and custom document names you create",
+            "Reading progress per document and recently opened documents",
+            "App preferences: theme, language, display options, and an optional profile name/email you may type in Settings for your own display — never sent anywhere",
+            "Temporary caches, such as PDF copies of DOCX files made to show them; you can clear them in Settings"
+          ]
+        },
+        { "text": "DOCX and DjVu files are converted and decoded on the device. No document is ever uploaded." }
+      ]
+    },
+    "library": {
+      "title": "The Library tab (Internet Archive and arXiv)",
+      "blocks": [
+        { "text": "The Library tab finds free, public-domain and openly licensed books and papers. When you use it, the app contacts <strong>archive.org</strong> (Internet Archive) and <strong>export.arxiv.org / arxiv.org</strong> (arXiv) over HTTPS and sends:" },
+        {
+          "items": [
+            "the search words you type and the filters you choose;",
+            "requests for book details, cover images and the files you choose to download."
+          ]
+        },
+        { "text": "No account, identifier, document content, note or profile field is sent; the app identifies itself only with a generic name. The app does not store your search words, and they never reach us. Like any web service, these sites receive your IP address with each request; their own privacy policies apply. If you don't use the Library tab, the app makes no network requests for it." }
+      ]
+    },
+    "selected-text": {
+      "title": "Sending selected text to other services",
+      "blocks": [
+        { "text": "When you select text in a document, you can choose to open it in Google Search, Wikipedia, Google Translate, Yandex Translate, ChatGPT or Claude. The app then opens that service in your browser or its app with the selected text in the link (for Claude, the text is copied to your clipboard for you to paste). This happens only when you tap such an action, and that service's privacy policy applies to what it receives. Copying and sharing quotes go through Android's clipboard and share sheet to the app you pick." }
+      ]
+    },
+    "backup": {
+      "title": "Android backup",
+      "blocks": [
+        { "text": "If backup is turned on in your Android settings, Android may save the app's settings and reading data (highlights, notes, bookmarks, progress, tags) to your Google account, and restore them on a new phone. Your documents are not included in this backup; they are copied only during a direct transfer from your old phone to a new one. This is Android's service under your Google account, not a transfer to us. You can turn it off in Android settings." }
+      ]
+    },
+    "permissions": {
+      "title": "Permissions",
+      "blocks": [
+        { "text": "The app requests only internet access, used by the Library tab. It asks for no runtime (dangerous) permission and never requests broad storage access: importing a document, opening a file from another app and sharing a document go through Android's file picker and share sheet, limited to the file you choose." }
+      ]
+    },
+    "retention": {
+      "title": "Data retention and deletion",
+      "blocks": [
+        { "text": "Data described above lives on your device until you remove it. Deleting a document removes the file and everything the app kept about it (highlights, notes, bookmarks, progress, tags). Uninstalling the app removes all of it, including your documents, which are not kept anywhere else — share any document you want to keep before uninstalling." }
+      ]
+    },
+    "children": {
+      "title": "Children's privacy",
+      "blocks": [
+        { "text": "The app does not collect personal information from anyone, including children. Library searches are sent to the Internet Archive and arXiv as described above, without any identifier." }
+      ]
+    },
+    "changes": {
+      "title": "Changes to this policy",
+      "blocks": [
+        { "text": "If this policy changes, the \"Last updated\" date above will change accordingly." }
+      ]
+    }
+  }
+}
