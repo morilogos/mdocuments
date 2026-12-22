@@ -43,6 +43,7 @@ abstract final class AppIcons {
   static const history = LucideIcons.history;
   static const undo = LucideIcons.undo2;
   static const house = LucideIcons.house;
+  static const image = LucideIcons.image;
   static const lamp = LucideIcons.lamp;
   static const library = LucideIcons.libraryBig;
   static const languages = LucideIcons.languages;
@@ -84,6 +85,8 @@ abstract final class AppIcons {
   static const upload = LucideIcons.upload;
   static const x = LucideIcons.x;
   static const zap = LucideIcons.zap;
+  static const wrench = LucideIcons.wrench;
+  static const columns = LucideIcons.columns2;
   static const user = LucideIcons.user;
   static const info = LucideIcons.info;
 }

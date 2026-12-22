@@ -78,6 +78,7 @@ jobs:
       AAB_PATH: build/app/outputs/bundle/release/app-release.aab
     outputs:
       bundle_sha256: ${{ steps.verify.outputs.sha256 }}
+      has_release_notes: ${{ steps.whatsnew.outputs.has_notes }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -127,6 +128,7 @@ jobs:
           } > android/key.properties
 
       - name: Build App Bundle
+        id: bundle
         env:
           VERSION_NAME: ${{ inputs.version }}
         run: |
@@ -149,6 +151,22 @@ jobs:
 
           flutter build "${build_args[@]}"
           echo "Built $PACKAGE_NAME $version" >> "$GITHUB_STEP_SUMMARY"
+          echo "version_name=${version%%+*}" >> "$GITHUB_OUTPUT"
+
+      # Google Play "What's new" comes from the same assets/release_notes
+      # file the app shows after an update.
+      - name: Write Play release notes
+        id: whatsnew
+        env:
+          VERSION_NAME: ${{ steps.bundle.outputs.version_name }}
+        run: |
+          dart tool/play_whats_new.dart "$VERSION_NAME" whatsnew
+          if compgen -G 'whatsnew/whatsnew-*' > /dev/null; then
+            echo "has_notes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No assets/release_notes/$VERSION_NAME.json: Play gets no release notes."
+            echo "has_notes=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Verify bundle signature
         id: verify
@@ -170,6 +188,15 @@ jobs:
           overwrite: true
           retention-days: 30
 
+      - uses: actions/upload-artifact@v4
+        if: steps.whatsnew.outputs.has_notes == 'true'
+        with:
+          name: play-whatsnew
+          path: whatsnew
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
   publish:
     if: inputs.track != 'none'
     needs: build
@@ -180,6 +207,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: app-release-aab
+
+      - uses: actions/download-artifact@v4
+        if: needs.build.outputs.has_release_notes == 'true'
+        with:
+          name: play-whatsnew
+          path: whatsnew
 
       - name: Verify downloaded bundle checksum
         env:
@@ -195,3 +228,4 @@ jobs:
           releaseFiles: app-release.aab
           tracks: ${{ env.PLAY_TRACK }}
           status: ${{ env.PLAY_STATUS }}
+          whatsNewDirectory: ${{ needs.build.outputs.has_release_notes == 'true' && 'whatsnew' || '' }}

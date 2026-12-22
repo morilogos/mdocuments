@@ -1,0 +1,32 @@
+{
+  "version": "1.1.0",
+  "date": "2026-12-20",
+  "changes": [
+    {
+      "icon": "menu",
+      "title": {
+        "en": "New side menu",
+        "ru": "Новое боковое меню",
+        "uz": "Yangi yon menyu"
+      },
+      "body": {
+        "en": "Continue reading, quick actions and recent documents in one place.",
+        "ru": "Продолжить чтение, быстрые действия и недавние документы в одном месте.",
+        "uz": "O‘qishni davom ettirish, tezkor amallar va so‘nggi hujjatlar bir joyda."
+      }
+    },
+    {
+      "icon": "palette",
+      "title": {
+        "en": "Appearance from the home screen",
+        "ru": "Оформление с главного экрана",
+        "uz": "Bosh ekrandan ko‘rinish"
+      },
+      "body": {
+        "en": "Theme and document view are one tap away on the empty home screen.",
+        "ru": "Тема и вид документов — в одно касание с пустого главного экрана.",
+        "uz": "Mavzu va hujjatlar ko‘rinishi bo‘sh bosh ekrandan bir bosishda."
+      }
+    }
+  ]
+}

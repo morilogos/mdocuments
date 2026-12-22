@@ -1,0 +1,41 @@
+{
+  "whatsNewTitle": "What's new",
+  "whatsNewVersion": "Version {version} · {date}",
+  "@whatsNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewUpdates": "{count, plural, one{{count} update} other{{count} updates}}",
+  "@whatsNewUpdates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsNewMore": "{count, plural, one{and {count} more change} other{and {count} more changes}}",
+  "@whatsNewMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsNewDone": "Got it",
+  "releaseHistoryTitle": "Release history",
+  "releaseHistoryCurrent": "Current",
+  "releaseHistoryVersions": "{count, plural, one{{count} version} other{{count} versions}}",
+  "@releaseHistoryVersions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

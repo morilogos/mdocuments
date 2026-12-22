@@ -106,6 +106,17 @@ The `version:` line in `pubspec.yaml` is only used for local builds and
 when no tag exists. Release builds pass the tag's version as
 `--build-name`.
 
+### Release notes
+
+Before merging a release, add `assets/release_notes/<x.y.z>.json` for the
+version semantic-release will pick: the date and each user-facing change
+with an icon and a title and body in en, ru and uz. The app shows it once
+after the update and keeps every file in its release history. The Android
+build turns the same file into Google Play's "What's new" for `en-US` and
+`ru-RU` (`tool/play_whats_new.dart`, 500 characters each: bodies are
+dropped from the end when they do not fit). Without the file the release
+still ships, with no notes in the app or on Play.
+
 Pull requests are squash-merged, so the PR title becomes the commit
 message. `.github/workflows/pr-title.yml` checks that it is a conventional
 commit, such as `feat(viewer): grouped actions menu`.

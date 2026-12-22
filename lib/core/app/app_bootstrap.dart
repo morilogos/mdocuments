@@ -18,6 +18,8 @@ import 'package:reader_documents/features/documents/presentation/actions/recent_
 import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
+import 'package:reader_documents/features/release_notes/application/whats_new.dart';
+import 'package:reader_documents/features/release_notes/presentation/release_notes_commands.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -59,6 +61,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
   String? _openingPath;
   bool _documentsReady = false;
   bool _sharedDocumentOpened = false;
+  Future<void> _versionNoticed = Future.value();
 
   @override
   void initState() {
@@ -67,13 +70,9 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     _shortcutSubscription = DocumentShortcuts.opened.listen(_onExternalOpen);
     _tileSubscription = ContinueReadingTile.opened.listen(_onExternalOpen);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _versionNoticed = _noticeVersion();
       unawaited(_checkInitialSharedDocument());
       unawaited(_start());
-      unawaited(
-        ref
-            .read(notificationsProvider.notifier)
-            .noticeAppVersion(AppBrand.version),
-      );
     });
   }
 
@@ -90,10 +89,24 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     _pendingOpenPath = null;
     if (path == null || !await _openExternalDocument(path, startup: true)) {
       await _reveal();
+      await _showWhatsNew();
     } else {
       _dismissSplash();
     }
     _documentsReady = true;
+  }
+
+  Future<void> _noticeVersion() async {
+    final previous = await ref
+        .read(notificationsProvider.notifier)
+        .noticeAppVersion(AppBrand.version);
+    if (previous == null) return;
+    await ref.read(whatsNewProvider).noticeUpdate(previous);
+  }
+
+  Future<void> _showWhatsNew() async {
+    await _versionNoticed.catchError((_) {});
+    if (mounted) await ReleaseNotesCommands.showPending(context, ref);
   }
 
   Future<String?> _takeLaunchPath() async {

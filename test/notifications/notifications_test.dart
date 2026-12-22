@@ -105,14 +105,14 @@ void main() {
       addTearDown(container.dispose);
       final notifications = container.read(notificationsProvider.notifier);
 
-      await notifications.noticeAppVersion('1.0.7');
-      await notifications.noticeAppVersion('1.0.7');
+      expect(await notifications.noticeAppVersion('1.0.7'), isNull);
+      expect(await notifications.noticeAppVersion('1.0.7'), isNull);
       expect(
         (await container.read(notificationsProvider.future)).isEmpty,
         isTrue,
       );
 
-      await notifications.noticeAppVersion('1.0.8');
+      expect(await notifications.noticeAppVersion('1.0.8'), '1.0.7');
       expect(
         container.read(notificationsProvider).requireValue.entries.single.event,
         const AppUpdated(version: '1.0.8'),

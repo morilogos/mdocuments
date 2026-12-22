@@ -1,0 +1,84 @@
+{
+  "version": "1.3.0",
+  "date": "2026-12-22",
+  "changes": [
+    {
+      "icon": "book",
+      "title": {
+        "en": "MOBI books",
+        "ru": "Книги MOBI",
+        "uz": "MOBI kitoblar"
+      },
+      "body": {
+        "en": "Open Kindle books in MOBI format with chapters and cover.",
+        "ru": "Открывайте книги Kindle в формате MOBI — с главами и обложкой.",
+        "uz": "Kindle kitoblarini MOBI formatida boblar va muqova bilan oching."
+      }
+    },
+    {
+      "icon": "image",
+      "title": {
+        "en": "Images",
+        "ru": "Картинки",
+        "uz": "Rasmlar"
+      },
+      "body": {
+        "en": "PNG, JPEG and WebP now open right in the app.",
+        "ru": "PNG, JPEG и WebP теперь открываются прямо в приложении.",
+        "uz": "PNG, JPEG va WebP endi to‘g‘ridan-to‘g‘ri ilovada ochiladi."
+      }
+    },
+    {
+      "icon": "bookCheck",
+      "title": {
+        "en": "Read marks",
+        "ru": "Отметка «Прочитано»",
+        "uz": "«O‘qilgan» belgisi"
+      },
+      "body": {
+        "en": "Finished books are marked automatically, and the list has Read and Unread filters.",
+        "ru": "Дочитанные книги отмечаются сами, а в списке появились фильтры «Прочитано» и «Не прочитано».",
+        "uz": "Oxirigacha o‘qilgan kitoblar o‘zi belgilanadi, ro‘yxatda «O‘qilgan» va «O‘qilmagan» filtrlari paydo bo‘ldi."
+      }
+    },
+    {
+      "icon": "trophy",
+      "title": {
+        "en": "Achievements and levels",
+        "ru": "Достижения и уровни",
+        "uz": "Yutuqlar va darajalar"
+      },
+      "body": {
+        "en": "Earn ranks for reading and collecting, gain XP and level up.",
+        "ru": "Получайте ступени за чтение и коллекцию, копите XP и растите в уровнях.",
+        "uz": "O‘qish va to‘plam uchun bosqichlar oling, XP yig‘ing va darajangizni oshiring."
+      }
+    },
+    {
+      "icon": "zap",
+      "title": {
+        "en": "Faster FB2",
+        "ru": "FB2 быстрее",
+        "uz": "Tezroq FB2"
+      },
+      "body": {
+        "en": "Large books open faster, and pages can be turned sideways.",
+        "ru": "Большие книги открываются быстрее, а страницы можно листать вбок.",
+        "uz": "Katta kitoblar tezroq ochiladi, sahifalarni yon tomonga varaqlash mumkin."
+      }
+    },
+    {
+      "icon": "wrench",
+      "title": {
+        "en": "Fixes",
+        "ru": "Исправления",
+        "uz": "Tuzatishlar"
+      },
+      "body": {
+        "en": "The Continue reading tile opens the book right after launch, and the storage chart fits narrow screens.",
+        "ru": "Плитка «Продолжить чтение» сразу открывает книгу, а диаграмма хранилища не ломается на узких экранах.",
+        "uz": "«O‘qishni davom ettirish» plitkasi kitobni darhol ochadi, xotira diagrammasi tor ekranlarda buzilmaydi."
+      }
+    }
+  ]
+}

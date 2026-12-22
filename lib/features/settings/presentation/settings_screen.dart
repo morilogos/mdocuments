@@ -5,6 +5,7 @@ import 'package:reader_documents/features/achievements/presentation/achievements
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/presentation/actions/library_export.dart';
 import 'package:reader_documents/features/monitoring/presentation/monitoring_screen.dart';
+import 'package:reader_documents/features/release_notes/presentation/release_history_screen.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../application/hint_commands.dart';
@@ -187,6 +188,12 @@ class _SettingsGroups extends ConsumerWidget {
               onTap: () => Navigator.of(
                 context,
               ).push(AppPageRoute<void>(builder: (_) => const AboutScreen())),
+            ),
+            AppListRow(
+              title: l10n.releaseHistoryTitle,
+              leading: AppIcons.sparkles,
+              chevron: true,
+              onTap: () => ReleaseHistoryScreen.open(context),
             ),
             AppListRow(
               title: l10n.aboutDeveloperTitle,
