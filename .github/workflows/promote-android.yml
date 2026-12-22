@@ -1,0 +1,34 @@
+name: Promote Android to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Completed alpha versionCode to promote"
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-android
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Google authentication library
+        run: python3 -m pip install --disable-pip-version-check 'google-auth[requests]==2.45.0'
+
+      - name: Promote tested App Bundle
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: python3 .github/scripts/promote_play_release.py "$VERSION_CODE"
