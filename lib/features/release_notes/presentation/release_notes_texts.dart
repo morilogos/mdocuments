@@ -7,6 +7,7 @@ import '../data/release_notes.dart';
 
 extension ReleaseIconTexts on ReleaseIcon {
   IconData get data => switch (this) {
+    ReleaseIcon.video => AppIcons.video,
     ReleaseIcon.book => AppIcons.bookOpen,
     ReleaseIcon.image => AppIcons.image,
     ReleaseIcon.bookCheck => AppIcons.bookCheck,

@@ -3,6 +3,19 @@
   "date": "2026-12-22",
   "changes": [
     {
+      "icon": "video",
+      "title": {
+        "en": "Videos",
+        "ru": "Видео",
+        "uz": "Videolar"
+      },
+      "body": {
+        "en": "Watch MP4, WebM, MKV and MOV right in the app — playback resumes where you stopped.",
+        "ru": "Смотрите MP4, WebM, MKV и MOV прямо в приложении — просмотр продолжится с того же места.",
+        "uz": "MP4, WebM, MKV va MOV videolarini to‘g‘ridan-to‘g‘ri ilovada ko‘ring — ko‘rish to‘xtagan joydan davom etadi."
+      }
+    },
+    {
       "icon": "book",
       "title": {
         "en": "MOBI books",

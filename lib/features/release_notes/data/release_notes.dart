@@ -1,6 +1,7 @@
 import 'app_version.dart';
 
 enum ReleaseIcon {
+  video,
   book,
   image,
   bookCheck,
