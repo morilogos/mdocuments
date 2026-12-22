@@ -78,8 +78,11 @@ abstract final class Fb2TextDecoder {
     0x0457,
   ];
 
+  static Uint8List xmlBytes(Uint8List bytes) =>
+      _isZip(bytes) ? _unzip(bytes) : bytes;
+
   static String decode(Uint8List bytes) {
-    final xml = _isZip(bytes) ? _unzip(bytes) : bytes;
+    final xml = xmlBytes(bytes);
     final header = latin1.decode(
       xml.sublist(0, xml.length < _headerBytes ? xml.length : _headerBytes),
     );
@@ -110,17 +113,20 @@ abstract final class Fb2TextDecoder {
     throw const FormatException(_noBookInArchive);
   }
 
+  static final _cp1251Table = Uint16List.fromList([
+    for (var byte = 0; byte < 256; byte++)
+      byte < 0x80
+          ? byte
+          : byte >= 0xC0
+          ? 0x0410 + byte - 0xC0
+          : _cp1251High[byte - 0x80],
+  ]);
+
   static String _decodeCp1251(Uint8List bytes) {
-    final buffer = StringBuffer();
-    for (final byte in bytes) {
-      buffer.writeCharCode(
-        byte < 0x80
-            ? byte
-            : byte >= 0xC0
-            ? 0x0410 + byte - 0xC0
-            : _cp1251High[byte - 0x80],
-      );
+    final units = Uint16List(bytes.length);
+    for (var index = 0; index < bytes.length; index++) {
+      units[index] = _cp1251Table[bytes[index]];
     }
-    return buffer.toString();
+    return String.fromCharCodes(units);
   }
 }

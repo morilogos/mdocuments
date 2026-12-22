@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/doc/doc_text.dart';
-import 'package:reader_documents/features/documents/data/fb2/fb2_reader.dart';
+import 'package:reader_documents/features/documents/data/fb2/fb2_preview_store.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
@@ -21,9 +21,7 @@ import '../list/thumbnail/powerpoint_document_thumbnail_engine.dart';
 import '../viewer/converted/converted_pdf_document_viewer.dart';
 import '../viewer/djvu/djvu_document_viewer.dart';
 import '../viewer/doc/word_document_body.dart';
-import '../viewer/common/text_section_anchors.dart';
-import '../viewer/fb2/fb2_document.dart';
-import '../viewer/fb2/fb2_document_body.dart';
+import '../viewer/fb2/fb2_document_viewer.dart';
 import '../viewer/image/image_document_viewer.dart';
 import '../viewer/markdown/markdown_document_body.dart';
 import '../viewer/pdf/pdf_document_viewer.dart';
@@ -76,7 +74,7 @@ abstract final class DocumentFormatRegistry {
       preview: Fb2DocumentThumbnailEngine(
         text: TextDocumentThumbnailEngine(
           buildContent: _plainTextPreview,
-          readExcerpt: Fb2Reader.readExcerpt,
+          readExcerpt: Fb2PreviewStore.readExcerpt,
         ),
       ),
     ),
@@ -217,11 +215,15 @@ abstract final class DocumentFormatRegistry {
   static Widget _fb2Viewer(
     BuildContext context,
     DocumentViewerOptions options,
-  ) => _textViewer<Fb2Document>(
-    options,
-    readContent: Fb2Document.read,
-    sectionsOf: (document) => document.anchors,
-    buildContent: (_, document) => Fb2DocumentBody(document: document),
+  ) => Fb2DocumentViewer(
+    file: options.file,
+    initialReadingFraction: options.initialReadingFraction,
+    onReadingFractionChanged: options.onReadingFractionChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    buildContextMenu: options.buildContextMenu,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
   );
 
   static Widget _markdownPreview(DocumentFile file, String content) =>
@@ -262,14 +264,12 @@ abstract final class DocumentFormatRegistry {
     DocumentViewerOptions options, {
     required Widget Function(BuildContext, T) buildContent,
     required Future<T> Function(String path) readContent,
-    TextSectionAnchors? Function(T content)? sectionsOf,
     double contentWidth = 720,
   }) => TextDocumentViewer<T>(
     file: options.file,
     contentWidth: contentWidth,
     buildContent: buildContent,
     readContent: readContent,
-    sectionsOf: sectionsOf,
     initialReadingFraction: options.initialReadingFraction,
     onReadingFractionChanged: options.onReadingFractionChanged,
     onReady: options.onReady,

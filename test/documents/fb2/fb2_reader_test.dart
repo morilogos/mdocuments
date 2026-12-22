@@ -6,6 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_book.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_parser.dart';
+import 'package:reader_documents/features/documents/data/fb2/fb2_preview_store.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_reader.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_text_decoder.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
@@ -114,5 +115,35 @@ void main() {
       Fb2Reader.validate(broken),
       throwsA(isA<UnreadableFb2Document>()),
     );
+  });
+
+  test('keeps covers and excerpts on disk after the first read', () async {
+    final dir = await Directory.systemTemp.createTemp('fb2');
+    addTearDown(() => dir.delete(recursive: true));
+    final store = Fb2PreviewStore(
+      directory: () async => Directory('${dir.path}/previews'),
+    );
+    final book = File('${dir.path}/book.fb2')..writeAsStringSync(_book());
+    final plain = File('${dir.path}/plain.fb2')
+      ..writeAsStringSync(
+        _book().replaceAll(RegExp('<coverpage>.*</coverpage>'), ''),
+      );
+
+    expect(await store.cover(book.path), _cover);
+    expect(await store.cover(plain.path), isNull);
+    final excerpt = await store.excerpt(plain.path, 200);
+    expect(excerpt, contains('Мастер и Маргарита'));
+
+    final cached = Directory('${dir.path}/previews').listSync();
+    expect(cached, hasLength(3));
+    final coverFile = cached.whereType<File>().singleWhere(
+      (file) => file.lengthSync() > 0 && file.path.endsWith('.cover'),
+    );
+    coverFile.writeAsBytesSync([9, 9]);
+    expect(await store.cover(book.path), [9, 9]);
+
+    book.setLastModifiedSync(DateTime(2020));
+    expect(await store.cover(book.path), _cover);
+    expect(await store.excerpt(plain.path, 200), excerpt);
   });
 }
