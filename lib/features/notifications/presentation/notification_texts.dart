@@ -46,5 +46,6 @@ extension DocumentImportFailureTexts on DocumentImportFailure {
     DocumentImportFailure.invalidText => l10n.invalidUtf8DocumentText,
     DocumentImportFailure.unreadableDoc => l10n.unreadableDocDocument,
     DocumentImportFailure.unreadableFb2 => l10n.unreadableFb2Document,
+    DocumentImportFailure.unreadableImage => l10n.unreadableImageDocument,
   };
 }

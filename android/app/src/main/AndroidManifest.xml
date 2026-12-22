@@ -38,6 +38,10 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
                 <data android:mimeType="image/vnd.djvu"/>
                 <data android:mimeType="image/x-djvu"/>
+                <data android:mimeType="image/png"/>
+                <data android:mimeType="image/jpeg"/>
+                <data android:mimeType="image/jpg"/>
+                <data android:mimeType="image/webp"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>
@@ -66,6 +70,10 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
                 <data android:mimeType="image/vnd.djvu"/>
                 <data android:mimeType="image/x-djvu"/>
+                <data android:mimeType="image/png"/>
+                <data android:mimeType="image/jpeg"/>
+                <data android:mimeType="image/jpg"/>
+                <data android:mimeType="image/webp"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>

@@ -14,6 +14,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../application/documents_providers.dart';
 import '../../data/doc/doc_text.dart';
 import '../../data/fb2/fb2_reader.dart';
+import '../../data/image/image_import_validator.dart';
 import '../../data/models/document_file.dart';
 import '../../data/models/document_origin.dart';
 import '../../data/models/document_removal.dart';
@@ -115,6 +116,7 @@ abstract final class DocumentCommands {
         InvalidUtf8DocumentText() => DocumentImportFailure.invalidText,
         UnreadableDocDocument() => DocumentImportFailure.unreadableDoc,
         UnreadableFb2Document() => DocumentImportFailure.unreadableFb2,
+        UnreadableImageDocument() => DocumentImportFailure.unreadableImage,
         _ => null,
       };
       if (failure == null) rethrow;

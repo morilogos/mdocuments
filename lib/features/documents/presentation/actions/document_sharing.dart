@@ -1,3 +1,4 @@
+import 'package:path/path.dart' as p;
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -9,16 +10,22 @@ abstract final class DocumentSharing {
         ShareParams(
           files: [
             for (final file in files)
-              XFile(file.path, mimeType: file.type.shareMimeType),
+              XFile(file.path, mimeType: file.shareMimeType),
           ],
         ),
       );
 }
 
-extension DocumentShareMimeType on DocumentType {
-  String? get shareMimeType => switch (this) {
+extension DocumentShareMimeType on DocumentFile {
+  String? get shareMimeType => switch (type) {
     DocumentType.markdown => 'text/markdown',
     DocumentType.djvu => 'application/x-djvu',
+    DocumentType.image => switch (p.extension(name).toLowerCase()) {
+      '.png' => 'image/png',
+      '.jpg' || '.jpeg' => 'image/jpeg',
+      '.webp' => 'image/webp',
+      _ => null,
+    },
     _ => null,
   };
 }

@@ -9,6 +9,7 @@ enum DocumentType {
   powerpoint('PowerPoint', ['ppt', 'pptx'], supportsTextSelection: true),
   doc('DOC', ['doc'], isContinuous: true, supportsTextSelection: true),
   djvu('DjVu', ['djvu'], supportsTextSelection: true, supportsPaging: true),
+  image('Image', ['png', 'jpg', 'jpeg', 'webp']),
   plainText('TXT', ['txt'], isContinuous: true, supportsTextSelection: true),
   markdown(
     'Markdown',

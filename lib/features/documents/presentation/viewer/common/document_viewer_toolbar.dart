@@ -87,11 +87,12 @@ class DocumentViewerToolbar extends ConsumerWidget {
           icon: AppIcons.share2,
           onSelect: () => DocumentSharing.share(file),
         ),
-        AppCommandItem(
-          label: l10n.pdfMenuScreenshot,
-          icon: AppIcons.camera,
-          onSelect: onScreenshot,
-        ),
+        if (file.type != DocumentType.image)
+          AppCommandItem(
+            label: l10n.pdfMenuScreenshot,
+            icon: AppIcons.camera,
+            onSelect: onScreenshot,
+          ),
       ],
       items: [
         if (viewerController?.pageNavigation != null)

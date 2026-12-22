@@ -38,7 +38,18 @@ class DocumentViewerBottomBar extends StatelessWidget {
     final progress = controller == null
         ? null
         : DocumentReadingProgress.of(controller);
-    if (scroll == null || progress == null) return const SizedBox.shrink();
+    if (scroll == null || progress == null) {
+      final zoom = controller?.zoomControls;
+      return zoom == null
+          ? const SizedBox.shrink()
+          : Text(
+              '${(zoom.zoom * 100).round()}%',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.meta.copyWith(
+                color: context.tokens.palette.ink,
+              ),
+            );
+    }
     return AppSlider(
       value: progress.fraction,
       thumbLabel: progress.label,

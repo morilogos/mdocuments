@@ -13,6 +13,7 @@ import 'package:reader_documents/features/documents/data/models/source_code_lang
 import '../list/thumbnail/converted_pdf_thumbnail_engine.dart';
 import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
 import '../list/thumbnail/fb2_document_thumbnail_engine.dart';
+import '../list/thumbnail/image_document_thumbnail_engine.dart';
 import '../list/thumbnail/text_document_thumbnail_engine.dart';
 import '../viewer/common/text_document_viewer.dart';
 import '../list/thumbnail/pdf_document_thumbnail_engine.dart';
@@ -23,6 +24,7 @@ import '../viewer/doc/word_document_body.dart';
 import '../viewer/common/text_section_anchors.dart';
 import '../viewer/fb2/fb2_document.dart';
 import '../viewer/fb2/fb2_document_body.dart';
+import '../viewer/image/image_document_viewer.dart';
 import '../viewer/markdown/markdown_document_body.dart';
 import '../viewer/pdf/pdf_document_viewer.dart';
 import '../viewer/powerpoint/powerpoint_document_viewer.dart';
@@ -56,6 +58,10 @@ abstract final class DocumentFormatRegistry {
     DocumentType.djvu => const DocumentFormat(
       buildViewer: _djvuViewer,
       preview: DjvuDocumentThumbnailEngine(),
+    ),
+    DocumentType.image => const DocumentFormat(
+      buildViewer: _imageViewer,
+      preview: ImageDocumentThumbnailEngine(),
     ),
     DocumentType.plainText => const DocumentFormat(
       buildViewer: _plainTextViewer,
@@ -146,6 +152,23 @@ abstract final class DocumentFormatRegistry {
     BuildContext context,
     DocumentViewerOptions options,
   ) => PowerPointDocumentViewer(
+    file: options.file,
+    initialPageNumber: options.initialPageNumber,
+    highlights: options.highlights,
+    onPageChanged: options.onPageChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    passwordProvider: options.passwordProvider,
+    buildContextMenu: options.buildContextMenu,
+    buildMagnifier: options.buildMagnifier,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+  );
+
+  static Widget _imageViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => ImageDocumentViewer(
     file: options.file,
     initialPageNumber: options.initialPageNumber,
     highlights: options.highlights,

@@ -5,6 +5,7 @@ enum DocumentImportFailure {
   invalidText,
   unreadableDoc,
   unreadableFb2,
+  unreadableImage,
 }
 
 sealed class NotificationEvent {
