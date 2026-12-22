@@ -131,7 +131,7 @@
   "pageFlowTitle": "Листание",
   "pageFlowScroll": "Прокрутка",
   "pageFlowPaged": "Страницы",
-  "pageFlowPagedHint": "PDF, DOCX, DjVu, FB2",
+  "pageFlowPagedHint": "PDF, DOCX, DjVu, FB2, MOBI",
   "pageFlowViewHint": "Свайп страниц в стороны или прокрутка вниз",
   "pageFlowPrevious": "Предыдущая страница",
   "pageFlowNext": "Следующая страница",

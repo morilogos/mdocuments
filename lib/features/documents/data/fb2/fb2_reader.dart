@@ -3,7 +3,8 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'fb2_book.dart';
+import '../book/book.dart';
+import '../book/book_reader.dart';
 import 'fb2_parser.dart';
 import 'fb2_text_decoder.dart';
 
@@ -11,7 +12,9 @@ final class UnreadableFb2Document implements Exception {
   const UnreadableFb2Document();
 }
 
-abstract final class Fb2Reader {
+final class Fb2Reader implements BookReader {
+  const Fb2Reader();
+
   static final _coverRef = RegExp(
     r'''<coverpage>\s*<[^>]*image[^>]*href\s*=\s*["']#?([^"']+)["']''',
   );
@@ -19,15 +22,18 @@ abstract final class Fb2Reader {
   static const _binaryClose = '</binary>';
   static final _spaces = RegExp(r'\s+');
 
-  static Future<Fb2Book> read(String path) => Isolate.run(() => _parse(path));
+  @override
+  Future<Book> read(String path) => Isolate.run(() => _parse(path));
 
-  static Future<Uint8List?> readCover(String path) =>
-      Isolate.run(() => _cover(path));
+  @override
+  Future<Uint8List?> readCover(String path) => Isolate.run(() => _cover(path));
 
-  static Future<String> readExcerpt(String path, int maxChars) =>
+  @override
+  Future<String> readExcerpt(String path, int maxChars) =>
       Isolate.run(() => _parse(path).excerpt(maxChars));
 
-  static Future<void> validate(File file) async {
+  @override
+  Future<void> validate(File file) async {
     try {
       await read(file.path);
     } on Exception {
@@ -35,7 +41,7 @@ abstract final class Fb2Reader {
     }
   }
 
-  static Fb2Book _parse(String path) =>
+  static Book _parse(String path) =>
       Fb2Parser.parse(Fb2TextDecoder.decode(File(path).readAsBytesSync()));
 
   static Uint8List? _cover(String path) {

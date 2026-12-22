@@ -158,7 +158,10 @@
   "openedDaysAgo": "{count, plural, other{{count} kun oldin}}",
   "documentUnavailable": "Bu hujjat endi mavjud emas",
   "unreadableFb2Document": "FB2 kitob shikastlangan yoki FictionBook fayli emas",
-  "fb2Chapters": "{count, plural, =1{1 bob} other{{count} bob}}",
-  "fb2Note": "Izoh {label}",
-  "fb2Contents": "Mundarija"
+  "unreadableMobiDocument": "MOBI kitob shikastlangan yoki Mobipocket fayli emas",
+  "protectedMobiDocument": "MOBI kitob DRM bilan himoyalangan, uni ochib bo‘lmaydi",
+  "unsupportedMobiDocument": "Kitob KF8 (AZW3) formatida, u hozircha qo‘llab-quvvatlanmaydi",
+  "bookChapters": "{count, plural, =1{1 bob} other{{count} bob}}",
+  "bookNote": "Izoh {label}",
+  "bookContents": "Mundarija"
 }

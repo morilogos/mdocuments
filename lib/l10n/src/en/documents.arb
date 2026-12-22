@@ -196,21 +196,24 @@
   },
   "documentUnavailable": "This document is no longer available",
   "unreadableFb2Document": "This FB2 book is damaged or not a FictionBook file",
-  "fb2Chapters": "{count, plural, =1{1 chapter} other{{count} chapters}}",
-  "@fb2Chapters": {
+  "unreadableMobiDocument": "This MOBI book is damaged or not a Mobipocket file",
+  "protectedMobiDocument": "This MOBI book is DRM-protected and can’t be opened",
+  "unsupportedMobiDocument": "This book uses the KF8 (AZW3) format, which isn’t supported yet",
+  "bookChapters": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@bookChapters": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "fb2Note": "Note {label}",
-  "@fb2Note": {
+  "bookNote": "Note {label}",
+  "@bookNote": {
     "placeholders": {
       "label": {
         "type": "String"
       }
     }
   },
-  "fb2Contents": "Contents"
+  "bookContents": "Contents"
 }

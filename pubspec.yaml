@@ -71,6 +71,7 @@ dependencies:
       url: https://github.com/Freyzan2006/office_viewer.git
       ref: e3444625094d2d23c99422bd9a386c51cd9aa110
   super_sliver_list: ^0.4.1
+  html: ^0.15.8
 
 dev_dependencies:
   flutter_test:

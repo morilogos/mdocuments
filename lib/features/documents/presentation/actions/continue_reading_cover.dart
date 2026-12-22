@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_workers.dart';
-import 'package:reader_documents/features/documents/data/fb2/fb2_preview_store.dart';
+import 'package:reader_documents/features/documents/data/book/book_preview_store.dart';
 import 'package:reader_documents/features/documents/data/models/document_fingerprint.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/list/thumbnail/pdf_document_thumbnail_engine.dart';
@@ -43,7 +43,7 @@ final class ContinueReadingCover {
   Future<Uint8List?> _bytesOf(DocumentFile file) => switch (file.type) {
     DocumentType.pdf => _pdf(file.path),
     DocumentType.djvu => _djvu(file.path),
-    DocumentType.fb2 => _fb2(file.path),
+    DocumentType.fb2 || DocumentType.mobi => _book(file.path),
     _ => Future.value(),
   };
 
@@ -69,8 +69,8 @@ final class ContinueReadingCover {
     }
   }
 
-  Future<Uint8List?> _fb2(String path) async {
-    final cover = await Fb2PreviewStore.instance.cover(path);
+  Future<Uint8List?> _book(String path) async {
+    final cover = await BookPreviewStore.instance.cover(path);
     if (cover == null) return null;
     final codec = await ui.instantiateImageCodec(cover, targetWidth: _width);
     try {

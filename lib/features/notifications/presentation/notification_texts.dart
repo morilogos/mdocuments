@@ -46,6 +46,9 @@ extension DocumentImportFailureTexts on DocumentImportFailure {
     DocumentImportFailure.invalidText => l10n.invalidUtf8DocumentText,
     DocumentImportFailure.unreadableDoc => l10n.unreadableDocDocument,
     DocumentImportFailure.unreadableFb2 => l10n.unreadableFb2Document,
+    DocumentImportFailure.unreadableMobi => l10n.unreadableMobiDocument,
+    DocumentImportFailure.protectedMobi => l10n.protectedMobiDocument,
+    DocumentImportFailure.unsupportedMobi => l10n.unsupportedMobiDocument,
     DocumentImportFailure.unreadableImage => l10n.unreadableImageDocument,
   };
 }

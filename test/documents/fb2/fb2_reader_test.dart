@@ -4,9 +4,9 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reader_documents/features/documents/data/fb2/fb2_book.dart';
+import 'package:reader_documents/features/documents/data/book/book.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_parser.dart';
-import 'package:reader_documents/features/documents/data/fb2/fb2_preview_store.dart';
+import 'package:reader_documents/features/documents/data/book/book_preview_store.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_reader.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_text_decoder.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
@@ -71,17 +71,17 @@ void main() {
       [for (final c in book.chapters) (c.title, c.depth)],
       [('Часть первая', 1), ('Глава 1 Никогда не разговаривайте', 2)],
     );
-    final paragraph = book.blocks.whereType<Fb2Paragraph>().first;
+    final paragraph = book.blocks.whereType<BookParagraph>().first;
     expect(paragraph.plainText, 'Однажды весною1.');
-    expect(paragraph.inlines.whereType<Fb2NoteRef>().single.noteId, 'n1');
+    expect(paragraph.inlines.whereType<BookNoteRef>().single.noteId, 'n1');
     expect(
-      (book.notes['n1']!.single as Fb2Paragraph).plainText,
+      (book.notes['n1']!.single as BookParagraph).plainText,
       'Патриаршие пруды.',
     );
-    final quotes = book.blocks.whereType<Fb2Quote>().toList();
+    final quotes = book.blocks.whereType<BookQuote>().toList();
     expect(quotes.map((quote) => quote.kind), [
-      Fb2QuoteKind.epigraph,
-      Fb2QuoteKind.poem,
+      BookQuoteKind.epigraph,
+      BookQuoteKind.poem,
     ]);
   });
 
@@ -108,11 +108,11 @@ void main() {
     addTearDown(() => dir.delete(recursive: true));
     final file = File('${dir.path}/book.fb2')..writeAsStringSync(_book());
 
-    expect(await Fb2Reader.readCover(file.path), _cover);
-    await Fb2Reader.validate(file);
+    expect(await const Fb2Reader().readCover(file.path), _cover);
+    await const Fb2Reader().validate(file);
     final broken = File('${dir.path}/broken.fb2')..writeAsStringSync('<html/>');
     await expectLater(
-      Fb2Reader.validate(broken),
+      const Fb2Reader().validate(broken),
       throwsA(isA<UnreadableFb2Document>()),
     );
   });
@@ -120,7 +120,7 @@ void main() {
   test('keeps covers and excerpts on disk after the first read', () async {
     final dir = await Directory.systemTemp.createTemp('fb2');
     addTearDown(() => dir.delete(recursive: true));
-    final store = Fb2PreviewStore(
+    final store = BookPreviewStore(
       directory: () async => Directory('${dir.path}/previews'),
     );
     final book = File('${dir.path}/book.fb2')..writeAsStringSync(_book());

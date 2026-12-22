@@ -83,6 +83,14 @@ enum DocumentType {
     supportsTextSelection: true,
     supportsPaging: true,
   ),
+  mobi(
+    'MOBI',
+    ['mobi', 'prc', 'azw'],
+    preferredMimeType: 'application/x-mobipocket-ebook',
+    isContinuous: true,
+    supportsTextSelection: true,
+    supportsPaging: true,
+  ),
   sourceCode(
     'Code',
     [],

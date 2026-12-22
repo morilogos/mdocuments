@@ -54,7 +54,7 @@ class DocumentViewerActionButton extends StatelessWidget {
         AppIcons.tableOfContents,
         controller?.pageNavigation != null
             ? l10n.pdfMenuNavigator
-            : l10n.fb2Contents,
+            : l10n.bookContents,
         actions.contentsOf(controller),
       ),
       _ActionKind.rotate => (

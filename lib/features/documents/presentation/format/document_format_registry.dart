@@ -5,14 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/doc/doc_text.dart';
-import 'package:reader_documents/features/documents/data/fb2/fb2_preview_store.dart';
+import 'package:reader_documents/features/documents/data/book/book_preview_store.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
 
 import '../list/thumbnail/converted_pdf_thumbnail_engine.dart';
 import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
-import '../list/thumbnail/fb2_document_thumbnail_engine.dart';
+import '../list/thumbnail/book_thumbnail_engine.dart';
 import '../list/thumbnail/image_document_thumbnail_engine.dart';
 import '../list/thumbnail/text_document_thumbnail_engine.dart';
 import '../viewer/common/text_document_viewer.dart';
@@ -21,7 +21,7 @@ import '../list/thumbnail/powerpoint_document_thumbnail_engine.dart';
 import '../viewer/converted/converted_pdf_document_viewer.dart';
 import '../viewer/djvu/djvu_document_viewer.dart';
 import '../viewer/doc/word_document_body.dart';
-import '../viewer/fb2/fb2_document_viewer.dart';
+import '../viewer/book/book_document_viewer.dart';
 import '../viewer/image/image_document_viewer.dart';
 import '../viewer/markdown/markdown_document_body.dart';
 import '../viewer/pdf/pdf_document_viewer.dart';
@@ -69,12 +69,12 @@ abstract final class DocumentFormatRegistry {
       buildViewer: _markdownViewer,
       preview: TextDocumentThumbnailEngine(buildContent: _markdownPreview),
     ),
-    DocumentType.fb2 => const DocumentFormat(
-      buildViewer: _fb2Viewer,
-      preview: Fb2DocumentThumbnailEngine(
+    DocumentType.fb2 || DocumentType.mobi => const DocumentFormat(
+      buildViewer: _bookViewer,
+      preview: BookThumbnailEngine(
         text: TextDocumentThumbnailEngine(
           buildContent: _plainTextPreview,
-          readExcerpt: Fb2PreviewStore.readExcerpt,
+          readExcerpt: BookPreviewStore.readExcerpt,
         ),
       ),
     ),
@@ -212,10 +212,10 @@ abstract final class DocumentFormatRegistry {
     readContent: readDocMarkdown,
   );
 
-  static Widget _fb2Viewer(
+  static Widget _bookViewer(
     BuildContext context,
     DocumentViewerOptions options,
-  ) => Fb2DocumentViewer(
+  ) => BookDocumentViewer(
     file: options.file,
     initialReadingFraction: options.initialReadingFraction,
     onReadingFractionChanged: options.onReadingFractionChanged,

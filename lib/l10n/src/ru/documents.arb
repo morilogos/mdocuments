@@ -158,7 +158,10 @@
   "openedDaysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
   "documentUnavailable": "Документ больше недоступен",
   "unreadableFb2Document": "Книга FB2 повреждена или это не файл FictionBook",
-  "fb2Chapters": "{count, plural, =1{1 глава} few{{count} главы} many{{count} глав} other{{count} главы}}",
-  "fb2Note": "Сноска {label}",
-  "fb2Contents": "Оглавление"
+  "unreadableMobiDocument": "Книга MOBI повреждена или это не файл Mobipocket",
+  "protectedMobiDocument": "Книга MOBI защищена DRM, её нельзя открыть",
+  "unsupportedMobiDocument": "Книга в формате KF8 (AZW3), он пока не поддерживается",
+  "bookChapters": "{count, plural, =1{1 глава} few{{count} главы} many{{count} глав} other{{count} главы}}",
+  "bookNote": "Сноска {label}",
+  "bookContents": "Оглавление"
 }

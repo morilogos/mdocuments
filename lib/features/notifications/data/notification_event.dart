@@ -5,6 +5,9 @@ enum DocumentImportFailure {
   invalidText,
   unreadableDoc,
   unreadableFb2,
+  unreadableMobi,
+  protectedMobi,
+  unsupportedMobi,
   unreadableImage,
 }
 

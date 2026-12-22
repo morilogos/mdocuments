@@ -62,7 +62,7 @@ class _DocumentSections extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              l10n.fb2Contents,
+              l10n.bookContents,
               style: AppTextStyles.title.copyWith(color: palette.ink),
             ),
           ),
