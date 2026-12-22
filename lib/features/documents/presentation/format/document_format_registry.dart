@@ -224,6 +224,7 @@ abstract final class DocumentFormatRegistry {
     buildContextMenu: options.buildContextMenu,
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
+    paged: options.paged,
   );
 
   static Widget _markdownPreview(DocumentFile file, String content) =>

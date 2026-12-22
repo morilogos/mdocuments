@@ -30,6 +30,11 @@ final class Fb2Document {
 
   int itemOfChapter(int chapter) => _chapterItems[chapter];
 
+  bool startsChapter(int item) {
+    final chapter = chapterAt(item);
+    return chapter != null && _chapterItems[chapter] == item;
+  }
+
   int? chapterAt(int item) {
     var low = 0;
     var high = _chapterItems.length - 1;

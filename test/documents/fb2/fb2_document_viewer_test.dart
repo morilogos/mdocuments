@@ -7,6 +7,8 @@ import 'package:reader_documents/features/documents/presentation/viewer/contract
 import 'package:reader_documents/features/documents/presentation/viewer/fb2/fb2_blocks.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/fb2/fb2_document.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/fb2/fb2_document_viewer.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/fb2/fb2_reading_position.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/fb2/paged/fb2_paged_controller.dart';
 
 import '../../helpers/test_app.dart';
 
@@ -17,6 +19,9 @@ String _book() {
   final body = StringBuffer();
   for (var chapter = 0; chapter < _chapters; chapter++) {
     body.write('<section><title><p>Chapter $chapter</p></title>');
+    if (chapter == 0) {
+      body.write('<p>Marked<a l:href="#n1" type="note">[1]</a> line.</p>');
+    }
     for (var paragraph = 0; paragraph < _paragraphsPerChapter; paragraph++) {
       body.write(
         '<p>Paragraph $chapter.$paragraph of a long book that keeps going '
@@ -26,18 +31,24 @@ String _book() {
     body.write('</section>');
   }
   return '''<?xml version="1.0" encoding="utf-8"?>
-<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
   <description><title-info><book-title>Long</book-title></title-info></description>
   <body>$body</body>
+  <body name="notes"><section id="n1"><p>Footnote text</p></section></body>
 </FictionBook>''';
 }
 
 final class _Opened {
   DocumentViewerController? controller;
   double fraction = 0;
+  int backgroundTaps = 0;
 }
 
-Future<_Opened> _open(WidgetTester tester, {double initial = 0}) async {
+Future<_Opened> _open(
+  WidgetTester tester, {
+  double initial = 0,
+  bool paged = false,
+}) async {
   final opened = _Opened();
   final directory = Directory.systemTemp.createTempSync('fb2_viewer');
   addTearDown(() => directory.deleteSync(recursive: true));
@@ -56,9 +67,13 @@ Future<_Opened> _open(WidgetTester tester, {double initial = 0}) async {
       Fb2DocumentViewer(
         file: file,
         initialReadingFraction: initial,
+        paged: paged,
         onReadingFractionChanged: (fraction) => opened.fraction = fraction,
         onReady: (controller) => opened.controller = controller,
-        onBackgroundTap: () => false,
+        onBackgroundTap: () {
+          opened.backgroundTaps++;
+          return true;
+        },
         buildContextMenu: (_, _, _) => null,
         buildErrorBanner: (
           _, {
@@ -113,5 +128,98 @@ void main() {
 
     expect(find.text('Chapter $target'), findsOneWidget);
     expect(sections.currentSection, target);
+  });
+
+  testWidgets('toggles the bars on a tap in the margin or the text', (
+    tester,
+  ) async {
+    final opened = await _open(tester);
+    final paragraph = tester.getRect(
+      find.textContaining('Paragraph 0.1 ').first,
+    );
+
+    await tester.tapAt(Offset(paragraph.left / 2, paragraph.center.dy));
+    await tester.pumpAndSettle();
+    await tester.tapAt(paragraph.center);
+    await tester.pumpAndSettle();
+
+    expect(opened.backgroundTaps, 2);
+  });
+
+  testWidgets('opens a note instead of toggling the bars', (tester) async {
+    final opened = await _open(tester);
+
+    await tester.tapOnText(find.textRange.ofSubstring('[1]'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Footnote text', findRichText: true),
+      findsOneWidget,
+    );
+    expect(opened.backgroundTaps, 0);
+  });
+
+  group('pages', () {
+    Fb2PagedController pagedOf(_Opened opened) =>
+        opened.controller! as Fb2PagedController;
+
+    Future<void> swipe(WidgetTester tester, double dx) async {
+      await tester.fling(find.byType(PageView), Offset(dx, 0), 1000);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('turns pages with swipes and edge taps', (tester) async {
+      final opened = await _open(tester, paged: true);
+      final pages = pagedOf(opened);
+      const origin = Fb2PagedController.originPage;
+      final width = tester.getSize(find.byType(PageView)).width;
+
+      expect(pages.chain.startOf(origin), Fb2ReadingPosition.start);
+      await swipe(tester, width / 2);
+      expect(pages.page, origin);
+
+      await swipe(tester, -width / 2);
+      expect(pages.page, origin + 1);
+      expect(
+        pages.chain.startOf(origin + 1),
+        const Fb2ReadingPosition(item: 1, within: 0),
+      );
+
+      final before = pages.readProgress;
+      await tester.tapAt(Offset(width - 8, 400));
+      await tester.pumpAndSettle();
+      expect(pages.page, origin + 2);
+      expect(pages.readProgress, greaterThan(before));
+      expect(opened.fraction, pages.readProgress);
+
+      await tester.tapAt(const Offset(8, 400));
+      await tester.pumpAndSettle();
+      expect(pages.page, origin + 1);
+      expect(opened.backgroundTaps, 0);
+    });
+
+    testWidgets('restores the position, pages back and jumps to chapters', (
+      tester,
+    ) async {
+      final opened = await _open(tester, initial: 0.5, paged: true);
+      final pages = pagedOf(opened);
+      const origin = Fb2PagedController.originPage;
+      final width = tester.getSize(find.byType(PageView)).width;
+
+      expect(pages.readProgress, closeTo(0.5, 0.02));
+      final start = pages.chain.startOf(origin)!;
+
+      await swipe(tester, width / 2);
+      expect(pages.page, origin - 1);
+      final previous = pages.chain.startOf(origin - 1)!;
+      final count = pages.document.itemCount;
+      expect(previous.fractionOf(count), lessThan(start.fractionOf(count)));
+      expect(pages.chain.startOf(origin), start);
+
+      await tester.runAsync(() => pages.goToSection(30));
+      await tester.pumpAndSettle();
+      expect(pages.currentSection, 30);
+      expect(pages.chain.startOf(pages.page)?.within, 0);
+    });
   });
 }

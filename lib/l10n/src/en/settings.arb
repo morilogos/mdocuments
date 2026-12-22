@@ -152,7 +152,7 @@
   "pageFlowTitle": "Page turning",
   "pageFlowScroll": "Scroll",
   "pageFlowPaged": "Pages",
-  "pageFlowPagedHint": "PDF, DOCX, DjVu",
+  "pageFlowPagedHint": "PDF, DOCX, DjVu, FB2",
   "pageFlowViewHint": "Swipe pages sideways or scroll down",
   "pageFlowPrevious": "Previous page",
   "pageFlowNext": "Next page",

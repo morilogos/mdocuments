@@ -81,6 +81,7 @@ enum DocumentType {
     preferredMimeType: 'application/x-fictionbook+xml',
     isContinuous: true,
     supportsTextSelection: true,
+    supportsPaging: true,
   ),
   sourceCode(
     'Code',
