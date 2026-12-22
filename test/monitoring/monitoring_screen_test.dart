@@ -50,6 +50,40 @@ void main() {
     expect(find.text('25%'), findsOneWidget);
   });
 
+  testWidgets('a long legend label wraps on a narrow screen', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final usage = StorageUsage.from([
+      for (final (index, name) in [
+        'a.pdf',
+        'b.docx',
+        'c.djvu',
+        'd.epub',
+        'e.doc',
+        'f.txt',
+        'g.fb2',
+        'h.mobi',
+        'i.md',
+        'j.rtf',
+        'k.png',
+        'l.dart',
+      ].indexed)
+        _file(name, (12 - index) * 1024 * 1024),
+    ], cacheBytes: 0);
+    await pumpTestApp(
+      tester,
+      const MonitoringScreen(),
+      wrapApp: (app) => ProviderScope(
+        overrides: [storageUsageProvider.overrideWith((ref) async => usage)],
+        child: app,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the loading skeleton takes the same space as the data', (
     tester,
   ) async {
