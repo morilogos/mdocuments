@@ -78,16 +78,21 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
   Future<void> _start() async {
     if (!await _initialize()) return;
     await _sharedSettled.future;
-    _documentsReady = true;
-    if (!_sharedDocumentOpened) {
-      final shortcutPath = DocumentShortcuts.takePending();
-      final tilePath =
-          ContinueReadingTile.takePending() ??
-          await ContinueReadingTile.takeLaunch();
-      final path = _pendingOpenPath ?? shortcutPath ?? tilePath;
-      if (path != null) await _openExternalDocument(path);
-    }
+    final launchPath = _sharedDocumentOpened ? null : await _takeLaunchPath();
     await _reveal();
+    _documentsReady = true;
+    if (_sharedDocumentOpened) return;
+    final path = _pendingOpenPath ?? launchPath;
+    _pendingOpenPath = null;
+    if (path != null) await _openExternalDocument(path);
+  }
+
+  Future<String?> _takeLaunchPath() async {
+    final shortcutPath = DocumentShortcuts.takePending();
+    final tilePath =
+        ContinueReadingTile.takePending() ??
+        await ContinueReadingTile.takeLaunch();
+    return shortcutPath ?? tilePath;
   }
 
   Future<bool> _initialize() async {
