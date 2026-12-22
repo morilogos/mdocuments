@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
@@ -139,11 +138,22 @@ class _GoalRow extends StatelessWidget {
               ],
             ),
           ),
-          AppText(switch (unlockedAt) {
-            final at? => DateFormat.MMMd(l10n.localeName).format(at),
-            null when current => '${progress.value} / ${goal.threshold}',
-            null => '—',
-          }, variant: AppTextVariant.meta),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: AppSpacing.xs,
+            children: [
+              AppText(switch (unlockedAt) {
+                final at? => at.dayLabel(l10n),
+                null when current => '${progress.value} / ${goal.threshold}',
+                null => '—',
+              }, variant: AppTextVariant.meta),
+              AppText(
+                l10n.achievementXpReward(goal.xp),
+                variant: AppTextVariant.meta,
+                color: reached ? palette.ink : null,
+              ),
+            ],
+          ),
         ],
       ),
     );

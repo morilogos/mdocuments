@@ -21,6 +21,7 @@ class AchievementRow extends StatelessWidget {
     final next = progress.next;
     final showsProgress = next != null && (achievement.isTiered || !unlocked);
     final date = progress.reachedDate(l10n);
+    final reward = next ?? progress.reached;
 
     return AppTappable(
       onPressed: onTap,
@@ -65,6 +66,12 @@ class AchievementRow extends StatelessWidget {
                       : date ?? '—',
                   variant: AppTextVariant.meta,
                 ),
+                if (reward != null)
+                  AppText(
+                    l10n.achievementXpReward(reward.xp),
+                    variant: AppTextVariant.meta,
+                    color: identical(reward, next) ? null : palette.ink,
+                  ),
                 if (achievement.isTiered)
                   AchievementRankPips(
                     reached: progress.reachedGoals.length,

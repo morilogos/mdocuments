@@ -1,5 +1,76 @@
 {
   "achievementsTitle": "Achievements",
+  "achievementsTitleLevel": "Achievements · Level {level}",
+  "@achievementsTitleLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsLevel": "Level {level}",
+  "@achievementsLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsToNextLevel": "To level {level} — {xp} XP",
+  "@achievementsToNextLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsExperience": "{xp} / {ceiling} XP",
+  "@achievementsExperience": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "ceiling": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsCounts": "Achievements {unlocked} / {total} · ranks {ranks} / {ranksTotal}",
+  "@achievementsCounts": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "ranks": {
+        "type": "int"
+      },
+      "ranksTotal": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementXpReward": "+{xp} XP",
+  "@achievementXpReward": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementLevelUpToast": "New level: {level}",
+  "@achievementLevelUpToast": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "achievementsNextUp": "Next: «{name}», {value} of {goal}",
   "@achievementsNextUp": {
     "placeholders": {
@@ -15,18 +86,6 @@
     }
   },
   "achievementsAllDone": "All achievements unlocked",
-  "achievementsUnlocked": "unlocked",
-  "achievementsRanks": "Ranks: {count} of {total}",
-  "@achievementsRanks": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "achievementsKeepNote": "An unlocked rank stays yours even if you delete the document.",
   "achievementsOpen": "Open",
   "achievementGroupReading": "Reading",

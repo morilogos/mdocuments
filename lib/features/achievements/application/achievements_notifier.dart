@@ -5,6 +5,7 @@ import '../data/achievement_ledger.dart';
 import '../data/achievement_ledger_repository.dart';
 import 'achievement_catalog.dart';
 import 'achievement_progress.dart';
+import 'experience.dart';
 
 final achievementLedgerRepositoryProvider =
     Provider<AchievementLedgerRepository>(
@@ -22,15 +23,13 @@ class AchievementsNotifier extends AsyncNotifier<AchievementLedger> {
   Future<AchievementLedger> build() =>
       ref.read(achievementLedgerRepositoryProvider).load();
 
-  Future<List<AchievementUnlock>> reconcile(Map<AchievementId, int> values) {
+  Future<AchievementGain?> reconcile(Map<AchievementId, int> values) {
     final result = _queue.then((_) => _reconcile(values));
     _queue = result.then((_) {}, onError: (_) {});
     return result;
   }
 
-  Future<List<AchievementUnlock>> _reconcile(
-    Map<AchievementId, int> values,
-  ) async {
+  Future<AchievementGain?> _reconcile(Map<AchievementId, int> values) async {
     final ledger = await future;
     final at = _clock();
     final fresh = [
@@ -41,12 +40,31 @@ class AchievementsNotifier extends AsyncNotifier<AchievementLedger> {
           if (!ledger.has(achievement.id, goal.rank))
             AchievementUnlock(id: achievement.id, rank: goal.rank, at: at),
     ];
-    if (fresh.isEmpty && ledger.seeded) return const [];
+    if (fresh.isEmpty && ledger.seeded) return null;
     final next = ledger.record(fresh);
     await ref.read(achievementLedgerRepositoryProvider).save(next);
     state = AsyncData(next);
-    return ledger.seeded ? fresh : const [];
+    if (!ledger.seeded) return null;
+    final curve = ref.read(experienceCurveProvider);
+    return AchievementGain(
+      unlocks: fresh,
+      experience: ExperienceGain(
+        before: curve.levelOf(ledger.experience),
+        after: curve.levelOf(next.experience),
+      ),
+    );
   }
+}
+
+final class AchievementGain {
+  const AchievementGain({required this.unlocks, required this.experience});
+
+  final List<AchievementUnlock> unlocks;
+  final ExperienceGain experience;
+}
+
+extension on AchievementLedger {
+  int get experience => AchievementCatalog.experienceOf(all);
 }
 
 final achievementsProvider =
@@ -85,4 +103,14 @@ final achievementProgressProvider = FutureProvider<List<AchievementProgress>>((
 final achievementSummaryProvider = Provider<AchievementSummary?>((ref) {
   final progress = ref.watch(achievementProgressProvider).value;
   return progress == null ? null : AchievementSummary(progress);
+});
+
+final experienceCurveProvider = Provider<ExperienceCurve>(
+  (ref) => const ExperienceCurve(),
+);
+
+final experienceProvider = Provider<ExperienceLevel?>((ref) {
+  final ledger = ref.watch(achievementsProvider).value;
+  if (ledger == null) return null;
+  return ref.watch(experienceCurveProvider).levelOf(ledger.experience);
 });

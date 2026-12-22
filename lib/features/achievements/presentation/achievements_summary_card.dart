@@ -16,6 +16,7 @@ class AchievementsSummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final summary = ref.watch(achievementSummaryProvider);
+    final experience = ref.watch(experienceProvider);
 
     return AppTappable(
       onPressed: () => AchievementsScreen.open(context),
@@ -34,7 +35,9 @@ class AchievementsSummaryCard extends ConsumerWidget {
                     spacing: AppSpacing.xs,
                     children: [
                       AppText(
-                        l10n.achievementsTitle,
+                        experience == null
+                            ? l10n.achievementsTitle
+                            : l10n.achievementsTitleLevel(experience.level),
                         variant: AppTextVariant.subtitle,
                       ),
                       if (summary != null)
@@ -45,11 +48,6 @@ class AchievementsSummaryCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (summary != null)
-                  AppText(
-                    '${summary.unlocked} / ${summary.total}',
-                    variant: AppTextVariant.meta,
-                  ),
                 Icon(
                   AppIcons.chevronRight,
                   size: 18,
@@ -57,7 +55,27 @@ class AchievementsSummaryCard extends ConsumerWidget {
                 ),
               ],
             ),
-            AppProgress(value: summary?.fraction ?? 0),
+            AppProgress(value: experience?.fraction ?? 0),
+            Row(
+              children: [
+                Expanded(
+                  child: AppText(
+                    experience == null
+                        ? ''
+                        : l10n.achievementsExperience(
+                            experience.xp,
+                            experience.ceiling,
+                          ),
+                    variant: AppTextVariant.meta,
+                  ),
+                ),
+                if (summary != null)
+                  AppText(
+                    '${summary.unlocked} / ${summary.total}',
+                    variant: AppTextVariant.meta,
+                  ),
+              ],
+            ),
           ],
         ),
       ),

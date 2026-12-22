@@ -35,39 +35,48 @@ class _AchievementUnlockListenerState
   Widget build(BuildContext context) => const SizedBox.shrink();
 
   Future<void> _reconcile(Map<AchievementId, int> values) async {
-    final unlocks = await ref
+    final gain = await ref
         .read(achievementsProvider.notifier)
         .reconcile(values);
-    if (unlocks.isEmpty) return;
+    if (gain == null) return;
     final notifications = ref.read(notificationsProvider.notifier);
-    for (final unlock in unlocks) {
+    for (final unlock in gain.unlocks) {
       await notifications.post(
         AchievementUnlocked(achievement: unlock.id, rank: unlock.rank),
       );
     }
-    if (mounted) _announce(unlocks);
+    if (mounted) _announce(gain);
   }
 
-  void _announce(List<AchievementUnlock> unlocks) {
+  void _announce(AchievementGain gain) {
     final l10n = AppLocalizations.of(context)!;
-    final first = unlocks.first;
-    final others = unlocks.length - 1;
-    AppToast.show(
-      context: context,
-      icon: AppIcons.trophy,
-      afterCurrent: true,
-      title: Text(
-        l10n.achievementUnlockedToast(
-          AchievementCatalog.of(first.id).nameAt(l10n, first.rank),
-        ),
+    final first = gain.unlocks.first;
+    final others = gain.unlocks.length - 1;
+    final reward = l10n.achievementXpReward(gain.experience.xp);
+    _toast(
+      l10n.achievementUnlockedToast(
+        AchievementCatalog.of(first.id).nameAt(l10n, first.rank),
       ),
-      description: others > 0
-          ? Text(l10n.achievementUnlockedMore(others))
-          : null,
-      action: AppToastAction(
-        label: l10n.achievementsOpen,
-        onPressed: () => AchievementsScreen.open(context),
-      ),
+      others > 0 ? '${l10n.achievementUnlockedMore(others)} · $reward' : reward,
     );
+    final level = gain.experience.after;
+    if (gain.experience.leveledUp) {
+      _toast(
+        l10n.achievementLevelUpToast(level.level),
+        l10n.achievementsToNextLevel(level.next, level.remaining),
+      );
+    }
   }
+
+  void _toast(String title, String description) => AppToast.show(
+    context: context,
+    icon: AppIcons.trophy,
+    afterCurrent: true,
+    title: Text(title),
+    description: Text(description),
+    action: AppToastAction(
+      label: AppLocalizations.of(context)!.achievementsOpen,
+      onPressed: () => AchievementsScreen.open(context),
+    ),
+  );
 }

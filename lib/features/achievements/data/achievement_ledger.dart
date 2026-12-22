@@ -32,6 +32,12 @@ final class AchievementLedger {
   bool has(AchievementId id, AchievementRank rank) =>
       ranksOf(id).containsKey(rank);
 
+  Iterable<AchievementUnlock> get all => [
+    for (final MapEntry(key: id, value: ranks) in unlocks.entries)
+      for (final MapEntry(key: rank, value: at) in ranks.entries)
+        AchievementUnlock(id: id, rank: rank, at: at),
+  ];
+
   AchievementLedger record(Iterable<AchievementUnlock> fresh) {
     final next = {
       for (final MapEntry(:key, :value) in unlocks.entries) key: {...value},

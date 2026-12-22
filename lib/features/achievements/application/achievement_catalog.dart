@@ -19,6 +19,9 @@ final class Achievement {
 
   bool get isTiered => goals.length > 1;
 
+  AchievementGoal? goalOf(AchievementRank rank) =>
+      goals.where((goal) => goal.rank == rank).firstOrNull;
+
   Iterable<AchievementGoal> goalsReachedBy(int value) =>
       goals.where((goal) => value >= goal.threshold);
 }
@@ -46,7 +49,7 @@ abstract final class AchievementCatalog {
       id: AchievementId.bigDocument,
       group: AchievementGroup.reading,
       metric: AchievementMetrics.largestReadDocument,
-      goals: const [AchievementGoal(AchievementRank.bronze, 300)],
+      goals: const [AchievementGoal(AchievementRank.bronze, 300, xp: 25)],
     ),
     Achievement(
       id: AchievementId.formats,
@@ -98,6 +101,11 @@ abstract final class AchievementCatalog {
 
   static Achievement of(AchievementId id) =>
       all.firstWhere((achievement) => achievement.id == id);
+
+  static int experienceOf(Iterable<AchievementUnlock> unlocks) => unlocks.fold(
+    0,
+    (sum, unlock) => sum + (of(unlock.id).goalOf(unlock.rank)?.xp ?? 0),
+  );
 
   static Iterable<Achievement> inGroup(AchievementGroup group) =>
       all.where((achievement) => achievement.group == group);

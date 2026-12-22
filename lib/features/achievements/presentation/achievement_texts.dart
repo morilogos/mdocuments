@@ -80,8 +80,10 @@ extension AchievementProgressTexts on AchievementProgress {
   String name(AppLocalizations l10n) =>
       achievement.nameAt(l10n, reached?.rank ?? next?.rank);
 
-  String? reachedDate(AppLocalizations l10n) => switch (reachedAt) {
-    final at? => DateFormat.MMMd(l10n.localeName).format(at),
-    null => null,
-  };
+  String? reachedDate(AppLocalizations l10n) => reachedAt?.dayLabel(l10n);
+}
+
+extension AchievementDateTexts on DateTime {
+  String dayLabel(AppLocalizations l10n) =>
+      DateFormat.MMMd(l10n.localeName).format(this);
 }

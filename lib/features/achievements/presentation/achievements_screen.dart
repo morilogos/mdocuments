@@ -5,6 +5,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../application/achievement_progress.dart';
 import '../application/achievements_notifier.dart';
+import '../application/experience.dart';
 import '../data/achievement.dart';
 import 'achievement_row.dart';
 import 'achievement_sheet.dart';
@@ -21,6 +22,7 @@ class AchievementsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final summary = ref.watch(achievementSummaryProvider);
+    final experience = ref.watch(experienceProvider);
 
     return AppScaffold(
       header: AppHeader(
@@ -36,13 +38,13 @@ class AchievementsScreen extends ConsumerWidget {
             AppSpacing.lg,
             MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
           ),
-          child: summary == null
+          child: summary == null || experience == null
               ? const SizedBox.shrink()
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.xl,
                   children: [
-                    _SummaryCard(summary: summary),
+                    _SummaryCard(summary: summary, experience: experience),
                     for (final group in AchievementGroup.values)
                       if (summary.progress
                               .where((item) => item.achievement.group == group)
@@ -68,9 +70,12 @@ class AchievementsScreen extends ConsumerWidget {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.summary});
+  const _SummaryCard({required this.summary, required this.experience});
+
+  static const _levelSize = 56.0;
 
   final AchievementSummary summary;
+  final ExperienceLevel experience;
 
   @override
   Widget build(BuildContext context) {
@@ -83,31 +88,62 @@ class _SummaryCard extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: AppSpacing.md,
             children: [
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    text: '${summary.unlocked}',
-                    style: AppTextStyles.display.copyWith(color: palette.ink),
-                    children: [
-                      TextSpan(
-                        text: ' / ${summary.total}',
-                        style: AppTextStyles.title.copyWith(
-                          color: palette.ink3,
-                        ),
-                      ),
-                    ],
-                  ),
+              Container(
+                width: _levelSize,
+                height: _levelSize,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: palette.ink,
+                ),
+                child: AppText(
+                  '${experience.level}',
+                  variant: AppTextVariant.title,
+                  color: palette.onInk,
                 ),
               ),
-              AppText(l10n.achievementsUnlocked),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    AppText(
+                      l10n.achievementsLevel(experience.level),
+                      variant: AppTextVariant.title,
+                    ),
+                    AppText(
+                      l10n.achievementsToNextLevel(
+                        experience.next,
+                        experience.remaining,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
-          AppProgress(value: summary.fraction),
-          AppText(
-            l10n.achievementsRanks(summary.ranksUnlocked, summary.ranksTotal),
-            variant: AppTextVariant.meta,
+          AppProgress(value: experience.fraction),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
+            children: [
+              AppText(
+                l10n.achievementsExperience(experience.xp, experience.ceiling),
+                variant: AppTextVariant.meta,
+              ),
+              AppText(
+                l10n.achievementsCounts(
+                  summary.unlocked,
+                  summary.total,
+                  summary.ranksUnlocked,
+                  summary.ranksTotal,
+                ),
+                variant: AppTextVariant.meta,
+              ),
+            ],
           ),
         ],
       ),
