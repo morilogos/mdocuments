@@ -36,8 +36,11 @@
                 <data android:mimeType="application/pdf"/>
                 <data android:mimeType="application/msword"/>
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
                 <data android:mimeType="image/vnd.djvu"/>
                 <data android:mimeType="image/x-djvu"/>
+                <data android:mimeType="application/x-djvu"/>
                 <data android:mimeType="image/png"/>
                 <data android:mimeType="image/jpeg"/>
                 <data android:mimeType="image/jpg"/>
@@ -60,7 +63,11 @@
                 <data android:mimeType="application/json"/>
                 <data android:mimeType="application/yaml"/>
                 <data android:mimeType="text/yaml"/>
-
+                <data android:mimeType="text/html"/>
+                <data android:mimeType="text/css"/>
+                <data android:mimeType="text/xml"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="image/svg+xml"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
@@ -68,8 +75,11 @@
                 <data android:mimeType="application/pdf"/>
                 <data android:mimeType="application/msword"/>
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
                 <data android:mimeType="image/vnd.djvu"/>
                 <data android:mimeType="image/x-djvu"/>
+                <data android:mimeType="application/x-djvu"/>
                 <data android:mimeType="image/png"/>
                 <data android:mimeType="image/jpeg"/>
                 <data android:mimeType="image/jpg"/>
@@ -91,7 +101,11 @@
                 <data android:mimeType="application/json"/>
                 <data android:mimeType="application/yaml"/>
                 <data android:mimeType="text/yaml"/>
-
+                <data android:mimeType="text/html"/>
+                <data android:mimeType="text/css"/>
+                <data android:mimeType="text/xml"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="image/svg+xml"/>
             </intent-filter>
         </activity>
         <service

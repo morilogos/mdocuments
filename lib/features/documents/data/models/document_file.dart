@@ -2,28 +2,120 @@ import 'package:path/path.dart' as p;
 
 import 'source_code_language.dart';
 
-/// The formats that can be imported and opened in the document reader.
+/// The supported formats and their import, share, and viewer capabilities.
+/// Android's picker receives [supportedMimeTypes]; a test keeps the static
+/// Android intent filters aligned with these MIME declarations.
 enum DocumentType {
-  pdf('PDF', ['pdf'], supportsTextSelection: true, supportsPaging: true),
-  docx('DOCX', ['docx'], supportsTextSelection: true, supportsPaging: true),
-  powerpoint('PowerPoint', ['ppt', 'pptx'], supportsTextSelection: true),
-  doc('DOC', ['doc'], isContinuous: true, supportsTextSelection: true),
-  djvu('DjVu', ['djvu'], supportsTextSelection: true, supportsPaging: true),
-  image('Image', ['png', 'jpg', 'jpeg', 'webp']),
-  plainText('TXT', ['txt'], isContinuous: true, supportsTextSelection: true),
-  markdown(
-    'Markdown',
-    ['md', 'markdown'],
+  pdf(
+    'PDF',
+    ['pdf'],
+    preferredMimeType: 'application/pdf',
+    supportsTextSelection: true,
+    supportsPaging: true,
+  ),
+  docx(
+    'DOCX',
+    ['docx'],
+    preferredMimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    supportsTextSelection: true,
+    supportsPaging: true,
+  ),
+  powerpoint(
+    'PowerPoint',
+    ['ppt', 'pptx'],
+    mimeTypeByExtension: {
+      'ppt': 'application/vnd.ms-powerpoint',
+      'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    },
+    supportsTextSelection: true,
+  ),
+  doc(
+    'DOC',
+    ['doc'],
+    preferredMimeType: 'application/msword',
     isContinuous: true,
     supportsTextSelection: true,
   ),
-  fb2('FB2', ['fb2'], isContinuous: true, supportsTextSelection: true),
-  sourceCode('Code', [], isContinuous: true, supportsTextSelection: true),
+  djvu(
+    'DjVu',
+    ['djvu'],
+    mimeAliases: ['image/vnd.djvu', 'image/x-djvu'],
+    preferredMimeType: 'application/x-djvu',
+    supportsTextSelection: true,
+    supportsPaging: true,
+  ),
+  image(
+    'Image',
+    ['png', 'jpg', 'jpeg', 'webp'],
+    mimeAliases: ['image/jpg'],
+    mimeTypeByExtension: {
+      'png': 'image/png',
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'webp': 'image/webp',
+    },
+  ),
+  plainText(
+    'TXT',
+    ['txt'],
+    preferredMimeType: 'text/plain',
+    acceptsSharedFiles: false,
+    isContinuous: true,
+    supportsTextSelection: true,
+  ),
+  markdown(
+    'Markdown',
+    ['md', 'markdown'],
+    mimeAliases: ['text/x-markdown'],
+    preferredMimeType: 'text/markdown',
+    isContinuous: true,
+    supportsTextSelection: true,
+  ),
+  fb2(
+    'FB2',
+    ['fb2'],
+    mimeAliases: [
+      'application/x-fictionbook',
+      'application/x-zip-compressed-fb2',
+    ],
+    preferredMimeType: 'application/x-fictionbook+xml',
+    isContinuous: true,
+    supportsTextSelection: true,
+  ),
+  sourceCode(
+    'Code',
+    [],
+    mimeAliases: [
+      'text/javascript',
+      'application/javascript',
+      'text/typescript',
+      'text/x-typescript',
+      'text/x-rust',
+      'text/x-python',
+      'text/x-java-source',
+      'text/x-shellscript',
+      'application/x-shellscript',
+      'application/json',
+      'application/yaml',
+      'text/yaml',
+      'text/html',
+      'text/css',
+      'text/xml',
+      'application/xml',
+      'image/svg+xml',
+    ],
+    isContinuous: true,
+    supportsTextSelection: true,
+  ),
   other('Other', []);
 
   const DocumentType(
     this.label,
     this._extensions, {
+    this.mimeAliases = const [],
+    this.mimeTypeByExtension = const {},
+    this.preferredMimeType,
+    this.acceptsSharedFiles = true,
     this.isContinuous = false,
     this.supportsTextSelection = false,
     this.supportsPaging = false,
@@ -31,6 +123,22 @@ enum DocumentType {
 
   final String label;
   final List<String> _extensions;
+
+  /// MIME aliases reported by file providers for this format.
+  final List<String> mimeAliases;
+
+  /// Preferred MIME for extensions whose format has more than one type.
+  final Map<String, String> mimeTypeByExtension;
+  final String? preferredMimeType;
+  final bool acceptsSharedFiles;
+
+  /// All MIME types accepted by the picker and Android open intents.
+  List<String> get mimeTypes => List<String>.unmodifiable({
+    ?preferredMimeType,
+    ...mimeTypeByExtension.values,
+    ...mimeAliases,
+  });
+
   List<String> get extensions =>
       this == sourceCode ? SourceCodeLanguage.extensions : _extensions;
   final bool isContinuous;
@@ -55,6 +163,15 @@ enum DocumentType {
     _byExtension.keys,
   );
 
+  static final supportedMimeTypes = List<String>.unmodifiable({
+    for (final type in supported) ...type.mimeTypes,
+  });
+
+  static final sharedMimeTypes = List<String>.unmodifiable({
+    for (final type in supported)
+      if (type.acceptsSharedFiles) ...type.mimeTypes,
+  });
+
   static const _zippedFb2 = '.fb2.zip';
 
   static DocumentType fromPath(String path) =>
@@ -62,6 +179,17 @@ enum DocumentType {
       ? fb2
       : _byExtension[p.extension(path).toLowerCase().replaceFirst('.', '')] ??
             other;
+
+  String? mimeTypeForPath(String path) {
+    if (this == fb2 && path.toLowerCase().endsWith(_zippedFb2)) {
+      return 'application/x-zip-compressed-fb2';
+    }
+    final extension = p.extension(path).toLowerCase().replaceFirst('.', '');
+    if (!extensions.contains(extension)) return null;
+    return mimeTypeByExtension[extension] ??
+        preferredMimeType ??
+        (mimeTypes.length == 1 ? mimeTypes.first : null);
+  }
 }
 
 class DocumentFile {
@@ -94,6 +222,8 @@ class DocumentFile {
   );
 
   String get formattedSize => formatBytes(sizeBytes);
+
+  String? get shareMimeType => type.mimeTypeForPath(name);
 
   static String formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
