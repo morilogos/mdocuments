@@ -1,9 +1,9 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'mobi_encoding.dart';
 import 'mobi_exth.dart';
 import 'mobi_problem.dart';
+import 'mobi_signature.dart';
 
 enum MobiCompression { none, palmDoc, huffCdic }
 
@@ -25,10 +25,7 @@ final class MobiHeader {
 
   factory MobiHeader.parse(Uint8List record) {
     if (record.length < _mobiOffset + _minimumMobiLength ||
-        latin1.decode(
-              Uint8List.sublistView(record, _mobiOffset, _mobiOffset + 4),
-            ) !=
-            _signature) {
+        !MobiSignature.mobi.matches(record, _mobiOffset)) {
       throw _damaged;
     }
     final data = ByteData.sublistView(record);
@@ -69,7 +66,6 @@ final class MobiHeader {
     );
   }
 
-  static const _signature = 'MOBI';
   static const _mobiOffset = 16;
   static const _minimumMobiLength = 24;
   static const _exthFlag = 0x40;
@@ -77,7 +73,7 @@ final class MobiHeader {
   static const _extraFlagsMinimumLength = 0xE4;
   static const _noIndex = 0xFFFFFFFF;
   static const _kf8Version = 8;
-  static const _damaged = UnreadableMobiDocument(MobiProblem.damaged);
+  static const _damaged = UnreadableMobiDocument.damaged;
 
   final MobiCompression compression;
   final int textLength;

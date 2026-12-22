@@ -1,5 +1,6 @@
-import 'dart:convert';
 import 'dart:typed_data';
+
+import 'mobi_signature.dart';
 
 abstract final class MobiExthType {
   static const author = 100;
@@ -15,8 +16,7 @@ final class MobiExth {
 
   factory MobiExth.parse(Uint8List record, int offset) {
     if (offset + _headerSize > record.length ||
-        latin1.decode(Uint8List.sublistView(record, offset, offset + 4)) !=
-            _signature) {
+        !MobiSignature.exth.matches(record, offset)) {
       return empty;
     }
     final data = ByteData.sublistView(record);
@@ -44,7 +44,6 @@ final class MobiExth {
 
   static const empty = MobiExth._({});
 
-  static const _signature = 'EXTH';
   static const _headerSize = 12;
   static const _entryHeaderSize = 8;
   static const _none = 0xFFFFFFFF;

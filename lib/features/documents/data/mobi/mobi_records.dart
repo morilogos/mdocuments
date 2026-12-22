@@ -1,7 +1,7 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'mobi_problem.dart';
+import 'mobi_signature.dart';
 
 final class MobiRecords {
   MobiRecords._(this._bytes, this._offsets);
@@ -24,23 +24,15 @@ final class MobiRecords {
     return MobiRecords._(bytes, offsets);
   }
 
-  static const _signature = 'BOOKMOBI';
   static const _signatureOffset = 60;
   static const _countOffset = 76;
   static const _headerSize = 78;
   static const _entrySize = 8;
-  static const _damaged = UnreadableMobiDocument(MobiProblem.damaged);
+  static const _damaged = UnreadableMobiDocument.damaged;
 
   static bool isMobi(Uint8List bytes) =>
       bytes.length >= _headerSize &&
-      latin1.decode(
-            Uint8List.sublistView(
-              bytes,
-              _signatureOffset,
-              _signatureOffset + _signature.length,
-            ),
-          ) ==
-          _signature;
+      MobiSignature.palmDb.matches(bytes, _signatureOffset);
 
   final Uint8List _bytes;
   final List<int> _offsets;

@@ -68,9 +68,7 @@ final class MobiMarkup {
     final pageEnd = _pageBreak.allMatches(raw, start + 1).firstOrNull?.start;
     final end = math.min(pageEnd ?? raw.length, start + _contentsLimit);
     return [
-      for (final link in _link.allMatches(
-        raw.substring(start, math.min(end, raw.length)),
-      ))
+      for (final link in _link.allMatches(raw.substring(start, end)))
         if (_plain(link.group(2)!, encoding) case final title
             when title.isNotEmpty)
           MobiContentsEntry(

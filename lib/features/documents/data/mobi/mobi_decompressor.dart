@@ -4,8 +4,9 @@ import 'dart:typed_data';
 import 'mobi_header.dart';
 import 'mobi_problem.dart';
 import 'mobi_records.dart';
+import 'mobi_signature.dart';
 
-const _damaged = UnreadableMobiDocument(MobiProblem.damaged);
+const _damaged = UnreadableMobiDocument.damaged;
 
 abstract interface class MobiDecompressor {
   factory MobiDecompressor.of(MobiHeader header, MobiRecords records) =>
@@ -70,7 +71,7 @@ final class PalmDocDecompressor implements MobiDecompressor {
 
 final class HuffCdicDecompressor implements MobiDecompressor {
   factory HuffCdicDecompressor(List<Uint8List> records) {
-    if (records.isEmpty || !_hasSignature(records.first, _huffSignature)) {
+    if (records.isEmpty || !MobiSignature.huff.matches(records.first)) {
       throw _damaged;
     }
     final huff = records.first;
@@ -107,26 +108,6 @@ final class HuffCdicDecompressor implements MobiDecompressor {
     this._phrases,
   );
 
-  static const _huffSignature = [
-    0x48,
-    0x55,
-    0x46,
-    0x46,
-    0x00,
-    0x00,
-    0x00,
-    0x18,
-  ];
-  static const _cdicSignature = [
-    0x43,
-    0x44,
-    0x49,
-    0x43,
-    0x00,
-    0x00,
-    0x00,
-    0x10,
-  ];
   static const _codeCount = 256;
   static const _maxCodeLength = 32;
   static const _maxDepth = 32;
@@ -137,16 +118,8 @@ final class HuffCdicDecompressor implements MobiDecompressor {
   final List<int> _maxCodes;
   final List<_Phrase> _phrases;
 
-  static bool _hasSignature(Uint8List record, List<int> signature) {
-    if (record.length < signature.length) return false;
-    for (final (index, byte) in signature.indexed) {
-      if (record[index] != byte) return false;
-    }
-    return true;
-  }
-
   static void _readPhrases(Uint8List cdic, List<_Phrase> phrases) {
-    if (!_hasSignature(cdic, _cdicSignature) || cdic.length < 16) {
+    if (!MobiSignature.cdic.matches(cdic) || cdic.length < 16) {
       throw _damaged;
     }
     final data = ByteData.sublistView(cdic);
@@ -243,47 +216,4 @@ final class _Phrase {
 
   final Uint8List bytes;
   final bool literal;
-}
-
-abstract final class MobiText {
-  static Uint8List read(MobiRecords records, MobiHeader header) {
-    final decompressor = MobiDecompressor.of(header, records);
-    final text = BytesBuilder(copy: false);
-    for (var index = 1; index <= header.textRecordCount; index++) {
-      final record = records[index];
-      final end = record.length - _trailing(record, header.extraDataFlags);
-      if (end < 0) throw _damaged;
-      text.add(decompressor.decompress(Uint8List.sublistView(record, 0, end)));
-    }
-    final bytes = text.takeBytes();
-    return bytes.length > header.textLength
-        ? Uint8List.sublistView(bytes, 0, header.textLength)
-        : bytes;
-  }
-
-  static int _trailing(Uint8List record, int flags) {
-    var size = 0;
-    for (var rest = flags >> 1; rest != 0; rest >>= 1) {
-      if (rest & 1 != 0) size += _entrySize(record, record.length - size);
-    }
-    if (flags & 1 != 0) {
-      final at = record.length - size - 1;
-      if (at < 0) throw _damaged;
-      size += (record[at] & 0x3) + 1;
-    }
-    return size;
-  }
-
-  static int _entrySize(Uint8List record, int end) {
-    var result = 0;
-    var shift = 0;
-    var position = end;
-    while (position > 0) {
-      final byte = record[--position];
-      result |= (byte & 0x7F) << shift;
-      shift += 7;
-      if (byte & 0x80 != 0 || shift >= 28) break;
-    }
-    return result;
-  }
 }
