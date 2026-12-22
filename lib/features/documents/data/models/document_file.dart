@@ -55,6 +55,19 @@ enum DocumentType {
       'webp': 'image/webp',
     },
   ),
+  video(
+    'Video',
+    ['mp4', 'm4v', 'webm', 'mkv', 'mov', '3gp'],
+    mimeTypeByExtension: {
+      'mp4': 'video/mp4',
+      'm4v': 'video/x-m4v',
+      'webm': 'video/webm',
+      'mkv': 'video/x-matroska',
+      'mov': 'video/quicktime',
+      '3gp': 'video/3gpp',
+    },
+    isContinuous: true,
+  ),
   plainText(
     'TXT',
     ['txt'],
@@ -233,6 +246,15 @@ class DocumentFile {
   );
 
   String get formattedSize => formatBytes(sizeBytes);
+
+  String get _extension =>
+      p.extension(name).replaceFirst('.', '').toLowerCase();
+
+  String get formatLabel =>
+      type == DocumentType.video ? _extension.toUpperCase() : type.label;
+
+  String? get mimeType =>
+      type.mimeTypeByExtension[_extension] ?? type.preferredMimeType;
 
   String? get shareMimeType => type.mimeTypeForPath(name);
 

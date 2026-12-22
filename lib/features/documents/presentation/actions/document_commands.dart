@@ -1,3 +1,5 @@
+import 'read_mark_texts.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -21,7 +23,7 @@ import '../../data/models/document_origin.dart';
 import '../../data/models/document_removal.dart';
 import '../../data/utf8_document_text.dart';
 import '../favorites/favorites_screen.dart';
-import '../viewer/document_viewer_screen.dart';
+import '../format/document_format_registry.dart';
 import 'document_removal_dialog.dart';
 
 abstract final class DocumentCommands {
@@ -63,10 +65,10 @@ abstract final class DocumentCommands {
     await marks.mark(file.path, read: read);
     if (!context.mounted) return;
 
-    final l10n = AppLocalizations.of(context)!;
+    final texts = ReadMarkTexts.of(file.type, AppLocalizations.of(context)!);
     _showReadToast(
       context,
-      title: read ? l10n.documentMarkedRead : l10n.documentMarkedUnread,
+      title: texts.toggled(read: read),
       onUndo: () => marks.restore(file.path, previous),
     );
   }
@@ -80,7 +82,10 @@ abstract final class DocumentCommands {
     if (!await marks.finish(file.path) || !context.mounted) return;
     _showReadToast(
       context,
-      title: AppLocalizations.of(context)!.documentFinished,
+      title: ReadMarkTexts.of(
+        file.type,
+        AppLocalizations.of(context)!,
+      ).finished,
       onUndo: () => marks.restore(file.path, null),
     );
   }
@@ -229,7 +234,7 @@ abstract final class DocumentCommands {
     Navigator.of(context).push(
       routeBuilder?.call(file) ??
           AppPageRoute<void>(
-            builder: (context) => DocumentViewerScreen(file: file),
+            builder: (context) => DocumentFormatRegistry.screenFor(file),
           ),
     );
   }

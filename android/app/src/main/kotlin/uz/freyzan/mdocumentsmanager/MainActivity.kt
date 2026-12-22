@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var playUpdates: PlayUpdatesBridge? = null
     private var deviceDocuments: DeviceDocumentsBridge? = null
+    private var video: VideoBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -26,6 +27,7 @@ class MainActivity : FlutterActivity() {
         ContinueReadingTileBridge.handleIntent(this, intent)
         playUpdates = PlayUpdatesBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         deviceDocuments = DeviceDocumentsBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        video = VideoBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -33,6 +35,8 @@ class MainActivity : FlutterActivity() {
         playUpdates = null
         deviceDocuments?.dispose()
         deviceDocuments = null
+        video?.dispose()
+        video = null
         ContinueReadingTileBridge.unregister(flutterEngine)
         super.cleanUpFlutterEngine(flutterEngine)
     }

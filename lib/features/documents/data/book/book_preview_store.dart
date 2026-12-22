@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../models/document_fingerprint.dart';
+import '../preview_cache.dart';
 import 'book_reader.dart';
 
 final class BookPreviewStore {
@@ -48,35 +48,5 @@ final class BookPreviewStore {
     String path,
     String kind,
     Future<Uint8List> Function() read,
-  ) async {
-    final entry = await _entryOf(path, kind);
-    if (entry == null) return read();
-    if (await entry.exists()) return entry.readAsBytes();
-
-    final bytes = await read();
-    await _write(entry, bytes);
-    return bytes;
-  }
-
-  Future<File?> _entryOf(String path, String kind) async {
-    try {
-      final fingerprint = await DocumentFingerprint.of(path);
-      return File(
-        p.join((await directory()).path, '${fingerprint.hash}.$kind'),
-      );
-    } on Object {
-      return null;
-    }
-  }
-
-  Future<void> _write(File file, Uint8List bytes) async {
-    try {
-      await file.parent.create(recursive: true);
-      final partial = File('${file.path}.part');
-      await partial.writeAsBytes(bytes, flush: true);
-      await partial.rename(file.path);
-    } on Object {
-      return;
-    }
-  }
+  ) => PreviewCache(directory).read(path, kind, read);
 }

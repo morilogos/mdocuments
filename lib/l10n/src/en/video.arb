@@ -1,0 +1,53 @@
+{
+  "videoPlay": "Play",
+  "videoPause": "Pause",
+  "videoSeekBack": "Back 10 seconds",
+  "videoSeekForward": "Forward 10 seconds",
+  "videoSeekBadge": "{seconds} s",
+  "@videoSeekBadge": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "videoSeekOffset": "{offset} · of {total}",
+  "@videoSeekOffset": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "videoRotate": "Rotate screen",
+  "videoMore": "More",
+  "videoSpeed": "Speed",
+  "videoSpeedNote": "Remembered for this file",
+  "videoMarkWatched": "Mark as watched",
+  "videoMarkUnwatched": "Mark as unwatched",
+  "videoFileInfo": "File info",
+  "videoErrorTitle": "Can't play this video",
+  "videoErrorBody": "This phone can't decode the file's format. Open it in another app.",
+  "videoOpenExternally": "Open in another app",
+  "videoBackToDocuments": "Back to documents",
+  "videoNoPlayerApp": "No app can open this video",
+  "videoContinueWatching": "Continue watching",
+  "videoTimeOf": "{position} of {duration}",
+  "@videoTimeOf": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "videoMarkedWatched": "Marked as watched",
+  "videoMarkedUnwatched": "Marked as unwatched",
+  "videoFinished": "Finished — marked as watched",
+  "videoWatchedLabel": "Watched"
+}

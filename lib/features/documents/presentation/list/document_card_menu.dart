@@ -1,3 +1,5 @@
+import '../actions/read_mark_texts.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -109,9 +111,10 @@ class _DocumentCardMenuView extends ConsumerWidget {
                   ),
                   if (file.type.canBeMarkedRead)
                     AppListItem(
-                      title: isRead
-                          ? l10n.markAsUnreadAction
-                          : l10n.markAsReadAction,
+                      title: ReadMarkTexts.of(
+                        file.type,
+                        l10n,
+                      ).action(read: isRead),
                       leading: AppIcons.bookCheck,
                       onTap: () => closeAnd(
                         () async => DocumentCommands.toggleRead(

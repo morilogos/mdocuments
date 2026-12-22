@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 class HeaderVisibilityController extends ChangeNotifier {
-  static const _autoHideDelay = Duration(seconds: 6);
+  HeaderVisibilityController({this.autoHideDelay = const Duration(seconds: 6)});
+
+  final Duration autoHideDelay;
 
   bool _visible = true;
   Timer? _autoHideTimer;
@@ -14,7 +16,7 @@ class HeaderVisibilityController extends ChangeNotifier {
   void scheduleAutoHide() {
     _autoHideTimer?.cancel();
     if (_activeInteractions > 0) return;
-    _autoHideTimer = Timer(_autoHideDelay, () {
+    _autoHideTimer = Timer(autoHideDelay, () {
       _visible = false;
       notifyListeners();
     });
@@ -31,6 +33,13 @@ class HeaderVisibilityController extends ChangeNotifier {
     if (_activeInteractions == 0) return;
     _activeInteractions--;
     if (_activeInteractions == 0 && _visible) scheduleAutoHide();
+  }
+
+  void pin() {
+    _autoHideTimer?.cancel();
+    if (_visible) return;
+    _visible = true;
+    notifyListeners();
   }
 
   void toggle() {

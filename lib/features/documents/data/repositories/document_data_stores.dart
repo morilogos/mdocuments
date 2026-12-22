@@ -14,6 +14,7 @@ import 'reading_offset_repository.dart';
 import 'reading_progress_repository.dart';
 import 'recently_opened_repository.dart';
 import 'tags_repository.dart';
+import 'video_speed_repository.dart';
 
 /// Every store that keeps data about one document. A new per-document store
 /// must be listed here, or its data survives the document's deletion and
@@ -31,6 +32,7 @@ const List<DocumentScopedStore> documentDataStores = [
   ReadingProgressRepository(),
   RecentlyOpenedRepository(),
   TagsRepository(),
+  VideoSpeedRepository(),
 ];
 
 /// Points [DocumentKeys] at the library folder and moves data saved under

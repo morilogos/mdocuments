@@ -66,6 +66,7 @@ kotlin {
 
 dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
+    implementation("androidx.core:core-ktx:1.13.1")
 }
 
 flutter {

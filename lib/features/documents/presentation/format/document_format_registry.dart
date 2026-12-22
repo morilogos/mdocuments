@@ -15,6 +15,7 @@ import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
 import '../list/thumbnail/book_thumbnail_engine.dart';
 import '../list/thumbnail/image_document_thumbnail_engine.dart';
 import '../list/thumbnail/text_document_thumbnail_engine.dart';
+import '../list/thumbnail/video_thumbnail_engine.dart';
 import '../viewer/common/text_document_viewer.dart';
 import '../list/thumbnail/pdf_document_thumbnail_engine.dart';
 import '../list/thumbnail/powerpoint_document_thumbnail_engine.dart';
@@ -23,13 +24,32 @@ import '../viewer/djvu/djvu_document_viewer.dart';
 import '../viewer/doc/word_document_body.dart';
 import '../viewer/book/book_document_viewer.dart';
 import '../viewer/image/image_document_viewer.dart';
+import '../viewer/image/image_loading_skeleton.dart';
 import '../viewer/markdown/markdown_document_body.dart';
 import '../viewer/pdf/pdf_document_viewer.dart';
 import '../viewer/powerpoint/powerpoint_document_viewer.dart';
 import '../viewer/source_code/source_code_view.dart';
+import '../viewer/document_viewer_screen.dart';
+import '../viewer/video/video_player_screen.dart';
 import 'document_format.dart';
 
 abstract final class DocumentFormatRegistry {
+  static Widget screenFor(
+    DocumentFile file, {
+    VoidCallback? onReady,
+    VoidCallback? onLoadFailed,
+  }) {
+    final build = forType(file.type).buildScreen;
+    if (build != null) {
+      return build(file, onReady: onReady, onLoadFailed: onLoadFailed);
+    }
+    return DocumentViewerScreen(
+      file: file,
+      onReady: onReady,
+      onLoadFailed: onLoadFailed,
+    );
+  }
+
   static DocumentFormat forType(DocumentType type) => switch (type) {
     DocumentType.pdf => const DocumentFormat(
       buildViewer: _pdfViewer,
@@ -60,6 +80,11 @@ abstract final class DocumentFormatRegistry {
     DocumentType.image => const DocumentFormat(
       buildViewer: _imageViewer,
       preview: ImageDocumentThumbnailEngine(),
+      buildLoading: _imageLoading,
+    ),
+    DocumentType.video => const DocumentFormat.screen(
+      buildScreen: _videoScreen,
+      preview: VideoThumbnailEngine(),
     ),
     DocumentType.plainText => const DocumentFormat(
       buildViewer: _plainTextViewer,
@@ -101,6 +126,19 @@ abstract final class DocumentFormatRegistry {
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
     paged: options.paged,
+  );
+
+  static Widget _imageLoading(DocumentFile file, {Object? heroTag}) =>
+      ImageLoadingSkeleton(file: file, heroTag: heroTag);
+
+  static Widget _videoScreen(
+    DocumentFile file, {
+    VoidCallback? onReady,
+    VoidCallback? onLoadFailed,
+  }) => VideoPlayerScreen(
+    file: file,
+    onReady: onReady,
+    onLoadFailed: onLoadFailed,
   );
 
   static PdfProjection _docxProjection(BuildContext context) =>

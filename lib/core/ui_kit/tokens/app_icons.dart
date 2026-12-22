@@ -44,6 +44,14 @@ abstract final class AppIcons {
   static const undo = LucideIcons.undo2;
   static const house = LucideIcons.house;
   static const image = LucideIcons.image;
+  static const play = LucideIcons.play;
+  static const video = LucideIcons.clapperboard;
+  static const videoOff = LucideIcons.videoOff;
+  static const pause = LucideIcons.pause;
+  static const rotateCcw = LucideIcons.rotateCcw;
+  static const rotateScreen = LucideIcons.rotate3d;
+  static const eye = LucideIcons.eye;
+  static const gauge = LucideIcons.gauge;
   static const lamp = LucideIcons.lamp;
   static const library = LucideIcons.libraryBig;
   static const languages = LucideIcons.languages;

@@ -237,6 +237,11 @@ class _FormatIcon extends StatelessWidget {
         const Color(0xFF25766F),
         const Color(0xFF91DDD3),
       ),
+      DocumentType.video => (
+        AppIcons.video,
+        const Color(0xFF8A2F3B),
+        const Color(0xFFF4A3AE),
+      ),
       DocumentType.plainText => (
         LucideIcons.alignLeft,
         const Color(0xFF24665C),

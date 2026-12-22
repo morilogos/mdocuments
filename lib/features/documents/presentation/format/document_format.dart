@@ -24,11 +24,37 @@ typedef DocumentViewerOptions = ({
   bool paged,
 });
 
+typedef DocumentScreenBuilder = Widget Function(
+  DocumentFile file, {
+  VoidCallback? onReady,
+  VoidCallback? onLoadFailed,
+});
+
+typedef DocumentLoadingBuilder = Widget Function(
+  DocumentFile file, {
+  Object? heroTag,
+});
+
 /// The capabilities every readable document format must provide.
 final class DocumentFormat {
-  const DocumentFormat({required this.buildViewer, required this.preview});
+  const DocumentFormat({
+    required this.buildViewer,
+    required this.preview,
+    this.buildLoading,
+  }) : buildScreen = null;
+
+  const DocumentFormat.screen({
+    required DocumentScreenBuilder this.buildScreen,
+    required this.preview,
+  }) : buildViewer = _noViewer,
+       buildLoading = null;
 
   final Widget Function(BuildContext context, DocumentViewerOptions options)
   buildViewer;
+  final DocumentScreenBuilder? buildScreen;
+  final DocumentLoadingBuilder? buildLoading;
   final DocumentThumbnailEngine preview;
+
+  static Widget _noViewer(BuildContext context, DocumentViewerOptions _) =>
+      const SizedBox.shrink();
 }

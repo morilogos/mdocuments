@@ -28,6 +28,7 @@ abstract final class DocumentImportValidator {
       DocumentType.powerpoint ||
       DocumentType.djvu ||
       DocumentType.markdown ||
+      DocumentType.video ||
       DocumentType.other => null,
     };
     await validator?.call(stagedCopy);

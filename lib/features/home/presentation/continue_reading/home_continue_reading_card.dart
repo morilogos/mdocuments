@@ -26,7 +26,7 @@ class HomeContinueReadingCard extends ConsumerWidget {
     return AppContinueReadingCard(
       overline: l10n.homeContinueReadingTitle,
       title: title,
-      meta: page == null ? file.type.label : l10n.bookmarkPageLabel(page),
+      meta: page == null ? file.formatLabel : l10n.bookmarkPageLabel(page),
       progress: progress,
       thumbnail: DocumentThumbnail.of(file),
       heroTag: DocumentPageHeroTag.of(file),

@@ -120,7 +120,7 @@ class _CandidateRow extends ConsumerWidget {
     child: AppListRow(
       title: ref.watch(documentTitleProvider(file.path)) ?? file.name,
       subtitle:
-          '${file.type.label} · ${DocumentFile.formatBytes(file.sizeBytes)}',
+          '${file.formatLabel} · ${DocumentFile.formatBytes(file.sizeBytes)}',
       subtitleMaxLines: 1,
       prefix: AppCheckbox(value: picked, onChanged: (_) => onTap()),
       onTap: onTap,

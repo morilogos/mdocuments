@@ -16,7 +16,7 @@ import 'package:reader_documents/features/documents/presentation/actions/continu
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/actions/recent_document_shortcuts.dart';
 import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
-import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
+import 'package:reader_documents/features/documents/presentation/format/document_format_registry.dart';
 import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
 import 'package:reader_documents/features/release_notes/application/whats_new.dart';
 import 'package:reader_documents/features/release_notes/presentation/release_notes_commands.dart';
@@ -300,8 +300,8 @@ class _StartupDocumentViewerState extends State<_StartupDocumentViewer> {
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      DocumentViewerScreen(
-        file: widget.file,
+      DocumentFormatRegistry.screenFor(
+        widget.file,
         onReady: _showViewer,
         onLoadFailed: _showViewer,
       ),

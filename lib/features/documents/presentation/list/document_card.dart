@@ -1,3 +1,9 @@
+import '../actions/read_mark_texts.dart';
+
+import 'package:reader_documents/features/documents/application/video_providers.dart';
+
+import '../viewer/video/video_style.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -50,11 +56,14 @@ class DocumentCard extends ConsumerWidget {
     final pages = pageCount != null && pageCount > 0
         ? l10n.pageCountShort(pageCount)
         : null;
-    final meta = _meta(tile ? const <String>[] : tags, pages);
+    final duration = file.type == DocumentType.video
+        ? ref.watch(videoInfoProvider(file.path)).value?.duration.clock
+        : null;
+    final meta = _meta(tile ? const <String>[] : tags, pages ?? duration);
     final label = [
       if (isNew) l10n.documentNewLabel,
       if (isFavorite) l10n.addedToFavorites,
-      if (isRead) l10n.documentReadLabel,
+      if (isRead) ReadMarkTexts.of(file.type, l10n).label,
     ].join(', ');
 
     return Semantics(
@@ -64,7 +73,7 @@ class DocumentCard extends ConsumerWidget {
           ? AppDocumentCard(
               title: title,
               meta: meta,
-              format: file.type.label,
+              format: file.formatLabel,
               favorite: isFavorite,
               read: isRead,
               fresh: isNew,
@@ -80,7 +89,7 @@ class DocumentCard extends ConsumerWidget {
           : AppDocumentRow(
               title: title,
               meta: meta,
-              format: file.type.label,
+              format: file.formatLabel,
               favorite: isFavorite,
               read: isRead,
               fresh: isNew,

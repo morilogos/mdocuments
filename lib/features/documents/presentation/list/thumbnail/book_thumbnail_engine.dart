@@ -7,6 +7,7 @@ import 'package:reader_documents/features/documents/data/models/document_file.da
 
 import 'document_thumbnail_engine.dart';
 import 'text_document_thumbnail_engine.dart';
+import 'thumbnail_memory_cache.dart';
 
 final class BookThumbnailEngine implements DocumentThumbnailEngine {
   const BookThumbnailEngine({required this.text});
@@ -21,19 +22,9 @@ final class BookThumbnailEngine implements DocumentThumbnailEngine {
   }) => _BookCover(file: file, fallback: text);
 }
 
-abstract final class _BookCoverCache {
-  static const _capacity = 48;
-  static final _covers = <String, Future<Uint8List?>>{};
-
-  static Future<Uint8List?> of(DocumentFile file) {
-    final key = '${file.path}:${file.modifiedAt.millisecondsSinceEpoch}';
-    final cached = _covers.remove(key);
-    final cover = cached ?? BookPreviewStore.instance.cover(file.path);
-    _covers[key] = cover;
-    if (_covers.length > _capacity) _covers.remove(_covers.keys.first);
-    return cover;
-  }
-}
+final _covers = ThumbnailMemoryCache<Uint8List?>(
+  BookPreviewStore.instance.cover,
+);
 
 class _BookCover extends StatefulWidget {
   const _BookCover({required this.file, required this.fallback});
@@ -46,7 +37,7 @@ class _BookCover extends StatefulWidget {
 }
 
 class _BookCoverState extends State<_BookCover> {
-  late final Future<Uint8List?> _cover = _BookCoverCache.of(widget.file);
+  late final Future<Uint8List?> _cover = _covers.of(widget.file);
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
