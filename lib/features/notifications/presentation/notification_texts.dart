@@ -2,6 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
+import 'package:reader_documents/features/achievements/application/achievement_catalog.dart';
+import 'package:reader_documents/features/achievements/presentation/achievement_texts.dart';
+
 import '../data/notification_event.dart';
 
 extension NotificationEventTexts on NotificationEvent {
@@ -10,6 +13,7 @@ extension NotificationEventTexts on NotificationEvent {
     DocumentImported() => AppIcons.files,
     DocumentConverted() => AppIcons.arrowLeftRight,
     DocumentImportFailed() => AppIcons.fileWarning,
+    AchievementUnlocked() => AppIcons.trophy,
     AppUpdateReady() => AppIcons.rotateCw,
     AppUpdated() => AppIcons.sparkles,
   };
@@ -19,6 +23,7 @@ extension NotificationEventTexts on NotificationEvent {
     DocumentImported() => l10n.notificationImportedTitle,
     DocumentConverted() => l10n.notificationConvertedTitle,
     DocumentImportFailed() => l10n.notificationImportFailedTitle,
+    AchievementUnlocked() => l10n.notificationAchievementTitle,
     AppUpdateReady() => l10n.playUpdateReady,
     AppUpdated(:final version) => l10n.notificationAppUpdatedTitle(version),
   };
@@ -28,6 +33,8 @@ extension NotificationEventTexts on NotificationEvent {
       l10n.notificationLibraryDownloadedBody(name),
     DocumentImportFailed(:final name, :final failure) =>
       '$name — ${failure.message(l10n)}',
+    AchievementUnlocked(:final achievement, :final rank) =>
+      AchievementCatalog.of(achievement).nameAt(l10n, rank),
     AppUpdateReady() => l10n.notificationUpdateReadyBody,
     AppUpdated() => l10n.notificationAppUpdatedBody,
     DocumentImported(:final name) || DocumentConverted(:final name) => name,
@@ -36,6 +43,7 @@ extension NotificationEventTexts on NotificationEvent {
   String? actionLabel(AppLocalizations l10n) => switch (this) {
     LibraryDocumentDownloaded() => l10n.libraryOpen,
     AppUpdateReady() => l10n.playUpdateInstall,
+    AchievementUnlocked() => l10n.achievementsOpen,
     _ => null,
   };
 }

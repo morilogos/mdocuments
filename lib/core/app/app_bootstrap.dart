@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/config/app_brand.dart';
 import 'package:reader_documents/core/navigation/app_shell.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/achievements/presentation/achievement_unlock_listener.dart';
 import 'package:reader_documents/features/documents/application/continue_reading_tile.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/application/document_shortcuts.dart';
@@ -232,6 +233,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
       children: [
         const RecentDocumentShortcuts(),
         const ContinueReadingTilePublisher(),
+        const AchievementUnlockListener(),
         const AppShell(),
         if (_splashGone && Platform.isAndroid) const PlayUpdates(),
         if (!_splashGone)

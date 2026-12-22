@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:reader_documents/features/achievements/application/achievement_tally_notifier.dart';
+import 'package:reader_documents/features/achievements/data/achievement_tally_repository.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/document_origin.dart';
@@ -111,6 +113,9 @@ class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
           document: document,
         ),
       );
+      await ref
+          .read(achievementTallyProvider.notifier)
+          .record(AchievementEvent.libraryDownload);
       await ref
           .read(notificationsProvider.notifier)
           .post(

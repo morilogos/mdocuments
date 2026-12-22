@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:reader_documents/features/achievements/application/achievement_tally_notifier.dart';
+import 'package:reader_documents/features/achievements/data/achievement_tally_repository.dart';
 
 import '../data/conversion/docx_creator/pdf_docx_converter.dart';
 import '../data/repositories/documents_repository.dart';
@@ -58,6 +60,9 @@ class DocumentConversions extends Notifier<Set<(String, DocumentConversion)>> {
         DocumentConversion.pdfToDocx => _exportDocx(file, name, repository),
       };
       await origins.record(result.path, const DocumentOrigin.app());
+      await ref
+          .read(achievementTallyProvider.notifier)
+          .record(AchievementEvent.conversion);
       if (ref.mounted) await ref.read(documentsProvider.notifier).refresh();
       return result;
     } finally {

@@ -1,0 +1,88 @@
+{
+  "achievementsTitle": "Achievements",
+  "achievementsNextUp": "Next: «{name}», {value} of {goal}",
+  "@achievementsNextUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsAllDone": "All achievements unlocked",
+  "achievementsUnlocked": "unlocked",
+  "achievementsRanks": "Ranks: {count} of {total}",
+  "@achievementsRanks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsKeepNote": "An unlocked rank stays yours even if you delete the document.",
+  "achievementsOpen": "Open",
+  "achievementGroupReading": "Reading",
+  "achievementGroupCollection": "Collection",
+  "achievementGroupText": "Working with text",
+  "achievementRankBronze": "Bronze",
+  "achievementRankSilver": "Silver",
+  "achievementRankGold": "Gold",
+  "achievementRankTitan": "Titan",
+  "achievementFirstBookTitle": "First book",
+  "achievementFirstBookDescription": "Finish your first document",
+  "achievementReaderTitle": "Reader",
+  "achievementReaderDescription": "Documents read",
+  "achievementBigDocumentTitle": "Big read",
+  "achievementBigDocumentDescription": "Finish a document of {count} pages or more",
+  "@achievementBigDocumentDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementFormatsTitle": "Different formats",
+  "achievementFormatsDescription": "Read documents in different formats",
+  "achievementCollectorTitle": "Collector",
+  "achievementCollectorDescription": "Documents in your library",
+  "achievementFromCatalogTitle": "From the catalog",
+  "achievementFromCatalogDescription": "Download a book from the library",
+  "achievementHighlightsTitle": "Highlights",
+  "achievementHighlightsDescription": "Highlight passages of text",
+  "achievementTagsTitle": "Tidy shelves",
+  "achievementTagsDescription": "Create {count} tags",
+  "@achievementTagsDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementConversionTitle": "Conversion",
+  "achievementConversionDescription": "Convert a document to another format",
+  "achievementUnlockedToast": "New achievement: «{name}»",
+  "@achievementUnlockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementUnlockedMore": "{count, plural, one{and {count} more} other{and {count} more}}",
+  "@achievementUnlockedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationAchievementTitle": "New achievement"
+}

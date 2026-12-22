@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:reader_documents/features/achievements/data/achievement.dart';
 
 enum DocumentImportFailure {
   unsupportedFormat,
@@ -45,6 +46,7 @@ sealed class NotificationEvent {
         path: text('path'),
         name: text('name'),
       ),
+      AchievementUnlocked.kindName => AchievementUnlocked.fromJson(json),
       AppUpdateReady.kindName => const AppUpdateReady(),
       AppUpdated.kindName => AppUpdated(version: text('version')),
       _ => null,
@@ -120,6 +122,34 @@ final class DocumentImportFailed extends NotificationEvent {
 
   @override
   Map<String, Object?> get params => {'name': name, 'failure': failure.name};
+}
+
+final class AchievementUnlocked extends NotificationEvent {
+  const AchievementUnlocked({required this.achievement, required this.rank});
+
+  static const kindName = 'achievementUnlocked';
+
+  static AchievementUnlocked? fromJson(Map<String, Object?> json) {
+    final achievement = AchievementId.values.asNameMap()[json['achievement']];
+    final rank = AchievementRank.values.asNameMap()[json['rank']];
+    if (achievement == null || rank == null) return null;
+    return AchievementUnlocked(achievement: achievement, rank: rank);
+  }
+
+  final AchievementId achievement;
+  final AchievementRank rank;
+
+  @override
+  String get kind => kindName;
+
+  @override
+  String get dedupeKey => '$kind:${achievement.name}:${rank.name}';
+
+  @override
+  Map<String, Object?> get params => {
+    'achievement': achievement.name,
+    'rank': rank.name,
+  };
 }
 
 final class AppUpdateReady extends NotificationEvent {

@@ -49,6 +49,7 @@ abstract final class AppIcons {
   static const layoutGrid = LucideIcons.layoutGrid;
   static const list = LucideIcons.list;
   static const listChecks = LucideIcons.listChecks;
+  static const layers = LucideIcons.layers;
   static const lock = LucideIcons.lock;
   static const megaphoneOff = LucideIcons.megaphoneOff;
   static const menu = LucideIcons.menu;
@@ -74,7 +75,9 @@ abstract final class AppIcons {
   static const star = LucideIcons.star;
   static const sun = LucideIcons.sun;
   static const tableOfContents = LucideIcons.tableOfContents;
+  static const tag = LucideIcons.tag;
   static const tags = LucideIcons.tags;
+  static const trophy = LucideIcons.trophy;
   static const textSelect = LucideIcons.textSelect;
   static const trash = LucideIcons.trash;
   static const trash2 = LucideIcons.trash2;

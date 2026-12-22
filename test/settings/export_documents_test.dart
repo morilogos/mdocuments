@@ -70,6 +70,7 @@ void main() {
     expect(find.text('Export all documents'), findsOneWidget);
     expect(find.text('A copy in case the app is removed'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Export all documents'));
     await tester.tap(find.text('Export all documents'));
     await tester.pumpAndSettle();
 
@@ -81,6 +82,7 @@ void main() {
   testWidgets('says so when there is nothing to export', (tester) async {
     final shared = await _pump(tester, const []);
 
+    await tester.ensureVisible(find.text('Export all documents'));
     await tester.tap(find.text('Export all documents'));
     await tester.pumpAndSettle();
 

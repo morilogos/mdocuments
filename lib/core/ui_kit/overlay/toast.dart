@@ -36,6 +36,7 @@ abstract final class AppToast {
     AppToastAction? action,
     AppToastVariant variant = AppToastVariant.primary,
     Duration? visibleFor,
+    bool afterCurrent = false,
   }) => AppToaster.of(context)._show(
     _ToastData(
       title: title,
@@ -48,7 +49,15 @@ abstract final class AppToast {
       action: action,
     ),
     visibleFor,
+    afterCurrent: afterCurrent,
   );
+}
+
+final class _WaitingToast {
+  _WaitingToast(this.data, this.visibleFor);
+
+  final _ToastData data;
+  final Duration? visibleFor;
 }
 
 final class _ToastData {
@@ -91,8 +100,18 @@ class AppToasterState extends State<AppToaster> {
   _ToastData? _current;
   int _generation = 0;
   Timer? _timer;
+  final _waiting = <_WaitingToast>[];
 
-  AppToastEntry _show(_ToastData data, Duration? visibleFor) {
+  AppToastEntry _show(
+    _ToastData data,
+    Duration? visibleFor, {
+    bool afterCurrent = false,
+  }) {
+    if (afterCurrent && _current != null) {
+      final waiting = _WaitingToast(data, visibleFor);
+      _waiting.add(waiting);
+      return AppToastEntry._(() => _waiting.remove(waiting));
+    }
     _timer?.cancel();
     final generation = ++_generation;
     setState(() => _current = data);
@@ -104,6 +123,10 @@ class AppToasterState extends State<AppToaster> {
     if (!mounted || generation != _generation) return;
     _timer?.cancel();
     setState(() => _current = null);
+    if (_waiting.isNotEmpty) {
+      final next = _waiting.removeAt(0);
+      _show(next.data, next.visibleFor);
+    }
   }
 
   @override

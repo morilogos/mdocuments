@@ -104,6 +104,7 @@ void main() {
       'library',
       'settings',
       'notifications',
+      'achievements',
     ],
     sourceDir: 'lib/l10n/src',
     outputDir: 'lib/l10n',

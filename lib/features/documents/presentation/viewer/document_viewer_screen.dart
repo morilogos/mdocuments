@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_thumbnail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:reader_documents/features/achievements/application/achievement_metrics.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_page_trail.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_bookmarks_controller.dart';
@@ -131,7 +132,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _password.addListener(_onControllerChanged);
     _headerVisibility.scheduleAutoHide();
     _readingProgress.load();
-    _highlights.load();
+    _highlights
+      ..addListener(_onHighlightsChanged)
+      ..load();
     _bookmarks.load();
   }
 
@@ -236,6 +239,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       _completion.onScroll(fraction, atEnd: scroll.showsEnd);
     }
   }
+
+  void _onHighlightsChanged() =>
+      _providers.invalidate(AchievementMetrics.highlights);
 
   void _onFinished() {
     if (!mounted || !widget.file.type.canBeMarkedRead) return;

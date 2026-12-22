@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/achievements/presentation/achievements_summary_card.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/presentation/actions/library_export.dart';
 import 'package:reader_documents/features/monitoring/presentation/monitoring_screen.dart';
@@ -88,6 +89,7 @@ class _SettingsGroups extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xl,
       children: [
+        const AchievementsSummaryCard(),
         AppListGroup(
           label: l10n.generalSectionTitle,
           children: [
