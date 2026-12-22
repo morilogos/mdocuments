@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/fb2/fb2_book.dart';
 
+import 'fb2_page_atom.dart';
 import 'fb2_text_styles.dart';
 
 typedef Fb2NoteOpener = void Function(String label, String noteId);
@@ -330,7 +331,7 @@ class _ImageBlock extends StatelessWidget {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * _screenShare,
         ),
-        child: AppMemoryImage(bytes),
+        child: Fb2PageAtom(child: AppMemoryImage(bytes)),
       ),
     );
   }

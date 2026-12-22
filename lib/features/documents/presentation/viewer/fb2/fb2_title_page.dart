@@ -4,12 +4,14 @@ import 'package:reader_documents/features/documents/data/fb2/fb2_book.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import 'fb2_blocks.dart';
+import 'fb2_page_atom.dart';
 import 'fb2_text_styles.dart';
 
 class Fb2TitlePage extends StatelessWidget {
   const Fb2TitlePage({required this.book, super.key});
 
   static const _coverWidth = 168.0;
+  static const _coverAspectRatio = 2 / 3;
 
   final Fb2Book book;
 
@@ -33,7 +35,12 @@ class Fb2TitlePage extends StatelessWidget {
                 borderRadius: tokens.radii.xs,
                 boxShadow: tokens.elevation.pop,
               ),
-              child: AppMemoryImage(cover, fit: BoxFit.cover),
+              child: Fb2PageAtom(
+                child: AspectRatio(
+                  aspectRatio: _coverAspectRatio,
+                  child: AppMemoryImage(cover, fit: BoxFit.cover),
+                ),
+              ),
             ),
           if (info.title.isNotEmpty)
             Semantics(

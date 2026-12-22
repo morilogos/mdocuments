@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../fb2_document.dart';
+import '../fb2_page_atom.dart';
 import '../fb2_reading_position.dart';
 
 typedef Fb2PageResolved = void Function(
@@ -81,12 +84,12 @@ final class _Lines {
         }
         return;
       }
-      if (node is RenderImage) {
+      if (node is RenderFb2PageAtom) {
         final origin = MatrixUtils.transformPoint(
           node.getTransformTo(box),
           Offset.zero,
         );
-        spans.add((origin.dy, origin.dy + node.size.height));
+        spans.add((origin.dy, origin.dy + node.extent));
         return;
       }
       node.visitChildren(visit);
@@ -201,7 +204,9 @@ class RenderFb2PageWindow extends RenderBox
     );
     final bounds = switch ((_start, _end)) {
       (final Fb2ReadingPosition start, final Fb2ReadingPosition end) =>
-        layout.fixed(start, end),
+        layout.fits(layout.fixed(start, end))
+            ? layout.fixed(start, end)
+            : layout.forward(start),
       (final Fb2ReadingPosition start, null) => layout.forward(start),
       (null, final Fb2ReadingPosition end) => layout.backward(end),
       (null, null) => throw StateError('A page needs a start or an end'),
@@ -225,7 +230,8 @@ class RenderFb2PageWindow extends RenderBox
     });
   }
 
-  Rect get _window => Offset.zero & Size(size.width, _visible);
+  Rect get _window =>
+      Offset.zero & Size(size.width, math.min(_visible, size.height));
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -268,6 +274,9 @@ final class _PageLayout {
   final double height;
 
   int get _endItem => firstItem + children.length;
+
+  bool fits(_PageBounds bounds) =>
+      bounds.bottom - bounds.top <= height + _Lines._epsilon;
 
   double _extent(int index) => children[index].size.height;
 

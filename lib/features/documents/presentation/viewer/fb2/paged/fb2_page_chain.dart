@@ -41,10 +41,34 @@ final class Fb2PageChain {
 
   bool resolve(int page, Fb2ReadingPosition start, Fb2ReadingPosition end) {
     final changed = _breaks[page] != start || _breaks[page + 1] != end;
+    if (_breaks.containsKey(page) && _breaks[page] != start) {
+      _forgetBefore(page);
+    }
+    if (_breaks.containsKey(page + 1) && _breaks[page + 1] != end) {
+      _forgetAfter(page + 1);
+    }
     _breaks[page] = start;
     _breaks[page + 1] = end;
-    if (start == Fb2ReadingPosition.start) _firstPage = page;
-    if (end.item >= itemCount) _lastPage = page;
+    if (start == Fb2ReadingPosition.start) {
+      _firstPage = page;
+    } else if (_firstPage == page) {
+      _firstPage = null;
+    }
+    if (end.item >= itemCount) {
+      _lastPage = page;
+    } else if (_lastPage == page) {
+      _lastPage = null;
+    }
     return changed;
+  }
+
+  void _forgetBefore(int page) {
+    _breaks.removeWhere((key, _) => key < page);
+    if (_firstPage != null && _firstPage! < page) _firstPage = null;
+  }
+
+  void _forgetAfter(int page) {
+    _breaks.removeWhere((key, _) => key > page);
+    if (_lastPage != null && _lastPage! >= page) _lastPage = null;
   }
 }

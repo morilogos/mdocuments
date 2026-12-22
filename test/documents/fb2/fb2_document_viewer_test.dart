@@ -12,6 +12,8 @@ import 'package:reader_documents/features/documents/presentation/viewer/fb2/page
 
 import '../../helpers/test_app.dart';
 
+const _pixel =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const _chapters = 40;
 const _paragraphsPerChapter = 60;
 
@@ -21,6 +23,7 @@ String _book() {
     body.write('<section><title><p>Chapter $chapter</p></title>');
     if (chapter == 0) {
       body.write('<p>Marked<a l:href="#n1" type="note">[1]</a> line.</p>');
+      body.write('<image l:href="#pic.png"/>');
     }
     for (var paragraph = 0; paragraph < _paragraphsPerChapter; paragraph++) {
       body.write(
@@ -32,9 +35,10 @@ String _book() {
   }
   return '''<?xml version="1.0" encoding="utf-8"?>
 <FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
-  <description><title-info><book-title>Long</book-title></title-info></description>
+  <description><title-info><book-title>Long</book-title><coverpage><image l:href="#pic.png"/></coverpage></title-info></description>
   <body>$body</body>
   <body name="notes"><section id="n1"><p>Footnote text</p></section></body>
+  <binary id="pic.png" content-type="image/png">$_pixel</binary>
 </FictionBook>''';
 }
 
@@ -134,9 +138,7 @@ void main() {
     tester,
   ) async {
     final opened = await _open(tester);
-    final paragraph = tester.getRect(
-      find.textContaining('Paragraph 0.1 ').first,
-    );
+    final paragraph = tester.getRect(find.text('Long'));
 
     await tester.tapAt(Offset(paragraph.left / 2, paragraph.center.dy));
     await tester.pumpAndSettle();
