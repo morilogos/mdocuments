@@ -15,6 +15,7 @@ import 'package:reader_documents/features/documents/presentation/actions/continu
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/actions/recent_document_shortcuts.dart';
 import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:reader_documents/features/notifications/application/notifications_notifier.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
@@ -79,12 +80,19 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     if (!await _initialize()) return;
     await _sharedSettled.future;
     final launchPath = _sharedDocumentOpened ? null : await _takeLaunchPath();
-    await _reveal();
-    _documentsReady = true;
-    if (_sharedDocumentOpened) return;
+    if (_sharedDocumentOpened) {
+      _dismissSplash();
+      _documentsReady = true;
+      return;
+    }
     final path = _pendingOpenPath ?? launchPath;
     _pendingOpenPath = null;
-    if (path != null) await _openExternalDocument(path);
+    if (path == null || !await _openExternalDocument(path, startup: true)) {
+      await _reveal();
+    } else {
+      _dismissSplash();
+    }
+    _documentsReady = true;
   }
 
   Future<String?> _takeLaunchPath() async {
@@ -134,8 +142,11 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     unawaited(_openExternalDocument(path));
   }
 
-  Future<void> _openExternalDocument(String path) async {
-    if (_openingPath == path) return;
+  Future<bool> _openExternalDocument(
+    String path, {
+    bool startup = false,
+  }) async {
+    if (_openingPath == path) return false;
     _openingPath = path;
     try {
       DocumentFile? file;
@@ -146,18 +157,29 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
         }
       }
       final selected = file;
-      if (!mounted) return;
+      if (!mounted) return false;
       if (selected == null) {
         AppToast.show(
           context: context,
           title: Text(AppLocalizations.of(context)!.documentUnavailable),
           variant: AppToastVariant.destructive,
         );
-        return;
+        return false;
       }
 
       if (!_splashGone) setState(() => _openingName = selected.name);
-      await DocumentCommands.open(context, selected);
+      await DocumentCommands.open(
+        context,
+        selected,
+        routeBuilder: startup
+            ? (file) => PageRouteBuilder<void>(
+                transitionDuration: Duration.zero,
+                reverseTransitionDuration: Duration.zero,
+                pageBuilder: (_, _, _) => _StartupDocumentViewer(file: file),
+              )
+            : null,
+      );
+      return true;
     } finally {
       _openingPath = null;
     }
@@ -186,6 +208,12 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     _fade.duration = context.tokens.motion.route;
     await _fade.reverse();
     if (mounted) setState(() => _splashGone = true);
+  }
+
+  void _dismissSplash() {
+    if (!mounted) return;
+    _revealed = true;
+    setState(() => _splashGone = true);
   }
 
   @override
@@ -219,6 +247,57 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
       ],
     );
   }
+}
+
+class _StartupDocumentViewer extends StatefulWidget {
+  const _StartupDocumentViewer({required this.file});
+
+  final DocumentFile file;
+
+  @override
+  State<_StartupDocumentViewer> createState() => _StartupDocumentViewerState();
+}
+
+class _StartupDocumentViewerState extends State<_StartupDocumentViewer> {
+  static const _fallbackDelay = Duration(seconds: 10);
+  Timer? _fallback;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fallback = Timer(_fallbackDelay, _showViewer);
+  }
+
+  void _showViewer() {
+    if (!mounted || _ready) return;
+    _fallback?.cancel();
+    setState(() => _ready = true);
+  }
+
+  @override
+  void dispose() {
+    _fallback?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      DocumentViewerScreen(
+        file: widget.file,
+        onReady: _showViewer,
+        onLoadFailed: _showViewer,
+      ),
+      AnimatedSwitcher(
+        duration: context.tokens.motion.reveal,
+        child: _ready
+            ? const SizedBox.shrink()
+            : AppSplash(openingName: widget.file.name),
+      ),
+    ],
+  );
 }
 
 class AppSplash extends StatefulWidget {

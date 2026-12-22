@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/app/application.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -45,6 +46,7 @@ class TestSettingsNotifier extends SettingsNotifier {
 Future<void> pumpApplication(
   WidgetTester tester, {
   DocumentsNotifier Function()? documents,
+  List<Override> overrides = const [],
 }) async {
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     const MethodChannel('receive_sharing_intent/messages'),
@@ -57,6 +59,7 @@ Future<void> pumpApplication(
       overrides: [
         settingsProvider.overrideWith(TestSettingsNotifier.new),
         documentsProvider.overrideWith(documents ?? TestDocumentsNotifier.new),
+        ...overrides,
       ],
       child: const Application(),
     ),

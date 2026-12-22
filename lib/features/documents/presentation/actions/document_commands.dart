@@ -154,7 +154,11 @@ abstract final class DocumentCommands {
         AppNavDestination.documents;
   }
 
-  static Future<void> open(BuildContext context, DocumentFile file) async {
+  static Future<void> open(
+    BuildContext context,
+    DocumentFile file, {
+    Route<void> Function(DocumentFile file)? routeBuilder,
+  }) async {
     final providers = ProviderScope.containerOf(context, listen: false);
     await providers.read(recentlyOpenedProvider.notifier).markOpened(file.path);
     await providers.read(documentArrivalsProvider.notifier).markSeen(file.path);
@@ -170,7 +174,10 @@ abstract final class DocumentCommands {
     }
 
     Navigator.of(context).push(
-      AppPageRoute(builder: (context) => DocumentViewerScreen(file: file)),
+      routeBuilder?.call(file) ??
+          AppPageRoute<void>(
+            builder: (context) => DocumentViewerScreen(file: file),
+          ),
     );
   }
 

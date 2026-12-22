@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -5,7 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/app/app_bootstrap.dart';
 import 'package:reader_documents/features/documents/application/continue_reading_tile.dart';
+import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/repositories/reading_offset_repository.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -79,6 +82,7 @@ void main() {
       sizeBytes: document.lengthSync(),
       modifiedAt: document.lastModifiedSync(),
     );
+    final savedPosition = Completer<double?>();
     final wasSupported = ContinueReadingTile.supported;
     ContinueReadingTile.supported = true;
     addTearDown(() => ContinueReadingTile.supported = wasSupported);
@@ -113,7 +117,15 @@ void main() {
     );
 
     await tester.runAsync(() async {
-      await pumpApplication(tester, documents: () => _LoadedDocuments(file));
+      await pumpApplication(
+        tester,
+        documents: () => _LoadedDocuments(file),
+        overrides: [
+          readingOffsetRepositoryProvider.overrideWithValue(
+            _DelayedReadingOffset(savedPosition.future),
+          ),
+        ],
+      );
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
@@ -122,6 +134,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(DocumentViewerScreen), findsOneWidget);
+      expect(find.byType(AppSplash), findsOneWidget);
+      savedPosition.complete(null);
+      await tester.pump();
       await tester
           .widget<FutureBuilder<String>>(
             find.descendant(
@@ -131,8 +146,10 @@ void main() {
           )
           .future;
       await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
     });
     expect(find.text('Cold launch document content'), findsOneWidget);
+    expect(find.byType(AppSplash), findsNothing);
     expect(pendingPath, isEmpty);
   });
 }
@@ -144,6 +161,15 @@ class _LoadedDocuments extends TestDocumentsNotifier {
 
   @override
   Future<List<DocumentFile>> build() async => [file];
+}
+
+class _DelayedReadingOffset extends ReadingOffsetRepository {
+  _DelayedReadingOffset(this.result);
+
+  final Future<double?> result;
+
+  @override
+  Future<double?> load(String documentPath) => result;
 }
 
 class _FlakyDocumentsNotifier extends TestDocumentsNotifier {

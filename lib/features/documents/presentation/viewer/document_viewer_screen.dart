@@ -48,9 +48,16 @@ import '../format/document_format_registry.dart';
 import 'header_visibility_controller.dart';
 
 class DocumentViewerScreen extends ConsumerStatefulWidget {
-  const DocumentViewerScreen({required this.file, super.key});
+  const DocumentViewerScreen({
+    required this.file,
+    this.onReady,
+    this.onLoadFailed,
+    super.key,
+  });
 
   final DocumentFile file;
+  final VoidCallback? onReady;
+  final VoidCallback? onLoadFailed;
 
   @override
   ConsumerState<DocumentViewerScreen> createState() =>
@@ -169,6 +176,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     setState(
       () => _viewerController = TrailedViewerController(controller, _trail),
     );
+    widget.onReady?.call();
     final pages = controller.pageNavigation;
     if (pages != null && pages.pageCount > 0) {
       _rememberPageCount(pages.pageCount);
@@ -375,11 +383,15 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       buildMagnifier: (context, content, contentSize) =>
           DocumentMagnifier(content: content, contentSize: contentSize),
       buildErrorBanner:
-          (context, {required isPasswordProtected, required onBack}) =>
-              DocumentErrorView(
-                isPasswordProtected: isPasswordProtected,
-                onBack: onBack,
-              ),
+          (context, {required isPasswordProtected, required onBack}) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) widget.onLoadFailed?.call();
+            });
+            return DocumentErrorView(
+              isPasswordProtected: isPasswordProtected,
+              onBack: onBack,
+            );
+          },
       buildLoadingBanner: (context) => _buildLoadingBanner(file, paged: paged),
       paged: paged,
     ));
