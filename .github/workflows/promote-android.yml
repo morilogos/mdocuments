@@ -22,7 +22,7 @@ jobs:
     environment: production
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Google authentication library
         run: python3 -m pip install --disable-pip-version-check 'google-auth[requests]==2.45.0'
