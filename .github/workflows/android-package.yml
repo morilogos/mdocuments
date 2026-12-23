@@ -80,7 +80,7 @@ jobs:
       bundle_sha256: ${{ steps.verify.outputs.sha256 }}
       has_release_notes: ${{ steps.whatsnew.outputs.has_notes }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ env.SOURCE_SHA }}
           fetch-depth: 0

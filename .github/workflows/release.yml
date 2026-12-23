@@ -49,7 +49,7 @@ jobs:
       build: ${{ steps.ci.outputs.build }}
       version: ${{ steps.ci.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: env.PLAY_TRACK != 'none'
         with:
           ref: main

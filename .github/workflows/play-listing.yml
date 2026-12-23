@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check store listing metadata
         run: python3 .github/scripts/play_listing.py check
@@ -35,7 +35,7 @@ jobs:
       group: release-android
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Google authentication library
         run: python3 -m pip install --disable-pip-version-check 'google-auth[requests]==2.45.0'
