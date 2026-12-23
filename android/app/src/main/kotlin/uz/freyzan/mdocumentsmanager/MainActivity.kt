@@ -18,7 +18,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Preserve cold widget launches before Dart can receive channel events.
-        ContinueReadingTileBridge.storeLaunchIntent(this, intent)
+        ContinueReadingLaunch.capture(this, intent)
         super.onCreate(savedInstanceState)
     }
 
@@ -59,7 +59,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        ContinueReadingTileBridge.handleNewIntent(this, intent)
+        if (ContinueReadingLaunch.capture(this, intent)) ContinueReadingTileBridge.notifyOpened()
     }
 
     private fun readDeviceProfile(): Map<String, Any> {

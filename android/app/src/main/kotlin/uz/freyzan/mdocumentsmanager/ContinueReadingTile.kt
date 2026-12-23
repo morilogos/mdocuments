@@ -14,7 +14,6 @@ import io.flutter.plugin.common.MethodChannel
 
 object ContinueReadingTileBridge {
     const val CHANNEL = "uz.freyzan.mdocumentsmanager/continue_reading_tile"
-    const val EXTRA_DOCUMENT_PATH = "uz.freyzan.mdocumentsmanager.DOCUMENT_PATH"
 
     private var channel: MethodChannel? = null
     private var engine: FlutterEngine? = null
@@ -55,16 +54,8 @@ object ContinueReadingTileBridge {
         engine = null
     }
 
-    fun storeLaunchIntent(context: Context, intent: Intent?): Boolean {
-        val path = intent?.getStringExtra(EXTRA_DOCUMENT_PATH)
-        if (path.isNullOrBlank()) return false
-        intent.removeExtra(EXTRA_DOCUMENT_PATH)
-        ContinueReadingTileStore.savePending(context, path)
-        return true
-    }
-
-    fun handleNewIntent(context: Context, intent: Intent?) {
-        if (storeLaunchIntent(context, intent)) channel?.invokeMethod("opened", null)
+    fun notifyOpened() {
+        channel?.invokeMethod("opened", null)
     }
 
     private fun update(
@@ -134,7 +125,7 @@ class ContinueReadingTileService : TileService() {
         ContinueReadingTileStore.savePending(this, path)
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra(ContinueReadingTileBridge.EXTRA_DOCUMENT_PATH, path)
+            putExtra(ContinueReadingLaunch.EXTRA_DOCUMENT_PATH, path)
         }
         if (isLocked) unlockAndRun { openApp(intent) } else openApp(intent)
     }

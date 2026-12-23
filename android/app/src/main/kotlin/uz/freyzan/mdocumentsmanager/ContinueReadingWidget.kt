@@ -128,7 +128,7 @@ private class ContinueReadingWidgetViews(private val context: Context) {
     private fun launch(documentPath: String?): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            documentPath?.let { putExtra(ContinueReadingTileBridge.EXTRA_DOCUMENT_PATH, it) }
+            documentPath?.let { putExtra(ContinueReadingLaunch.EXTRA_DOCUMENT_PATH, it) }
         }
         return PendingIntent.getActivity(
             context,
