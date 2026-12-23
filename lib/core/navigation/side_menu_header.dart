@@ -16,24 +16,34 @@ class SideMenuHeader extends StatelessWidget {
       AppSpacing.md,
       AppSpacing.md,
     ),
-    child: Row(
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: AppSpacing.md,
+      runSpacing: AppSpacing.md,
       children: [
-        const AppBrandMark(size: _markSize),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              const AppText(
-                AppBrand.name,
-                variant: AppTextVariant.item,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              AppText('v${AppBrand.version}', variant: AppTextVariant.meta),
-            ],
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.md,
+          children: [
+            const AppBrandMark(size: _markSize),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                const AppText(
+                  AppBrand.name,
+                  variant: AppTextVariant.item,
+                  maxLines: 1,
+                ),
+                AppText(
+                  'v${AppBrand.version}',
+                  variant: AppTextVariant.meta,
+                  maxLines: 1,
+                ),
+              ],
+            ),
+          ],
         ),
         const ThemeModeSwitcher(),
       ],
