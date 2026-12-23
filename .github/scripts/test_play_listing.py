@@ -47,6 +47,21 @@ class FakeEdit:
         self.discarded = True
 
 
+class MissingListingApi:
+    def __init__(self):
+        self.calls = []
+
+    def call(self, method, url, body=None, content_type="application/json"):
+        self.calls.append((method, url))
+        if method == "POST" and url.endswith("/edits"):
+            return {"id": "edit-1"}
+        if method == "GET" and "/listings/en-US" in url:
+            raise RuntimeError(
+                "Google Play API GET failed (404): Listing for language 'en-US' not found."
+            )
+        return {}
+
+
 class PlayListingTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -125,6 +140,17 @@ class PlayListingTest(unittest.TestCase):
         )
         self.assertEqual(edit.calls, [("en-US", "phoneScreenshots", 2), ("ru-RU", "texts")])
         self.assertTrue(edit.committed)
+
+    def test_language_missing_on_play_is_created_with_its_images(self):
+        api = MissingListingApi()
+        edit = play_listing.Edit(api)
+
+        changes = self.run_sync(edit)
+
+        en_us = [change.kind for change in changes if change.language == "en-US"]
+        self.assertEqual(en_us[0], "texts")
+        self.assertIn("phoneScreenshots", en_us)
+        self.assertIn(("PUT", f"{edit.url}/listings/en-US"), api.calls)
 
 
 if __name__ == "__main__":
