@@ -147,7 +147,7 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
       case VideoMenuAction.toggleWatched:
         await DocumentCommands.toggleRead(context, ref, _file);
       case VideoMenuAction.share:
-        await DocumentSharing.share(_file);
+        await DocumentSharing.share(context, _file);
       case VideoMenuAction.info:
         await _showInfo();
     }

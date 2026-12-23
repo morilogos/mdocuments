@@ -8,6 +8,7 @@ import '../data/archive/zip_packer.dart';
 import '../data/models/document_origin.dart';
 import 'archive/archive_export.dart';
 import 'archive/archive_import.dart';
+import 'document_export_name.dart';
 import 'documents_providers.dart';
 
 Future<Directory> _cacheFolder(String name) async =>
@@ -33,6 +34,8 @@ final archiveExportProvider = Provider<ArchiveExport>(
       titleOf: (file) =>
           ref.read(documentTitleProvider(file.path)) ?? file.name,
     ),
+    nameOf: (file) =>
+        DocumentExportName.of(file, ref.read(documentTitleProvider(file.path))),
     workDirectory: () => _cacheFolder('archives'),
   ),
 );

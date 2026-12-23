@@ -271,6 +271,9 @@ class DocumentFile {
 
   String get formattedSize => formatBytes(sizeBytes);
 
+  static int totalSize(Iterable<DocumentFile> files) =>
+      files.fold(0, (sum, file) => sum + file.sizeBytes);
+
   String get _extension =>
       p.extension(name).replaceFirst('.', '').toLowerCase();
 

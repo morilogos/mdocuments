@@ -74,6 +74,10 @@ void main() {
     await tester.tap(find.text('Export all documents'));
     await tester.pumpAndSettle();
 
+    expect(find.text('As one ZIP archive'), findsOneWidget);
+    await tester.tap(find.text('As separate files'));
+    await tester.pumpAndSettle();
+
     expect(shared, [
       ['/library/a.pdf', '/library/b.pdf'],
     ]);

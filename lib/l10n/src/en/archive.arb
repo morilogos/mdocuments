@@ -107,5 +107,10 @@
   "archiveEmptyTitle": "No supported files in the archive",
   "archiveEmptyBody": "MDocuments didn’t find documents, books, audio or video it can open.",
   "archiveNoSpace": "Not enough space on the device",
-  "archiveErrorDismiss": "Got it"
+  "archiveErrorDismiss": "Got it",
+  "exportFormatTitle": "How to export?",
+  "exportAsZip": "As one ZIP archive",
+  "exportAsZipHint": "One file — easy to save to the cloud or send. Notes can be added",
+  "exportAsFiles": "As separate files",
+  "exportAsFilesHint": "Each document on its own, as before"
 }

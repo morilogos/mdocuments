@@ -28,6 +28,7 @@ abstract final class DocumentCardMenu {
     context: context,
     builder: (sheetContext, scrollController) => _DocumentCardMenuView(
       actionContext: context,
+      actionRef: ref,
       file: file,
       scrollController: scrollController,
       confirmDelete: confirmDelete,
@@ -40,6 +41,7 @@ abstract final class DocumentCardMenu {
 class _DocumentCardMenuView extends ConsumerWidget {
   const _DocumentCardMenuView({
     required this.actionContext,
+    required this.actionRef,
     required this.file,
     required this.scrollController,
     required this.confirmDelete,
@@ -48,6 +50,7 @@ class _DocumentCardMenuView extends ConsumerWidget {
   });
 
   final BuildContext actionContext;
+  final WidgetRef actionRef;
   final DocumentFile file;
   final ScrollController scrollController;
   final Future<DocumentRemoval?> Function() confirmDelete;
@@ -105,7 +108,7 @@ class _DocumentCardMenuView extends ConsumerWidget {
                     onTap: () => closeAnd(
                       () async => DocumentCommands.toggleFavorite(
                         actionContext,
-                        ref,
+                        actionRef,
                         file,
                       ),
                     ),
@@ -120,7 +123,7 @@ class _DocumentCardMenuView extends ConsumerWidget {
                       onTap: () => closeAnd(
                         () async => DocumentCommands.toggleRead(
                           actionContext,
-                          ref,
+                          actionRef,
                           file,
                         ),
                       ),
@@ -137,7 +140,7 @@ class _DocumentCardMenuView extends ConsumerWidget {
                     onTap: () => closeAnd(
                       () async => DocumentRename.show(
                         context: actionContext,
-                        ref: ref,
+                        ref: actionRef,
                         file: file,
                       ),
                     ),
@@ -155,8 +158,9 @@ class _DocumentCardMenuView extends ConsumerWidget {
                   AppListItem(
                     title: l10n.pdfMenuShare,
                     leading: AppIcons.share2,
-                    onTap: () =>
-                        closeAnd(() async => DocumentSharing.share(file)),
+                    onTap: () => closeAnd(
+                      () async => DocumentSharing.share(actionContext, file),
+                    ),
                   ),
                   AppListItem(
                     title: l10n.archiveShareAction,
@@ -180,7 +184,7 @@ class _DocumentCardMenuView extends ConsumerWidget {
                     onTap: () => closeAnd(
                       () async => DocumentCommands.resetProgress(
                         actionContext,
-                        ref,
+                        actionRef,
                         file,
                       ),
                     ),

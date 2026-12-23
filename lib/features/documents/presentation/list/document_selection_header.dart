@@ -85,7 +85,7 @@ class DocumentSelectionActionBar extends ConsumerWidget {
         AppSelectionAction(
           label: l10n.shareSelected,
           icon: AppIcons.share2,
-          onPressed: () => DocumentSharing.shareMany(files),
+          onPressed: () => DocumentSharing.shareMany(context, files),
         ),
         AppSelectionAction(
           label: l10n.archiveSelectionAction,

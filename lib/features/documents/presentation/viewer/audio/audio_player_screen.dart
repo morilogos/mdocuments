@@ -85,7 +85,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
       case AudioMenuAction.toggleListened:
         await DocumentCommands.toggleRead(context, ref, _file);
       case AudioMenuAction.share:
-        await DocumentSharing.share(_file);
+        await DocumentSharing.share(context, _file);
       case AudioMenuAction.info:
         await _showInfo();
     }
@@ -215,7 +215,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     playback: _playback,
                   )
                 : null,
-            onShare: () => DocumentSharing.share(_file),
+            onShare: () => DocumentSharing.share(context, _file),
           ),
           const SizedBox(height: AppSpacing.lg),
         ],

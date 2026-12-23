@@ -41,6 +41,7 @@ void main() {
       bookmarks: (_) async => bookmarks,
       titleOf: (file) => file.name,
     ),
+    nameOf: (file) => file.name,
     workDirectory: () async => Directory(p.join(root.path, 'out')),
   );
 

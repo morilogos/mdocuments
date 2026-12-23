@@ -30,26 +30,9 @@ abstract final class ZipCompression {
 
   static CompressionType of(String name, int size) {
     final extension = p.extension(name).toLowerCase().replaceFirst('.', '');
-    final packed =
-        _compressedExtensions.contains(extension) ||
-        name.toLowerCase().endsWith('.fb2.zip');
-    return packed || size > deflateLimit
+    return _compressedExtensions.contains(extension) || size > deflateLimit
         ? CompressionType.none
         : CompressionType.deflate;
-  }
-}
-
-class ZipEntryNames {
-  final _taken = <String>{};
-
-  String claim(String name) {
-    final base = p.basenameWithoutExtension(name);
-    final extension = p.extension(name);
-    var candidate = name;
-    for (var n = 2; !_taken.add(candidate.toLowerCase()); n++) {
-      candidate = '$base ($n)$extension';
-    }
-    return candidate;
   }
 }
 

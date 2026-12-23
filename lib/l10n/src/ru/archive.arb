@@ -107,5 +107,10 @@
   "archiveEmptyTitle": "В архиве нет поддерживаемых файлов",
   "archiveEmptyBody": "MDocuments не нашёл документов, книг, аудио или видео, которые умеет открывать.",
   "archiveNoSpace": "Недостаточно места на устройстве",
-  "archiveErrorDismiss": "Понятно"
+  "archiveErrorDismiss": "Понятно",
+  "exportFormatTitle": "Как экспортировать?",
+  "exportAsZip": "Одним архивом ZIP",
+  "exportAsZipHint": "Один файл — удобно сохранить в облако или отправить. Можно добавить заметки",
+  "exportAsFiles": "Отдельными файлами",
+  "exportAsFilesHint": "Каждый документ отдельно, как раньше"
 }

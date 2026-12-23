@@ -4,8 +4,8 @@ import 'package:path/path.dart' as p;
 
 import '../../data/archive/zip_archive_format.dart';
 import '../../data/archive/zip_contents.dart';
-import '../../data/archive/zip_pack_plan.dart';
 import '../../data/models/document_file.dart';
+import '../../data/models/file_names.dart';
 
 enum ArchiveEntryKind {
   document,
@@ -99,11 +99,11 @@ class ArchiveImport {
     ArchiveImportPreview preview,
     Set<int> selected,
   ) async {
-    final names = ZipEntryNames();
+    final names = UniqueFileNames();
     final chosen = {
       for (final entry in preview.importable)
         if (selected.contains(entry.info.index))
-          entry.info.index: names.claim(_safeName(entry.info.name)),
+          entry.info.index: names.claim(SafeFileName.clean(entry.info.name)),
     };
     final root = await workDirectory();
     await root.create(recursive: true);
@@ -130,9 +130,6 @@ class ArchiveImport {
       skipped: preview.entries.length - added.length,
     );
   }
-
-  static String _safeName(String name) =>
-      name.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_');
 
   static int _byKindThenPath(ArchiveImportEntry a, ArchiveImportEntry b) {
     final kind = a.kind.index.compareTo(b.kind.index);

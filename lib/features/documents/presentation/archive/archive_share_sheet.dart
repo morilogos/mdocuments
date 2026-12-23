@@ -93,8 +93,7 @@ class _ArchiveSheetViewState extends ConsumerState<_ArchiveSheetView> {
     super.dispose();
   }
 
-  int get _totalBytes =>
-      widget.files.fold(0, (sum, file) => sum + file.sizeBytes);
+  int get _totalBytes => DocumentFile.totalSize(widget.files);
 
   Future<void> _pack() async {
     final l10n = AppLocalizations.of(context)!;
@@ -191,7 +190,7 @@ class _ArchiveSheetViewState extends ConsumerState<_ArchiveSheetView> {
         const AppGap.sm(),
         for (final file in widget.files)
           AppListRow(
-            title: file.name,
+            title: _export.nameOf(file),
             subtitle: '${file.formatLabel} · ${file.formattedSize}',
             prefix: DocumentMiniThumbnail(file: file),
           ),

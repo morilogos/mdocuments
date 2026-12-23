@@ -7,18 +7,17 @@ import '../../data/archive/zip_packer.dart';
 import '../../data/models/document_bookmark.dart';
 import '../../data/models/document_file.dart';
 import '../../data/models/document_highlight.dart';
+import '../../data/models/file_names.dart';
 import 'archive_notes.dart';
 
 abstract final class ArchiveName {
-  static final _forbidden = RegExp(r'[\\/:*?"<>|\x00-\x1F]');
-
   static String suggested(DateTime now) {
     String two(int value) => value.toString().padLeft(2, '0');
     return 'MDocuments ${now.year}-${two(now.month)}-${two(now.day)}';
   }
 
   static String fileName(String raw, {required String fallback}) {
-    var name = raw.replaceAll(_forbidden, ' ').trim();
+    var name = SafeFileName.clean(raw);
     if (name.toLowerCase().endsWith('.zip')) {
       name = name.substring(0, name.length - 4).trim();
     }
@@ -66,22 +65,24 @@ class ArchiveExport {
   const ArchiveExport({
     required this.packer,
     required this.notes,
+    required this.nameOf,
     required this.workDirectory,
   });
 
   final ZipPacker packer;
   final ArchiveNotesSource notes;
+  final String Function(DocumentFile file) nameOf;
   final Future<Directory> Function() workDirectory;
 
   Future<ZipPackJob> start(ArchiveRequest request) async {
     final dir = await workDirectory();
     await clear();
     await dir.create(recursive: true);
-    final names = ZipEntryNames();
+    final names = UniqueFileNames();
     final entries = <ZipPackEntry>[
       for (final file in request.files)
         ZipFileEntry(
-          name: names.claim(file.name),
+          name: names.claim(nameOf(file)),
           sourcePath: file.path,
           size: file.sizeBytes,
           modifiedAt: file.modifiedAt,
