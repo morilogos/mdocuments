@@ -1,7 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Library tab only: searching and downloading free books from public,
          key-less APIs (Internet Archive, arXiv). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <application
         android:label="MDocuments"
         android:name="${applicationName}"
@@ -45,12 +49,29 @@
                 <data android:mimeType="image/jpeg"/>
                 <data android:mimeType="image/jpg"/>
                 <data android:mimeType="image/webp"/>
+                <data android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:mimeType="application/x-cbz"/>
                 <data android:mimeType="video/mp4"/>
                 <data android:mimeType="video/x-m4v"/>
                 <data android:mimeType="video/webm"/>
                 <data android:mimeType="video/x-matroska"/>
                 <data android:mimeType="video/quicktime"/>
                 <data android:mimeType="video/3gpp"/>
+                <data android:mimeType="audio/mpeg"/>
+                <data android:mimeType="audio/mp3"/>
+                <data android:mimeType="audio/mp4"/>
+                <data android:mimeType="audio/x-m4a"/>
+                <data android:mimeType="audio/x-m4b"/>
+                <data android:mimeType="audio/aac"/>
+                <data android:mimeType="audio/ogg"/>
+                <data android:mimeType="audio/opus"/>
+                <data android:mimeType="audio/flac"/>
+                <data android:mimeType="audio/x-flac"/>
+                <data android:mimeType="audio/wav"/>
+                <data android:mimeType="audio/x-wav"/>
+                <data android:mimeType="audio/wave"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>
@@ -91,12 +112,29 @@
                 <data android:mimeType="image/jpeg"/>
                 <data android:mimeType="image/jpg"/>
                 <data android:mimeType="image/webp"/>
+                <data android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:mimeType="application/x-cbz"/>
                 <data android:mimeType="video/mp4"/>
                 <data android:mimeType="video/x-m4v"/>
                 <data android:mimeType="video/webm"/>
                 <data android:mimeType="video/x-matroska"/>
                 <data android:mimeType="video/quicktime"/>
                 <data android:mimeType="video/3gpp"/>
+                <data android:mimeType="audio/mpeg"/>
+                <data android:mimeType="audio/mp3"/>
+                <data android:mimeType="audio/mp4"/>
+                <data android:mimeType="audio/x-m4a"/>
+                <data android:mimeType="audio/x-m4b"/>
+                <data android:mimeType="audio/aac"/>
+                <data android:mimeType="audio/ogg"/>
+                <data android:mimeType="audio/opus"/>
+                <data android:mimeType="audio/flac"/>
+                <data android:mimeType="audio/x-flac"/>
+                <data android:mimeType="audio/wav"/>
+                <data android:mimeType="audio/x-wav"/>
+                <data android:mimeType="audio/wave"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>
@@ -123,9 +161,26 @@
             </intent-filter>
         </activity>
         <service
+            android:name="com.ryanheise.audioservice.AudioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name="com.ryanheise.audioservice.MediaButtonReceiver"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+        <service
             android:name=".ContinueReadingTileService"
             android:exported="true"
-            android:icon="@drawable/ic_continue_reading_tile"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/continue_reading_tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

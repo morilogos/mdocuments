@@ -1,0 +1,14 @@
+{
+  "audioNotificationChannel": "Audio ijrosi",
+  "audioMarkListened": "Tinglangan deb belgilash",
+  "audioMarkUnlistened": "Tinglanmagan deb belgilash",
+  "audioMarkedListened": "Tinglangan deb belgilandi",
+  "audioMarkedUnlistened": "Tinglanmagan deb belgilandi",
+  "audioFinished": "Oxirigacha tinglandi — tinglangan deb belgilandi",
+  "audioListenedLabel": "Tinglangan",
+  "audioErrorTitle": "Faylni ijro etib bo‘lmadi",
+  "audioErrorBody": "Fayl shikastlangan yoki bu telefon uning formatini qo‘llab-quvvatlamaydi. Uni boshqa ilovada oching.",
+  "audioNoPlayerApp": "Bu audiofaylni ochadigan ilova yo‘q",
+  "audioOpenPlayer": "Pleyerni ochish",
+  "audioStop": "To‘xtatish"
+}

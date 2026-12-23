@@ -8,6 +8,7 @@ import 'package:reader_documents/core/storage/memory_cache.dart';
 import '../data/api/arxiv/arxiv_library_api.dart';
 import '../data/api/internet_archive/internet_archive_library_api.dart';
 import '../data/api/library_api.dart';
+import '../data/device/background_library_downloads.dart';
 import '../data/models/library_book.dart';
 import '../data/network/dio/dio_network_client.dart';
 import '../data/network/network_client.dart';
@@ -46,12 +47,18 @@ final libraryRepositoryProvider = Provider<LibraryRepository>(
   (ref) => ref.watch(_cachedLibraryRepositoryProvider),
 );
 
+final backgroundLibraryDownloadsProvider =
+    Provider<BackgroundLibraryDownloads?>(
+      (ref) => Platform.isAndroid ? const AndroidLibraryDownloads() : null,
+    );
+
 /// The library's in-memory cache, cleared by Settings → Clear cache.
 final libraryMemoryCacheProvider = Provider<MemoryCache>(
   (ref) => ref.watch(_cachedLibraryRepositoryProvider),
 );
 
-/// Where downloads are written before being moved into Documents.
+/// Temporary storage for the in-process download fallback. Android's
+/// DownloadManager uses its own durable directory instead.
 ///
 /// Not the temporary directory: "Clear cache" empties that, which would
 /// break downloads in progress. Leftovers of a crashed session are removed

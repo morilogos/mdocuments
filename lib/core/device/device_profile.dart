@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'android_version.dart';
+import 'vulkan_version.dart';
 
 final class DeviceProfile {
   const DeviceProfile({
@@ -8,6 +9,7 @@ final class DeviceProfile {
     required this.lowRamDevice,
     required this.powerSaveMode,
     this.android,
+    this.vulkan,
   });
 
   static const unknown = DeviceProfile(
@@ -27,12 +29,22 @@ final class DeviceProfile {
       ),
       _ => null,
     },
+    vulkan: switch (map['vulkanVersion']) {
+      final num encoded => VulkanVersion.decode(encoded.toInt()),
+      _ => null,
+    },
   );
 
   final int? totalMemoryBytes;
   final bool lowRamDevice;
   final bool powerSaveMode;
   final AndroidVersion? android;
+  final VulkanVersion? vulkan;
+
+  bool get lacksFastGpuBackend {
+    final version = vulkan;
+    return version != null && version < VulkanVersion.impellerMinimum;
+  }
 }
 
 final class DeviceProfileSource {

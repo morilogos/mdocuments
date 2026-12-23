@@ -18,6 +18,9 @@ extension ReleaseIconTexts on ReleaseIcon {
     ReleaseIcon.menu => AppIcons.menu,
     ReleaseIcon.palette => AppIcons.palette,
     ReleaseIcon.sparkles => AppIcons.sparkles,
+    ReleaseIcon.headphones => AppIcons.headphones,
+    ReleaseIcon.archive => AppIcons.archive,
+    ReleaseIcon.download => AppIcons.download,
   };
 }
 

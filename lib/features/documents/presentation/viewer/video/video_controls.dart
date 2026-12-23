@@ -26,9 +26,7 @@ class VideoGlassButton extends StatelessWidget {
     child: Container(
       width: VideoStyle.controlSize,
       height: VideoStyle.controlSize,
-      decoration: VideoStyle.glassDecoration(
-        BorderRadius.circular(VideoStyle.controlSize),
-      ),
+      decoration: VideoStyle.glassDecoration(context.tokens.radii.pill),
       child: Icon(icon, size: VideoStyle.iconSize, color: VideoStyle.ink),
     ),
   );
@@ -63,9 +61,7 @@ class VideoTopBar extends StatelessWidget {
           child: Container(
             height: VideoStyle.controlSize,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            decoration: VideoStyle.glassDecoration(
-              BorderRadius.circular(VideoStyle.controlSize),
-            ),
+            decoration: VideoStyle.glassDecoration(context.tokens.radii.pill),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +101,6 @@ class VideoBottomBar extends StatelessWidget {
     super.key,
   });
 
-  static const _radius = 28.0;
   static const _seekIcon = 30.0;
   static const _seekLabel = 9.0;
 
@@ -130,7 +125,7 @@ class VideoBottomBar extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.sm,
       ),
-      decoration: VideoStyle.glassDecoration(BorderRadius.circular(_radius)),
+      decoration: VideoStyle.glassDecoration(context.tokens.radii.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
@@ -189,9 +184,9 @@ class VideoBottomBar extends StatelessWidget {
                 child: Container(
                   width: VideoStyle.playSize,
                   height: VideoStyle.playSize,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: VideoStyle.ink,
-                    shape: BoxShape.circle,
+                    borderRadius: context.tokens.radii.pill,
                   ),
                   child: Icon(
                     value.isPlaying ? AppIcons.pause : AppIcons.play,

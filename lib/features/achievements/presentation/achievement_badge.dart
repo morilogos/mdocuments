@@ -20,7 +20,7 @@ class AchievementBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        borderRadius: context.tokens.radii.pill,
         color: unlocked ? palette.ink : palette.shade,
       ),
       child: Icon(
@@ -58,7 +58,7 @@ class AchievementRankPips extends StatelessWidget {
             height: _height,
             decoration: BoxDecoration(
               color: index < reached ? palette.ink : palette.shadeStrong,
-              borderRadius: BorderRadius.circular(_height / 2),
+              borderRadius: context.tokens.radii.pill,
             ),
           ),
       ],

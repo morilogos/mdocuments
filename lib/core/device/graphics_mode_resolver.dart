@@ -25,6 +25,7 @@ final class GraphicsModeResolver {
       platformReducesMotion ||
       device.lowRamDevice ||
       device.powerSaveMode ||
+      device.lacksFastGpuBackend ||
       (device.totalMemoryBytes ?? lowMemoryThresholdBytes) <
           lowMemoryThresholdBytes;
 }

@@ -7,6 +7,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../application/documents_providers.dart';
 import '../actions/document_commands.dart';
 import '../actions/document_sharing.dart';
+import '../archive/archive_share_sheet.dart';
 import 'document_card_menu.dart';
 
 class DocumentSelectionHeader extends ConsumerWidget {
@@ -84,7 +85,12 @@ class DocumentSelectionActionBar extends ConsumerWidget {
         AppSelectionAction(
           label: l10n.shareSelected,
           icon: AppIcons.share2,
-          onPressed: () => DocumentSharing.shareMany(files),
+          onPressed: () => DocumentSharing.shareMany(context, files),
+        ),
+        AppSelectionAction(
+          label: l10n.archiveSelectionAction,
+          icon: AppIcons.archive,
+          onPressed: () => ArchiveShareSheet.show(context, files),
         ),
         AppSelectionAction(
           label: l10n.resetProgressAction,

@@ -136,7 +136,7 @@ class _Line extends StatelessWidget {
       height: 6,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: context.tokens.radii.xs,
       ),
     ),
   );

@@ -31,6 +31,7 @@ class _RecordingDocumentsNotifier extends DocumentsNotifier {
     String sourcePath, {
     required DocumentOrigin origin,
     bool consumeSource = false,
+    String? fileName,
   }) async {
     imported.add(sourcePath);
     return DocumentFile(

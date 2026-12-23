@@ -185,6 +185,9 @@
   "nativeShareBody": "Files shared from other apps land in your library",
   "nativeUpdatesTitle": "Updates from Google Play",
   "nativeUpdatesBody": "A new version downloads in the background and installs with one tap",
+  "manualUpdateTitle": "Check for updates",
+  "manualUpdateHint": "Open the app page in Google Play",
+  "manualUpdateOpenFailed": "Could not open Google Play",
   "@androidVersionName": {
     "placeholders": {
       "version": {

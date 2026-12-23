@@ -76,7 +76,12 @@ class AppSlider extends StatelessWidget {
     _seek(local, width);
   }
 
-  List<Widget> _track(double usable, double fraction, AppPalette palette) {
+  List<Widget> _track(
+    double usable,
+    double fraction,
+    AppPalette palette,
+    AppRadii radii,
+  ) {
     final edges = [
       0.0,
       ...breaks.where((b) => b > 0 && b < 1).toList()..sort(),
@@ -95,6 +100,7 @@ class AppSlider extends StatelessWidget {
           current:
               segmented && fraction >= edges[i] && fraction <= edges[i + 1],
           palette: palette,
+          radii: radii,
         ),
     ];
   }
@@ -107,6 +113,7 @@ class AppSlider extends StatelessWidget {
     required double gap,
     required bool current,
     required AppPalette palette,
+    required AppRadii radii,
   }) {
     final left = start > 0 ? _thumbWidth / 2 + usable * start + gap / 2 : 0.0;
     final right = end < 1
@@ -117,13 +124,12 @@ class AppSlider extends StatelessWidget {
       0.0,
       width,
     );
-    final radius = BorderRadius.circular(_activeSegmentHeight / 2);
 
     return Positioned(
       left: left,
       width: width,
       child: ClipRRect(
-        borderRadius: radius,
+        borderRadius: radii.pill,
         child: SizedBox(
           height: current ? _activeSegmentHeight : _trackHeight,
           child: Stack(
@@ -144,7 +150,12 @@ class AppSlider extends StatelessWidget {
     );
   }
 
-  Widget _markAt(AppSliderMark mark, double usable, AppPalette palette) {
+  Widget _markAt(
+    AppSliderMark mark,
+    double usable,
+    AppPalette palette,
+    AppRadii radii,
+  ) {
     final center = _thumbWidth / 2 + usable * mark.fraction.clamp(0.0, 1.0);
     return switch (mark.kind) {
       AppSliderMarkKind.tick => Positioned(
@@ -154,7 +165,7 @@ class AppSlider extends StatelessWidget {
           height: _tickSize.height,
           decoration: BoxDecoration(
             color: palette.ink3,
-            borderRadius: BorderRadius.circular(1),
+            borderRadius: radii.xs,
           ),
         ),
       ),
@@ -164,7 +175,10 @@ class AppSlider extends StatelessWidget {
         child: Container(
           width: _dotSize,
           height: _dotSize,
-          decoration: BoxDecoration(color: palette.ink, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: palette.ink,
+            borderRadius: radii.pill,
+          ),
         ),
       ),
     };
@@ -250,8 +264,9 @@ class AppSlider extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.centerLeft,
                   children: [
-                    ..._track(usable, fraction, palette),
-                    for (final mark in marks) _markAt(mark, usable, palette),
+                    ..._track(usable, fraction, palette, context.tokens.radii),
+                    for (final mark in marks)
+                      _markAt(mark, usable, palette, context.tokens.radii),
                     Positioned(
                       left: thumbLeft,
                       child: _thumb(palette, context.tokens.radii),

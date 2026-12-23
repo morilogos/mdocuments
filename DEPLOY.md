@@ -23,10 +23,15 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
   The app was renamed from MDocumentsManager to MDocuments before the first
   Play upload; the package keeps the old name on purpose. Users never see
   it, and a Play package name can never change once the app is created.
-- App icon generated (`flutter_launcher_icons`, adaptive icon for
-  Android + full iOS set) from `assets/logo.png`.
-- Store listing copy written: `metadata/listing.md` (title, short/full
-  description in en/ru/uz, category, ASO keywords).
+- App icon redesigned 2026-12-23 (stack of sheets with an M, designed in
+  Claude Design on the MDM Monochrome system) and generated with
+  `flutter_launcher_icons` (adaptive icon for Android + full iOS set) from
+  `assets/icon/icon.png` and `assets/icon/icon_foreground.png`; the
+  splash glyphs and `assets/icon/launch_logo.png` use the same artwork.
+- Store listing kept as code in `metadata/android/` (title, short/full
+  description for en-US and ru-RU, icon, feature graphic, screenshots) and
+  synced to Play by `.github/workflows/play-listing.yml` on merge to `main`;
+  see `metadata/README.md`.
 - Privacy policy page written: `docs/privacy-policy.html` (en/ru,
   toggle in-page), last revised 2026-11-30: discloses the Library tab's
   requests to the Internet Archive/arXiv, the "open selected text in…"
@@ -35,16 +40,14 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
   in-app search history, ephemeral, because of the Library tab).
 - Privacy policy contact email filled in (`docs/privacy-policy.html`):
   freyzan2006@gmail.com.
-- Phone screenshots retaken 2026-12-01 (Russian UI, 720×1440, ≤2:1):
-  `metadata/screenshots/phone/01_home.png` … `07_docx.png` — home, library
-  grid, DjVu reading, search, selection with highlights, the Library tab and
-  a DOCX. Demo content only: public-domain books (War and Peace 1912,
-  Alice ca. 1894, Twain, Tennyson, two 19th-century Russian books) and two
+- Phone screenshots retaken 2026-12-23 on the emulator (720×1440, en-US
+  and ru-RU sets of 8): `metadata/android/<lang>/images/phoneScreenshots/`.
+  Demo content only: public-domain books and audiobooks (LibriVox) and
   self-written DOCX notes; no personal files.
-- Feature graphic (needs redoing: predates DjVu/DOCX) generated programmatically (Pillow: app icon +
-  Liberation Sans Bold title + violet accent subtitle on a black
-  canvas matching brand colors): `metadata/feature_graphic.png`
-  (1024×500, RGB PNG, no alpha).
+- Feature graphic redrawn 2026-12-23 in Claude Design: the icon split
+  between the Graphite and Paper themes, the name, a format line and
+  format chips, IBM Plex Sans + JetBrains Mono:
+  `metadata/android/images/featureGraphic.png` (1024×500, RGB PNG, no alpha).
 - GitHub Pages enabled (`main` / `/docs`) and verified live:
   `https://morilogos.github.io/mdocuments/privacy-policy.html`
   — that's the URL for Play Console's privacy policy field.
@@ -64,7 +67,7 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
 ## Initial Play Console setup
 
 1. Finish Google Play developer account verification.
-2. Create the app in [Play Console](https://play.google.com/console): name, package name, store listing (use `metadata/listing.md` + `metadata/screenshots/phone/` + `metadata/feature_graphic.png`), content rating, privacy policy URL (see above), data safety form (use `DATA_SAFETY.md`).
+2. Create the app in [Play Console](https://play.google.com/console): name, package name, store listing (synced from `metadata/android/` by the Play listing workflow), content rating, privacy policy URL (see above), data safety form (use `DATA_SAFETY.md`).
 3. Optional: tablet screenshots (not captured — no tablet/emulator on hand this session).
 4. Build and upload the **first** release manually through the Play Console UI. Build it with the `Release (Android)` workflow, track `none`, and download the `.aab` from the run's artifacts (or locally: `flutter build appbundle --release`). The Play Developer API cannot create a new app or do this first upload — only update an app that already has at least one release.
 5. In Google Cloud Console: enable the **Google Play Android Developer API**, create a service account, download its JSON key.

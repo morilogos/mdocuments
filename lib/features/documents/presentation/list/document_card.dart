@@ -1,8 +1,9 @@
 import '../actions/read_mark_texts.dart';
 
+import 'package:reader_documents/features/documents/application/audio_providers.dart';
 import 'package:reader_documents/features/documents/application/video_providers.dart';
 
-import '../viewer/video/video_style.dart';
+import '../viewer/common/media_clock.dart';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,9 +57,13 @@ class DocumentCard extends ConsumerWidget {
     final pages = pageCount != null && pageCount > 0
         ? l10n.pageCountShort(pageCount)
         : null;
-    final duration = file.type == DocumentType.video
-        ? ref.watch(videoInfoProvider(file.path)).value?.duration.clock
-        : null;
+    final duration = switch (file.type) {
+      DocumentType.video =>
+        ref.watch(videoInfoProvider(file.path)).value?.duration,
+      DocumentType.audio =>
+        ref.watch(audioInfoProvider(file.path)).value?.duration,
+      _ => null,
+    }?.clock;
     final meta = _meta(tile ? const <String>[] : tags, pages ?? duration);
     final label = [
       if (isNew) l10n.documentNewLabel,

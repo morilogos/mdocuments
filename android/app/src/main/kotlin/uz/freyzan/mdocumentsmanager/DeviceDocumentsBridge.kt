@@ -3,10 +3,12 @@ package uz.freyzan.mdocumentsmanager
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -19,6 +21,7 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var pending: MethodChannel.Result? = null
+    private var copiedIntent: Intent? = null
 
     init {
         channel.setMethodCallHandler { call, result ->
@@ -28,6 +31,7 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
                     call.argument<Boolean>("showAllFiles") == true,
                     call.argument<List<String>>("mimeTypes").orEmpty(),
                 )
+                "copyIncoming" -> copyIncoming(result)
                 "delete" -> background(result) { delete(call.argument<String>("uri")) }
                 "release" -> background(result) {
                     release(call.argument<String>("uri"))
@@ -84,18 +88,63 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
             if (!showAllFiles) putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toTypedArray())
         }
 
+    private fun copyIncoming(result: MethodChannel.Result) {
+        val intent = activity.intent
+        if (intent == null || intent === copiedIntent) {
+            result.success(emptyList<String>())
+            return
+        }
+        copiedIntent = intent
+        val uris = incomingUris(intent)
+        background(result) { uris.map { copyToCache(it, intent.type).path } }
+    }
+
+    private fun incomingUris(intent: Intent): List<Uri> = when (intent.action) {
+        Intent.ACTION_VIEW -> listOfNotNull(intent.data)
+        Intent.ACTION_SEND -> listOfNotNull(streamExtra(intent))
+        Intent.ACTION_SEND_MULTIPLE -> streamListExtra(intent)
+        else -> emptyList()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun streamExtra(intent: Intent): Uri? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+            intent.getParcelableExtra(Intent.EXTRA_STREAM)
+        }
+
+    @Suppress("DEPRECATION")
+    private fun streamListExtra(intent: Intent): List<Uri> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+            intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
+        }.orEmpty()
+
     private fun import(uri: Uri, flags: Int): Map<String, String?> {
         val copy = copyToCache(uri)
         return mapOf("path" to copy.path, "originalUri" to persistDeletable(uri, flags))
     }
 
-    private fun copyToCache(uri: Uri): File {
+    private fun copyToCache(uri: Uri, declaredMimeType: String? = null): File {
         val folder = File(activity.cacheDir, "picked/${UUID.randomUUID()}").apply { mkdirs() }
-        val target = File(folder, displayName(uri))
+        val target = File(folder, fileName(uri, declaredMimeType))
         val input = activity.contentResolver.openInputStream(uri)
             ?: throw FileNotFoundException(uri.toString())
         input.use { source -> target.outputStream().use { source.copyTo(it) } }
         return target
+    }
+
+    private fun fileName(uri: Uri, declaredMimeType: String?): String {
+        val name = displayName(uri)
+        val extension = name.substringAfterLast('.', "")
+        if (extension.isNotEmpty() && extension.length <= MAX_EXTENSION && ' ' !in extension) return name
+        val fromMime = listOfNotNull(activity.contentResolver.getType(uri), declaredMimeType)
+            .filter { it != GENERIC_MIME_TYPE }
+            .firstNotNullOfOrNull { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
+            ?: return name
+        return "$name.$fromMime"
     }
 
     private fun displayName(uri: Uri): String {
@@ -167,5 +216,7 @@ class DeviceDocumentsBridge(private val activity: Activity, messenger: BinaryMes
     private companion object {
         const val CHANNEL = "uz.freyzan.mdocumentsmanager/device_documents"
         const val PICK_REQUEST = 0x4d44
+        const val MAX_EXTENSION = 5
+        const val GENERIC_MIME_TYPE = "application/octet-stream"
     }
 }

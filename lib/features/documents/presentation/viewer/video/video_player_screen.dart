@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/application/audio_providers.dart';
 import 'package:reader_documents/features/documents/application/controllers/reading_progress_controller.dart';
 import 'package:reader_documents/features/documents/application/controllers/video_playback_controller.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
@@ -73,6 +74,7 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
         onSaved: _onProgressSaved,
       ),
     );
+    unawaited(ref.read(audioPlaybackProvider).pause());
     _chrome.addListener(_onChromeChanged);
     _playback.addListener(_revealWhenEnded);
     unawaited(_start());
@@ -145,7 +147,7 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
       case VideoMenuAction.toggleWatched:
         await DocumentCommands.toggleRead(context, ref, _file);
       case VideoMenuAction.share:
-        await DocumentSharing.share(_file);
+        await DocumentSharing.share(context, _file);
       case VideoMenuAction.info:
         await _showInfo();
     }

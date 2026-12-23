@@ -1,0 +1,116 @@
+{
+  "archiveShareAction": "ZIP qilib ulashish",
+  "archiveSelectionAction": "ZIP",
+  "archiveSheetTitle": "ZIP arxiv",
+  "archiveNameLabel": "Arxiv nomi",
+  "archiveSummary": "{count, plural, other{{count} ta fayl · {size}}}",
+  "@archiveSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveNotesToggle": "Eslatmalar va xatcho‘plar",
+  "archiveNotesHint": "Iqtiboslar, eslatmalar va xatcho‘plar bilan «{fileName}» faylini qo‘shish",
+  "@archiveNotesHint": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveNotesNone": "Bu fayllarda hali iqtibos va xatcho‘p yo‘q",
+  "archiveShareButton": "Ulashish",
+  "archivePacking": "Joylanmoqda…",
+  "archivePackingFile": "{name} · {index}/{count}",
+  "@archivePackingFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivePackFailed": "Arxivni yaratib bo‘lmadi",
+  "archiveNotesFile": "Eslatmalar.md",
+  "archiveNotesTitle": "MDocuments eslatmalari",
+  "archiveNotesQuotes": "Iqtiboslar",
+  "archiveNotesNote": "Eslatma",
+  "archiveImportSummary": "{count, plural, other{{count} ta fayl · {size}}}",
+  "@archiveImportSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportSelected": "{total} ta qo‘llanadigandan {selected} tasi tanlandi",
+  "@archiveImportSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportAdd": "{count, plural, other{{count} ta faylni qo‘shish}}",
+  "@archiveImportAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportNone": "Fayllarni tanlang",
+  "archiveEntryUnsupported": "Format qo‘llanmaydi",
+  "archiveEntryService": "Tizim fayli",
+  "archiveEntryNested": "Arxiv ichidagi arxiv",
+  "archiveEntryUnreadable": "Qo‘llanmaydigan usulda siqilgan",
+  "archiveOpening": "Arxiv ochilmoqda…",
+  "archiveImporting": "Ochilmoqda…",
+  "archiveImported": "{count, plural, other{Arxivdan {count} ta fayl qo‘shildi}}",
+  "@archiveImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportedSkipped": "O‘tkazib yuborildi: {count}",
+  "@archiveImportedSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportFailed": "Arxivdan fayllarni qo‘shib bo‘lmadi",
+  "archiveShowDocuments": "Ko‘rsatish",
+  "archiveProtectedTitle": "Arxiv parol bilan himoyalangan",
+  "archiveProtectedBody": "Bunday arxivlar hozircha ochilmaydi. Uni boshqa ilovada oching va fayllarni qo‘shing.",
+  "archiveDamagedTitle": "Arxiv shikastlangan",
+  "archiveDamagedBody": "Faylni ZIP sifatida o‘qib bo‘lmadi. Ehtimol, u to‘liq yuklab olinmagan.",
+  "archiveEmptyTitle": "Arxivda qo‘llanadigan fayl yo‘q",
+  "archiveEmptyBody": "MDocuments ocha oladigan hujjat, kitob, audio yoki video topilmadi.",
+  "archiveNoSpace": "Qurilmada joy yetarli emas",
+  "archiveErrorDismiss": "Tushunarli",
+  "exportFormatTitle": "Qanday eksport qilinsin?",
+  "exportAsZip": "Bitta ZIP arxiv",
+  "exportAsZipHint": "Bitta fayl — bulutga saqlash yoki yuborish qulay. Eslatmalarni qo‘shish mumkin",
+  "exportAsFiles": "Alohida fayllar",
+  "exportAsFilesHint": "Har bir hujjat alohida, avvalgidek"
+}

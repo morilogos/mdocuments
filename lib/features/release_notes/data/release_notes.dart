@@ -12,6 +12,9 @@ enum ReleaseIcon {
   menu,
   palette,
   sparkles,
+  headphones,
+  archive,
+  download,
 }
 
 final class LocalizedText {

@@ -47,6 +47,9 @@ abstract final class AppIcons {
   static const play = LucideIcons.play;
   static const video = LucideIcons.clapperboard;
   static const videoOff = LucideIcons.videoOff;
+  static const music = LucideIcons.music;
+  static const headphones = LucideIcons.headphones;
+  static const audioOff = LucideIcons.circleAlert;
   static const pause = LucideIcons.pause;
   static const rotateCcw = LucideIcons.rotateCcw;
   static const rotateScreen = LucideIcons.rotate3d;
@@ -60,6 +63,7 @@ abstract final class AppIcons {
   static const listChecks = LucideIcons.listChecks;
   static const layers = LucideIcons.layers;
   static const lock = LucideIcons.lock;
+  static const archive = LucideIcons.archive;
   static const megaphoneOff = LucideIcons.megaphoneOff;
   static const menu = LucideIcons.menu;
   static const minus = LucideIcons.minus;

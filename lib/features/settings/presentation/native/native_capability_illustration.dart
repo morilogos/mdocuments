@@ -245,7 +245,7 @@ class _UpdateScene extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: palette.shade,
-              shape: BoxShape.circle,
+              borderRadius: context.tokens.radii.pill,
             ),
             child: Icon(AppIcons.download, size: 18, color: palette.ink),
           ),
@@ -277,7 +277,7 @@ class _ReadingTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
         color: palette.ink,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.tokens.radii.pill,
       ),
       child: Row(
         spacing: AppSpacing.sm,
@@ -309,7 +309,7 @@ class _IdleTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
         color: palette.sheet,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.tokens.radii.pill,
       ),
       child: const Row(
         spacing: AppSpacing.sm,
@@ -333,7 +333,7 @@ class _MiniWidget extends StatelessWidget {
       padding: EdgeInsets.all(10 * scale),
       decoration: BoxDecoration(
         color: palette.sheet,
-        borderRadius: BorderRadius.circular(16 * scale),
+        borderRadius: context.tokens.radii.lg * scale,
         border: Border.all(color: palette.rule),
       ),
       child: Row(
@@ -343,7 +343,7 @@ class _MiniWidget extends StatelessWidget {
             width: 44 * scale,
             decoration: BoxDecoration(
               color: palette.ink2,
-              borderRadius: BorderRadius.circular(4 * scale),
+              borderRadius: context.tokens.radii.xs * scale,
             ),
           ),
           Expanded(
@@ -448,7 +448,7 @@ class _Capsule extends StatelessWidget {
       height: 24,
       decoration: BoxDecoration(
         color: filled ? palette.ink : palette.shade,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.tokens.radii.pill,
       ),
       child: icon == null
           ? null
@@ -466,7 +466,7 @@ class _Progress extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.tokens.palette;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
+      borderRadius: context.tokens.radii.xs,
       child: SizedBox(
         height: 4,
         child: Stack(
@@ -500,7 +500,7 @@ class _Bar extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: strong ? palette.ink2 : palette.ruleStrong,
-        borderRadius: BorderRadius.circular(height / 2),
+        borderRadius: context.tokens.radii.pill,
       ),
     );
   }
@@ -517,7 +517,7 @@ class _Dot extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       color: context.tokens.palette.ruleStrong,
-      shape: BoxShape.circle,
+      borderRadius: context.tokens.radii.pill,
     ),
   );
 }

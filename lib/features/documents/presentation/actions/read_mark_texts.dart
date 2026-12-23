@@ -12,23 +12,32 @@ final class ReadMarkTexts {
   });
 
   factory ReadMarkTexts.of(DocumentType type, AppLocalizations l10n) =>
-      type == DocumentType.video
-      ? ReadMarkTexts._(
+      switch (type) {
+        DocumentType.video => ReadMarkTexts._(
           markAction: l10n.videoMarkWatched,
           unmarkAction: l10n.videoMarkUnwatched,
           marked: l10n.videoMarkedWatched,
           unmarked: l10n.videoMarkedUnwatched,
           finished: l10n.videoFinished,
           label: l10n.videoWatchedLabel,
-        )
-      : ReadMarkTexts._(
+        ),
+        DocumentType.audio => ReadMarkTexts._(
+          markAction: l10n.audioMarkListened,
+          unmarkAction: l10n.audioMarkUnlistened,
+          marked: l10n.audioMarkedListened,
+          unmarked: l10n.audioMarkedUnlistened,
+          finished: l10n.audioFinished,
+          label: l10n.audioListenedLabel,
+        ),
+        _ => ReadMarkTexts._(
           markAction: l10n.markAsReadAction,
           unmarkAction: l10n.markAsUnreadAction,
           marked: l10n.documentMarkedRead,
           unmarked: l10n.documentMarkedUnread,
           finished: l10n.documentFinished,
           label: l10n.documentReadLabel,
-        );
+        ),
+      };
 
   final String markAction;
   final String unmarkAction;

@@ -1,0 +1,116 @@
+{
+  "archiveShareAction": "Поделиться в ZIP",
+  "archiveSelectionAction": "ZIP",
+  "archiveSheetTitle": "Архив ZIP",
+  "archiveNameLabel": "Имя архива",
+  "archiveSummary": "{count, plural, one{{count} файл · {size}} few{{count} файла · {size}} many{{count} файлов · {size}} other{{count} файла · {size}}}",
+  "@archiveSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveNotesToggle": "Заметки и закладки",
+  "archiveNotesHint": "Добавить файл «{fileName}» с цитатами, заметками и закладками",
+  "@archiveNotesHint": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveNotesNone": "У этих файлов пока нет цитат и закладок",
+  "archiveShareButton": "Поделиться",
+  "archivePacking": "Упаковываем…",
+  "archivePackingFile": "{name} · {index} из {count}",
+  "@archivePackingFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivePackFailed": "Не удалось создать архив",
+  "archiveNotesFile": "Заметки.md",
+  "archiveNotesTitle": "Заметки MDocuments",
+  "archiveNotesQuotes": "Цитаты",
+  "archiveNotesNote": "Заметка",
+  "archiveImportSummary": "{count, plural, one{{count} файл · {size}} few{{count} файла · {size}} many{{count} файлов · {size}} other{{count} файла · {size}}}",
+  "@archiveImportSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportSelected": "Выбрано {selected} из {total} поддерживаемых",
+  "@archiveImportSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportAdd": "{count, plural, one{Добавить {count} файл} few{Добавить {count} файла} many{Добавить {count} файлов} other{Добавить {count} файла}}",
+  "@archiveImportAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportNone": "Выберите файлы",
+  "archiveEntryUnsupported": "Формат не поддерживается",
+  "archiveEntryService": "Служебный файл",
+  "archiveEntryNested": "Архив внутри архива",
+  "archiveEntryUnreadable": "Сжат неподдерживаемым способом",
+  "archiveOpening": "Открываем архив…",
+  "archiveImporting": "Распаковываем…",
+  "archiveImported": "{count, plural, one{Добавлен {count} файл из архива} few{Добавлено {count} файла из архива} many{Добавлено {count} файлов из архива} other{Добавлено {count} файла из архива}}",
+  "@archiveImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportedSkipped": "Пропущено: {count}",
+  "@archiveImportedSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportFailed": "Не удалось добавить файлы из архива",
+  "archiveShowDocuments": "Показать",
+  "archiveProtectedTitle": "Архив защищён паролем",
+  "archiveProtectedBody": "Такие архивы пока не открываются. Распакуйте его в другом приложении и добавьте файлы.",
+  "archiveDamagedTitle": "Архив повреждён",
+  "archiveDamagedBody": "Файл не читается как ZIP. Возможно, он скачан не полностью.",
+  "archiveEmptyTitle": "В архиве нет поддерживаемых файлов",
+  "archiveEmptyBody": "MDocuments не нашёл документов, книг, аудио или видео, которые умеет открывать.",
+  "archiveNoSpace": "Недостаточно места на устройстве",
+  "archiveErrorDismiss": "Понятно",
+  "exportFormatTitle": "Как экспортировать?",
+  "exportAsZip": "Одним архивом ZIP",
+  "exportAsZipHint": "Один файл — удобно сохранить в облако или отправить. Можно добавить заметки",
+  "exportAsFiles": "Отдельными файлами",
+  "exportAsFilesHint": "Каждый документ отдельно, как раньше"
+}

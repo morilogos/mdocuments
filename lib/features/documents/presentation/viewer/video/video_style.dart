@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:reader_documents/features/documents/application/controllers/video_playback_controller.dart';
 
+export '../common/media_clock.dart';
+
 abstract final class VideoStyle {
   static const background = Color(0xFF000000);
   static const glass = Color(0xC718181A);
@@ -21,18 +23,6 @@ abstract final class VideoStyle {
     borderRadius: radius,
     border: Border.all(color: glassBorder),
   );
-}
-
-extension VideoClock on Duration {
-  String get clock {
-    final hours = inHours;
-    final minutes = inMinutes.remainder(60);
-    final seconds = inSeconds.remainder(60).toString().padLeft(2, '0');
-    if (hours > 0) {
-      return '$hours:${minutes.toString().padLeft(2, '0')}:$seconds';
-    }
-    return '$minutes:$seconds';
-  }
 }
 
 extension VideoSpeedLabel on VideoSpeed {

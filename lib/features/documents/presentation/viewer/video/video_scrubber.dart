@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 
 import 'video_style.dart';
 
@@ -9,6 +10,9 @@ class VideoScrubber extends StatefulWidget {
     required this.onSeek,
     this.onPreview,
     this.semanticsLabel,
+    this.color = VideoStyle.ink,
+    this.trackColor = VideoStyle.track,
+    this.bufferedColor = VideoStyle.buffered,
     super.key,
   });
 
@@ -21,6 +25,9 @@ class VideoScrubber extends StatefulWidget {
   final ValueChanged<double> onSeek;
   final ValueChanged<double?>? onPreview;
   final String? semanticsLabel;
+  final Color color;
+  final Color trackColor;
+  final Color bufferedColor;
 
   @override
   State<VideoScrubber> createState() => _VideoScrubberState();
@@ -68,20 +75,21 @@ class _VideoScrubberState extends State<VideoScrubber> {
               alignment: Alignment.centerLeft,
               clipBehavior: Clip.none,
               children: [
-                _bar(width, VideoStyle.track),
+                _bar(context, width, widget.trackColor),
                 _bar(
+                  context,
                   width * widget.buffered.clamp(0.0, 1.0),
-                  VideoStyle.buffered,
+                  widget.bufferedColor,
                 ),
-                _bar(width * shown, VideoStyle.ink),
+                _bar(context, width * shown, widget.color),
                 Positioned(
                   left: width * shown - VideoScrubber._thumb / 2,
                   child: Container(
                     width: VideoScrubber._thumb,
                     height: VideoScrubber._thumb,
-                    decoration: const BoxDecoration(
-                      color: VideoStyle.ink,
-                      shape: BoxShape.circle,
+                    decoration: BoxDecoration(
+                      color: widget.color,
+                      borderRadius: context.tokens.radii.pill,
                     ),
                   ),
                 ),
@@ -93,12 +101,12 @@ class _VideoScrubberState extends State<VideoScrubber> {
     },
   );
 
-  Widget _bar(double width, Color color) => Container(
+  Widget _bar(BuildContext context, double width, Color color) => Container(
     width: width,
     height: VideoScrubber._track,
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(VideoScrubber._track),
+      borderRadius: context.tokens.radii.pill,
     ),
   );
 }

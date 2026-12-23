@@ -66,9 +66,9 @@ class _VideoFrameState extends State<_VideoFrame> {
                 child: Container(
                   width: size,
                   height: size,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: VideoStyle.scrim,
-                    shape: BoxShape.circle,
+                    borderRadius: context.tokens.radii.pill,
                   ),
                   child: Icon(
                     AppIcons.play,

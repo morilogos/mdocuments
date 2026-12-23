@@ -55,6 +55,13 @@ enum DocumentType {
       'webp': 'image/webp',
     },
   ),
+  cbz(
+    'CBZ',
+    ['cbz'],
+    preferredMimeType: 'application/vnd.comicbook+zip',
+    mimeAliases: ['application/x-cbz'],
+    supportsPaging: true,
+  ),
   video(
     'Video',
     ['mp4', 'm4v', 'webm', 'mkv', 'mov', '3gp'],
@@ -65,6 +72,28 @@ enum DocumentType {
       'mkv': 'video/x-matroska',
       'mov': 'video/quicktime',
       '3gp': 'video/3gpp',
+    },
+    isContinuous: true,
+  ),
+  audio(
+    'Audio',
+    ['mp3', 'm4a', 'm4b', 'aac', 'ogg', 'opus', 'flac', 'wav'],
+    mimeAliases: [
+      'audio/mp3',
+      'audio/x-m4a',
+      'audio/x-flac',
+      'audio/x-wav',
+      'audio/wave',
+    ],
+    mimeTypeByExtension: {
+      'mp3': 'audio/mpeg',
+      'm4a': 'audio/mp4',
+      'm4b': 'audio/x-m4b',
+      'aac': 'audio/aac',
+      'ogg': 'audio/ogg',
+      'opus': 'audio/opus',
+      'flac': 'audio/flac',
+      'wav': 'audio/wav',
     },
     isContinuous: true,
   ),
@@ -169,6 +198,8 @@ enum DocumentType {
 
   bool get canBeMarkedRead => this != image && this != sourceCode;
 
+  bool get isMedia => this == video || this == audio;
+
   static final supported = List<DocumentType>.unmodifiable(
     values.where((type) => type.isSupported),
   );
@@ -247,11 +278,14 @@ class DocumentFile {
 
   String get formattedSize => formatBytes(sizeBytes);
 
+  static int totalSize(Iterable<DocumentFile> files) =>
+      files.fold(0, (sum, file) => sum + file.sizeBytes);
+
   String get _extension =>
       p.extension(name).replaceFirst('.', '').toLowerCase();
 
   String get formatLabel =>
-      type == DocumentType.video ? _extension.toUpperCase() : type.label;
+      type.isMedia ? _extension.toUpperCase() : type.label;
 
   String? get mimeType =>
       type.mimeTypeByExtension[_extension] ?? type.preferredMimeType;

@@ -14,6 +14,7 @@ import 'package:reader_documents/features/notifications/presentation/notificatio
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
+import '../../data/archive/zip_archive_format.dart';
 import '../../data/doc/doc_text.dart';
 import '../../data/fb2/fb2_reader.dart';
 import '../../data/mobi/mobi_problem.dart';
@@ -22,6 +23,7 @@ import '../../data/models/document_file.dart';
 import '../../data/models/document_origin.dart';
 import '../../data/models/document_removal.dart';
 import '../../data/utf8_document_text.dart';
+import '../archive/archive_import_sheet.dart';
 import '../favorites/favorites_screen.dart';
 import '../format/document_format_registry.dart';
 import 'document_removal_dialog.dart';
@@ -80,15 +82,18 @@ abstract final class DocumentCommands {
   ) async {
     final marks = ref.read(readMarksProvider.notifier);
     if (!await marks.finish(file.path) || !context.mounted) return;
-    _showReadToast(
-      context,
-      title: ReadMarkTexts.of(
-        file.type,
-        AppLocalizations.of(context)!,
-      ).finished,
-      onUndo: () => marks.restore(file.path, null),
-    );
+    showFinished(context, ref, file);
   }
+
+  static void showFinished(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentFile file,
+  ) => _showReadToast(
+    context,
+    title: ReadMarkTexts.of(file.type, AppLocalizations.of(context)!).finished,
+    onUndo: () => ref.read(readMarksProvider.notifier).restore(file.path, null),
+  );
 
   static void _showReadToast(
     BuildContext context, {
@@ -132,6 +137,16 @@ abstract final class DocumentCommands {
     final device = ref.read(deviceDocumentsProvider);
     final picked = await device.pick(showAllFiles: showAllFiles);
     if (picked == null) return null;
+    if (ZipArchiveFormat.matches(picked.path)) {
+      if (context.mounted) {
+        await ArchiveImportFlow.start(
+          context,
+          picked.path,
+          origin: picked.origin,
+        );
+      }
+      return null;
+    }
     final file = context.mounted
         ? await importSelectedFile(
             context,

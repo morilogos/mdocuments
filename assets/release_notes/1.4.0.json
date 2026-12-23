@@ -1,0 +1,84 @@
+{
+  "version": "1.4.0",
+  "date": "2026-12-23",
+  "changes": [
+    {
+      "icon": "headphones",
+      "title": {
+        "en": "Audiobooks and music",
+        "ru": "Аудиокниги и музыка",
+        "uz": "Audiokitoblar va musiqa"
+      },
+      "body": {
+        "en": "MP3, M4B, FLAC and more, with covers, background playback and lock-screen controls.",
+        "ru": "MP3, M4B, FLAC и другие — с обложками, фоновым звуком и управлением с экрана блокировки.",
+        "uz": "MP3, M4B, FLAC va boshqalar — muqovalar, fonda ijro va qulflangan ekrandan boshqaruv bilan."
+      }
+    },
+    {
+      "icon": "image",
+      "title": {
+        "en": "CBZ comics",
+        "ru": "Комиксы CBZ",
+        "uz": "CBZ komikslar"
+      },
+      "body": {
+        "en": "Open comic books in CBZ format page by page.",
+        "ru": "Открывайте комиксы в формате CBZ и листайте их по страницам.",
+        "uz": "CBZ formatidagi komikslarni oching va sahifama-sahifa varaqlang."
+      }
+    },
+    {
+      "icon": "archive",
+      "title": {
+        "en": "ZIP archives",
+        "ru": "ZIP-архивы",
+        "uz": "ZIP arxivlar"
+      },
+      "body": {
+        "en": "Import from ZIP, share documents with notes as one archive, export the library as ZIP or files.",
+        "ru": "Импорт из ZIP, отправка документов с заметками одним архивом, экспорт библиотеки в ZIP или файлами.",
+        "uz": "ZIP’dan import, hujjatlarni eslatmalar bilan bitta arxivda yuborish, kutubxonani ZIP yoki fayllar bilan eksport qilish."
+      }
+    },
+    {
+      "icon": "download",
+      "title": {
+        "en": "Downloads in the background",
+        "ru": "Загрузки в фоне",
+        "uz": "Fonda yuklash"
+      },
+      "body": {
+        "en": "Books from the Library keep downloading even after you leave the app.",
+        "ru": "Книги из Библиотеки продолжают скачиваться, даже если выйти из приложения.",
+        "uz": "Kutubxonadagi kitoblar ilovadan chiqsangiz ham yuklanishda davom etadi."
+      }
+    },
+    {
+      "icon": "palette",
+      "title": {
+        "en": "New icon",
+        "ru": "Новая иконка",
+        "uz": "Yangi belgi"
+      },
+      "body": {
+        "en": "A new app icon and launch screen.",
+        "ru": "Новая иконка приложения и экран запуска.",
+        "uz": "Ilovaning yangi belgisi va ishga tushirish ekrani."
+      }
+    },
+    {
+      "icon": "wrench",
+      "title": {
+        "en": "Fixes",
+        "ru": "Исправления",
+        "uz": "Tuzatishlar"
+      },
+      "body": {
+        "en": "Exported and shared files keep their titles, the home-screen widget opens reliably after a restart, and Settings can open the app page in Google Play to update.",
+        "ru": "Экспортированные и отправленные файлы сохраняют названия, виджет на рабочем столе надёжно открывается после перезапуска, а в Настройках можно открыть страницу приложения в Google Play, чтобы обновиться.",
+        "uz": "Eksport qilingan va yuborilgan fayllar nomini saqlaydi, ish stolidagi vidjet qayta ishga tushirilgandan keyin ishonchli ochiladi, Sozlamalarda esa yangilash uchun Google Play’dagi ilova sahifasini ochish mumkin."
+      }
+    }
+  ]
+}

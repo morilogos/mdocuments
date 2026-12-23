@@ -101,7 +101,7 @@ class _GoalRow extends StatelessWidget {
             height: _markSize,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: context.tokens.radii.pill,
               color: reached
                   ? palette.ink
                   : current

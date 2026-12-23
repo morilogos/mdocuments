@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'doc/doc_text.dart';
+import 'cbz/cbz_pages.dart';
 import 'fb2/fb2_reader.dart';
 import 'image/image_import_validator.dart';
 import 'mobi/mobi_reader.dart';
@@ -23,12 +24,14 @@ abstract final class DocumentImportValidator {
       DocumentType.fb2 => const Fb2Reader().validate,
       DocumentType.mobi => const MobiReader().validate,
       DocumentType.image => ImageImportValidator.validate,
+      DocumentType.cbz => (file) async => CbzPages.list(file.path),
       DocumentType.pdf ||
       DocumentType.docx ||
       DocumentType.powerpoint ||
       DocumentType.djvu ||
       DocumentType.markdown ||
       DocumentType.video ||
+      DocumentType.audio ||
       DocumentType.other => null,
     };
     await validator?.call(stagedCopy);

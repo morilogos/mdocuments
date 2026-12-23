@@ -34,6 +34,11 @@ final class PreviewCache {
     if (entry != null) await _write(entry, bytes);
   }
 
+  Future<File?> fileOf(String path, String kind) async {
+    final entry = await _entryOf(path, kind);
+    return entry != null && await entry.exists() ? entry : null;
+  }
+
   Future<File?> _entryOf(String path, String kind) async {
     try {
       final fingerprint = await DocumentFingerprint.of(path);

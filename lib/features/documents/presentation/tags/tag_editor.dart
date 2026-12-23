@@ -163,7 +163,7 @@ class _ColorSwatch extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: color.value,
-          shape: BoxShape.circle,
+          borderRadius: context.tokens.radii.pill,
           border: selected
               ? Border.all(color: context.tokens.palette.ink, width: 2)
               : null,

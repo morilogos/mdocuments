@@ -1,6 +1,7 @@
 import 'package:reader_documents/core/storage/document_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'audio_speed_repository.dart';
 import 'bookmarks_repository.dart';
 import 'document_arrivals_repository.dart';
 import 'document_origins_repository.dart';
@@ -20,6 +21,7 @@ import 'video_speed_repository.dart';
 /// must be listed here, or its data survives the document's deletion and
 /// skips the key migration.
 const List<DocumentScopedStore> documentDataStores = [
+  AudioSpeedRepository(),
   BookmarksRepository(),
   DocumentArrivalsRepository(),
   DocumentOriginsRepository(),

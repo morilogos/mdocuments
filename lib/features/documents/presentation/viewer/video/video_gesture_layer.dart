@@ -128,7 +128,7 @@ class _SeekRipple extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final seconds = VideoPlaybackController.seekStep.inSeconds;
     final left = side < 0;
-    final radius = Radius.circular(MediaQuery.sizeOf(context).height);
+    final radius = context.tokens.radii.pill.topLeft;
     return Align(
       alignment: left ? Alignment.centerLeft : Alignment.centerRight,
       child: FractionallySizedBox(
@@ -171,8 +171,6 @@ class _SeekBubble extends StatelessWidget {
     required this.total,
   });
 
-  static const _radius = 20.0;
-
   final Duration target;
   final Duration offset;
   final Duration total;
@@ -186,7 +184,7 @@ class _SeekBubble extends StatelessWidget {
         horizontal: AppSpacing.xl,
         vertical: AppSpacing.md,
       ),
-      decoration: VideoStyle.glassDecoration(BorderRadius.circular(_radius)),
+      decoration: VideoStyle.glassDecoration(context.tokens.radii.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

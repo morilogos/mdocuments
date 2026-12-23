@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/achievements/application/achievement_tally_notifier.dart';
@@ -11,7 +12,11 @@ import 'package:reader_documents/features/notifications/application/notification
 import 'package:reader_documents/features/notifications/data/notification_event.dart';
 
 import '../data/models/library_book.dart';
+import '../data/device/background_library_downloads.dart';
+import '../data/models/library_format.dart';
 import '../data/network/network_client.dart';
+import '../data/repositories/library_repository.dart';
+import '../data/repositories/aggregated_library_repository.dart';
 import 'library_providers.dart';
 
 enum LibraryDownloadStatus { downloading, done, failed }
@@ -62,14 +67,25 @@ class LibraryDownload {
 /// entries stay listed until dismissed.
 class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
   final Map<String, Completer<void>> _cancels = {};
+  final Map<String, int> _systemIds = {};
+  final Set<String> _startingKeys = {};
+  final Set<String> _cancelStartingKeys = {};
+  final Set<int> _removedIds = {};
+  final Set<int> _importingIds = {};
+  Timer? _poll;
+  Future<void>? _refreshFuture;
+  BackgroundLibraryDownloads? _background;
 
   @override
   Map<String, LibraryDownload> build() {
+    _background = ref.read(backgroundLibraryDownloadsProvider);
     ref.onDispose(() {
+      _poll?.cancel();
       for (final cancel in _cancels.values) {
         if (!cancel.isCompleted) cancel.complete();
       }
     });
+    if (_background != null) Future.microtask(_refreshSystem);
     return const {};
   }
 
@@ -80,6 +96,7 @@ class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
   Future<DocumentFile?> start(LibraryBook book, LibraryFile file) async {
     final key = file.key;
     if (state[key]?.isActive ?? false) return null;
+    if (_background != null) return _startSystem(book, file);
 
     final cancel = Completer<void>();
     _cancels[key] = cancel;
@@ -143,6 +160,19 @@ class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
   }
 
   void cancel(String key) {
+    if (_startingKeys.contains(key)) {
+      _cancelStartingKeys.add(key);
+      _remove(key);
+      return;
+    }
+    final id = _systemIds.remove(key);
+    if (id != null) {
+      _removedIds.add(id);
+      _remove(key);
+      unawaited(_background!.remove(id));
+      _schedulePoll();
+      return;
+    }
     final cancel = _cancels[key];
     if (cancel != null && !cancel.isCompleted) cancel.complete();
   }
@@ -156,15 +186,267 @@ class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
   /// Removes a finished or failed entry from the list.
   void dismiss(String key) {
     if (state[key]?.isActive ?? true) return;
+    final id = _systemIds.remove(key);
+    if (id != null) {
+      _removedIds.add(id);
+      unawaited(_background!.remove(id));
+    }
     _remove(key);
   }
 
   void clearFinished() {
     if (!ref.mounted) return;
+    for (final MapEntry(:key, :value) in state.entries) {
+      if (!value.isActive) dismiss(key);
+    }
     state = {
       for (final MapEntry(:key, :value) in state.entries)
         if (value.isActive) key: value,
     };
+  }
+
+  Future<DocumentFile?> _startSystem(LibraryBook book, LibraryFile file) async {
+    final background = _background!;
+    final key = file.key;
+    _startingKeys.add(key);
+    _set(
+      key,
+      LibraryDownload(
+        book: book,
+        file: file,
+        status: LibraryDownloadStatus.downloading,
+      ),
+    );
+    try {
+      final previousId = _systemIds.remove(key);
+      if (previousId != null) {
+        _removedIds.add(previousId);
+        await background.remove(previousId);
+      }
+      final task = await background.enqueue(book, file);
+      if (_cancelStartingKeys.remove(key)) {
+        _removedIds.add(task.id);
+        await background.remove(task.id);
+        return null;
+      }
+      _systemIds[key] = task.id;
+      _schedulePoll();
+      return null;
+    } catch (error) {
+      _update(
+        key,
+        (download) => download.copyWith(
+          status: LibraryDownloadStatus.failed,
+          error: error,
+        ),
+      );
+      return null;
+    } finally {
+      _startingKeys.remove(key);
+      _cancelStartingKeys.remove(key);
+    }
+  }
+
+  /// Reconciles Android's durable queue with the app after a process restart.
+  Future<void> refresh() => _refreshSystem();
+
+  Future<void> _refreshSystem() {
+    final active = _refreshFuture;
+    if (active != null) return active;
+    final next = _loadSystemTasks();
+    _refreshFuture = next;
+    next.whenComplete(() {
+      if (identical(_refreshFuture, next)) _refreshFuture = null;
+    });
+    return next;
+  }
+
+  Future<void> _loadSystemTasks() async {
+    if (!ref.mounted) return;
+    final background = _background;
+    if (background == null) return;
+    var retry = false;
+    try {
+      final tasks = await background.list();
+      if (!ref.mounted) return;
+      for (final task in tasks) {
+        final key = task.file.key;
+        if (_removedIds.contains(task.id) || _startingKeys.contains(key)) {
+          continue;
+        }
+        _systemIds[key] = task.id;
+        final current = state[key];
+        switch (task.status) {
+          case BackgroundDownloadStatus.downloading:
+            if (current?.status == LibraryDownloadStatus.downloading &&
+                current?.progress == task.progress) {
+              continue;
+            }
+            _set(
+              key,
+              LibraryDownload(
+                book: task.book,
+                file: task.file,
+                status: LibraryDownloadStatus.downloading,
+                progress: task.progress,
+              ),
+            );
+          case BackgroundDownloadStatus.successful:
+            if (!_importingIds.contains(task.id)) {
+              if (current == null) {
+                _set(
+                  key,
+                  LibraryDownload(
+                    book: task.book,
+                    file: task.file,
+                    status: LibraryDownloadStatus.downloading,
+                    progress: 1,
+                  ),
+                );
+              }
+              await _importSystem(task);
+            }
+          case BackgroundDownloadStatus.done:
+            if (current?.status != LibraryDownloadStatus.done) {
+              await _restoreImported(task);
+            }
+          case BackgroundDownloadStatus.failed:
+            if (current?.status != LibraryDownloadStatus.failed) {
+              _set(
+                key,
+                LibraryDownload(
+                  book: task.book,
+                  file: task.file,
+                  status: LibraryDownloadStatus.failed,
+                  error: const NetworkException('Download failed'),
+                ),
+              );
+            }
+        }
+      }
+    } catch (_) {
+      // Keep the last known state; the next poll can recover a channel error.
+      retry = true;
+    } finally {
+      _schedulePoll(force: retry);
+    }
+  }
+
+  Future<void> _importSystem(BackgroundDownloadTask task) async {
+    _importingIds.add(task.id);
+    final background = _background!;
+    final source = File(task.path);
+    late final DocumentFile document;
+    try {
+      final opened = await source.open();
+      final Uint8List header;
+      try {
+        header = await opened.read(LibraryFormat.headerLength);
+      } finally {
+        await opened.close();
+      }
+      if (!task.file.format.matchesHeader(header)) {
+        throw LibraryInvalidFileException(task.file.format);
+      }
+      if (!ref.mounted) return;
+      document = await ref
+          .read(documentsProvider.notifier)
+          .import(
+            source.path,
+            origin: const DocumentOrigin.app(),
+            fileName: AggregatedLibraryRepository.fileNameFor(
+              task.book,
+              task.file,
+            ),
+          );
+      await background.markImported(task.id, document.path);
+    } catch (error) {
+      if (!ref.mounted) return;
+      try {
+        await background.markFailed(task.id);
+      } catch (_) {}
+      if (ref.mounted) {
+        _set(
+          task.file.key,
+          LibraryDownload(
+            book: task.book,
+            file: task.file,
+            status: LibraryDownloadStatus.failed,
+            error: error,
+          ),
+        );
+      }
+      return;
+    } finally {
+      _importingIds.remove(task.id);
+      _schedulePoll();
+    }
+    if (!ref.mounted || _removedIds.contains(task.id)) return;
+    _set(
+      task.file.key,
+      LibraryDownload(
+        book: task.book,
+        file: task.file,
+        status: LibraryDownloadStatus.done,
+        progress: 1,
+        document: document,
+      ),
+    );
+    _schedulePoll();
+    try {
+      await ref
+          .read(achievementTallyProvider.notifier)
+          .record(AchievementEvent.libraryDownload);
+      await ref
+          .read(notificationsProvider.notifier)
+          .post(
+            LibraryDocumentDownloaded(
+              path: document.path,
+              name: task.book.title,
+            ),
+          );
+    } catch (_) {
+      // Auxiliary updates must not turn an imported book into a failed job.
+    }
+  }
+
+  Future<void> _restoreImported(BackgroundDownloadTask task) async {
+    final path = task.importedPath;
+    if (path == null) return;
+    final file = File(path);
+    final stat = await file.stat();
+    if (!ref.mounted) return;
+    final exists = stat.type == FileSystemEntityType.file;
+    _set(
+      task.file.key,
+      LibraryDownload(
+        book: task.book,
+        file: task.file,
+        status: exists
+            ? LibraryDownloadStatus.done
+            : LibraryDownloadStatus.failed,
+        progress: exists ? 1 : null,
+        error: exists ? null : const FileSystemException('Document is missing'),
+        document: exists
+            ? DocumentFile(
+                path: path,
+                name: file.uri.pathSegments.last,
+                type: DocumentType.fromPath(path),
+                sizeBytes: stat.size,
+                modifiedAt: stat.modified,
+              )
+            : null,
+      ),
+    );
+  }
+
+  void _schedulePoll({bool force = false}) {
+    _poll?.cancel();
+    if (!ref.mounted ||
+        (!force && !state.values.any((download) => download.isActive))) {
+      return;
+    }
+    _poll = Timer(const Duration(seconds: 2), _refreshSystem);
   }
 
   void _progress(String key, double? progress) {
