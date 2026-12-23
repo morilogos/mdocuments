@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/device/device_profile.dart';
 import 'package:reader_documents/core/device/graphics_mode_resolver.dart';
+import 'package:reader_documents/core/device/vulkan_version.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 
@@ -10,10 +11,12 @@ DeviceProfile _device({
   int? memory = 6 * _gb,
   bool lowRam = false,
   bool powerSave = false,
+  VulkanVersion? vulkan = const VulkanVersion(1, 3),
 }) => DeviceProfile(
   totalMemoryBytes: memory,
   lowRamDevice: lowRam,
   powerSaveMode: powerSave,
+  vulkan: vulkan,
 );
 
 GraphicsMode _auto(DeviceProfile device, {bool reducesMotion = false}) =>
@@ -36,6 +39,22 @@ void main() {
   test('auto picks performance on low-ram devices and in power saving', () {
     expect(_auto(_device(lowRam: true)), GraphicsMode.performance);
     expect(_auto(_device(powerSave: true)), GraphicsMode.performance);
+  });
+
+  test('auto picks performance when the GPU has no Vulkan 1.1', () {
+    expect(
+      _auto(_device(vulkan: VulkanVersion.none)),
+      GraphicsMode.performance,
+    );
+    expect(
+      _auto(_device(vulkan: const VulkanVersion(1, 0))),
+      GraphicsMode.performance,
+    );
+    expect(
+      _auto(_device(vulkan: const VulkanVersion(1, 1))),
+      GraphicsMode.quality,
+    );
+    expect(_auto(_device(vulkan: null)), GraphicsMode.quality);
   });
 
   test('auto picks performance when the system reduces motion', () {
@@ -71,8 +90,15 @@ void main() {
       'totalMemoryBytes': 3 * _gb,
       'lowRamDevice': true,
       'powerSaveMode': false,
+      'vulkanVersion': (1 << 22) | (1 << 12) | 123,
     });
     expect(profile.totalMemoryBytes, 3 * _gb);
+    expect(profile.vulkan, const VulkanVersion(1, 1));
+    expect(
+      DeviceProfile.fromMap({'vulkanVersion': 0}).vulkan,
+      VulkanVersion.none,
+    );
+    expect(DeviceProfile.fromMap({}).vulkan, isNull);
     expect(profile.lowRamDevice, isTrue);
     expect(profile.powerSaveMode, isFalse);
   });

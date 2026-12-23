@@ -3,6 +3,7 @@ package uz.freyzan.mdocumentsmanager
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -76,8 +77,14 @@ class MainActivity : AudioServiceActivity() {
             "powerSaveMode" to power.isPowerSaveMode,
             "androidSdk" to Build.VERSION.SDK_INT,
             "androidRelease" to Build.VERSION.RELEASE,
+            "vulkanVersion" to vulkanVersion(),
         )
     }
+
+    private fun vulkanVersion(): Int =
+        packageManager.systemAvailableFeatures
+            .firstOrNull { it.name == PackageManager.FEATURE_VULKAN_HARDWARE_VERSION }
+            ?.version ?: 0
 
     private companion object {
         const val DEVICE_PROFILE_CHANNEL = "uz.freyzan.mdocumentsmanager/device_profile"
