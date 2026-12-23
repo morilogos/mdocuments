@@ -1,0 +1,14 @@
+{
+  "audioNotificationChannel": "Воспроизведение аудио",
+  "audioMarkListened": "Отметить как прослушанное",
+  "audioMarkUnlistened": "Отметить как непрослушанное",
+  "audioMarkedListened": "Отмечено как прослушанное",
+  "audioMarkedUnlistened": "Отмечено как непрослушанное",
+  "audioFinished": "Дослушано — отмечено как прослушанное",
+  "audioListenedLabel": "Прослушано",
+  "audioErrorTitle": "Не удаётся воспроизвести",
+  "audioErrorBody": "Файл повреждён или формат не поддерживается этим телефоном. Откройте его в другом приложении.",
+  "audioNoPlayerApp": "Нет приложения, которое откроет этот аудиофайл",
+  "audioOpenPlayer": "Открыть плеер",
+  "audioStop": "Остановить"
+}

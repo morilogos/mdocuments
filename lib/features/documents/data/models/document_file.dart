@@ -68,6 +68,28 @@ enum DocumentType {
     },
     isContinuous: true,
   ),
+  audio(
+    'Audio',
+    ['mp3', 'm4a', 'm4b', 'aac', 'ogg', 'opus', 'flac', 'wav'],
+    mimeAliases: [
+      'audio/mp3',
+      'audio/x-m4a',
+      'audio/x-flac',
+      'audio/x-wav',
+      'audio/wave',
+    ],
+    mimeTypeByExtension: {
+      'mp3': 'audio/mpeg',
+      'm4a': 'audio/mp4',
+      'm4b': 'audio/x-m4b',
+      'aac': 'audio/aac',
+      'ogg': 'audio/ogg',
+      'opus': 'audio/opus',
+      'flac': 'audio/flac',
+      'wav': 'audio/wav',
+    },
+    isContinuous: true,
+  ),
   plainText(
     'TXT',
     ['txt'],
@@ -169,6 +191,8 @@ enum DocumentType {
 
   bool get canBeMarkedRead => this != image && this != sourceCode;
 
+  bool get isMedia => this == video || this == audio;
+
   static final supported = List<DocumentType>.unmodifiable(
     values.where((type) => type.isSupported),
   );
@@ -251,7 +275,7 @@ class DocumentFile {
       p.extension(name).replaceFirst('.', '').toLowerCase();
 
   String get formatLabel =>
-      type == DocumentType.video ? _extension.toUpperCase() : type.label;
+      type.isMedia ? _extension.toUpperCase() : type.label;
 
   String? get mimeType =>
       type.mimeTypeByExtension[_extension] ?? type.preferredMimeType;

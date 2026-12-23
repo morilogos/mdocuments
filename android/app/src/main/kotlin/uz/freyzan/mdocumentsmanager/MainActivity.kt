@@ -5,14 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     private var playUpdates: PlayUpdatesBridge? = null
     private var deviceDocuments: DeviceDocumentsBridge? = null
     private var video: VideoBridge? = null
+    private var audio: AudioBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -28,6 +29,7 @@ class MainActivity : FlutterActivity() {
         playUpdates = PlayUpdatesBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         deviceDocuments = DeviceDocumentsBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         video = VideoBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        audio = AudioBridge(flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -37,6 +39,8 @@ class MainActivity : FlutterActivity() {
         deviceDocuments = null
         video?.dispose()
         video = null
+        audio?.dispose()
+        audio = null
         ContinueReadingTileBridge.unregister(flutterEngine)
         super.cleanUpFlutterEngine(flutterEngine)
     }

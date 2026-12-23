@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:reader_documents/features/documents/data/audio/audio_preview_store.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_workers.dart';
 import 'package:reader_documents/features/documents/data/book/book_preview_store.dart';
@@ -44,6 +45,7 @@ final class ContinueReadingCover {
     DocumentType.pdf => _pdf(file.path),
     DocumentType.djvu => _djvu(file.path),
     DocumentType.fb2 || DocumentType.mobi => _book(file.path),
+    DocumentType.audio => AudioPreviewStore.instance.cover(file.path),
     _ => Future.value(),
   };
 

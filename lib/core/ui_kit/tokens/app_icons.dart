@@ -47,6 +47,9 @@ abstract final class AppIcons {
   static const play = LucideIcons.play;
   static const video = LucideIcons.clapperboard;
   static const videoOff = LucideIcons.videoOff;
+  static const music = LucideIcons.music;
+  static const headphones = LucideIcons.headphones;
+  static const audioOff = LucideIcons.circleAlert;
   static const pause = LucideIcons.pause;
   static const rotateCcw = LucideIcons.rotateCcw;
   static const rotateScreen = LucideIcons.rotate3d;

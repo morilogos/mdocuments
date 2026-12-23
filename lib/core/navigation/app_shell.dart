@@ -7,6 +7,7 @@ import 'package:reader_documents/features/documents/presentation/actions/documen
 import 'package:reader_documents/features/documents/presentation/list/document_selection_aware_header.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_selection_header.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_stats_summary.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/audio/audio_mini_player.dart';
 import 'package:reader_documents/features/library/application/library_downloads_notifier.dart';
 import 'package:reader_documents/features/library/presentation/downloads/library_downloads_indicator.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
@@ -65,34 +66,42 @@ class _AppShellState extends ConsumerState<AppShell> {
           ),
         ),
         footer: DocumentSelectionAwareFooter(
-          normal: AppBottomNav(
-            currentIndex: currentIndex,
-            onChanged: (next) =>
-                ref.read(currentNavDestinationProvider.notifier).state =
-                    tabs[next].destination,
-            items: [
-              for (final tab in tabs)
-                AppBottomNavItem(
-                  icon: tab.icon,
-                  label: tab.label,
-                  badgeCount: tab.destination == AppNavDestination.library
-                      ? activeDownloads
-                      : null,
-                ),
+          normal: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AudioMiniPlayer(),
+              AppBottomNav(
+                currentIndex: currentIndex,
+                onChanged: (next) =>
+                    ref.read(currentNavDestinationProvider.notifier).state =
+                        tabs[next].destination,
+                items: [
+                  for (final tab in tabs)
+                    AppBottomNavItem(
+                      icon: tab.icon,
+                      label: tab.label,
+                      badgeCount: tab.destination == AppNavDestination.library
+                          ? activeDownloads
+                          : null,
+                    ),
+                ],
+              ),
             ],
           ),
         ),
-        child: IndexedStack(
-          index: currentIndex,
-          children: [
-            for (final (tabIndex, tab) in tabs.indexed)
-              _LazyTab(
-                active: tabIndex == currentIndex,
-                child: _visitedTabs.contains(tabIndex)
-                    ? tab.screen
-                    : const SizedBox.shrink(),
-              ),
-          ],
+        child: AudioMiniPlayerInset(
+          child: IndexedStack(
+            index: currentIndex,
+            children: [
+              for (final (tabIndex, tab) in tabs.indexed)
+                _LazyTab(
+                  active: tabIndex == currentIndex,
+                  child: _visitedTabs.contains(tabIndex)
+                      ? tab.screen
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
         ),
       ),
     );

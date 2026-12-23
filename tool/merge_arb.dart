@@ -107,6 +107,7 @@ void main() {
       'achievements',
       'release_notes',
       'video',
+      'audio',
     ],
     sourceDir: 'lib/l10n/src',
     outputDir: 'lib/l10n',

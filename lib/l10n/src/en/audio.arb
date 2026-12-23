@@ -1,0 +1,14 @@
+{
+  "audioNotificationChannel": "Audio playback",
+  "audioMarkListened": "Mark as listened",
+  "audioMarkUnlistened": "Mark as not listened",
+  "audioMarkedListened": "Marked as listened",
+  "audioMarkedUnlistened": "Marked as not listened",
+  "audioFinished": "Finished — marked as listened",
+  "audioListenedLabel": "Listened",
+  "audioErrorTitle": "Can't play this file",
+  "audioErrorBody": "The file is damaged or this phone doesn't support its format. Open it in another app.",
+  "audioNoPlayerApp": "No app can open this audio file",
+  "audioOpenPlayer": "Open player",
+  "audioStop": "Stop"
+}

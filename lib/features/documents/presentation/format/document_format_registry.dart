@@ -10,6 +10,7 @@ import 'package:reader_documents/features/documents/data/models/document_file.da
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
 
+import '../list/thumbnail/audio_thumbnail_engine.dart';
 import '../list/thumbnail/converted_pdf_thumbnail_engine.dart';
 import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
 import '../list/thumbnail/book_thumbnail_engine.dart';
@@ -22,6 +23,7 @@ import '../list/thumbnail/powerpoint_document_thumbnail_engine.dart';
 import '../viewer/converted/converted_pdf_document_viewer.dart';
 import '../viewer/djvu/djvu_document_viewer.dart';
 import '../viewer/doc/word_document_body.dart';
+import '../viewer/audio/audio_player_screen.dart';
 import '../viewer/book/book_document_viewer.dart';
 import '../viewer/image/image_document_viewer.dart';
 import '../viewer/image/image_loading_skeleton.dart';
@@ -86,6 +88,10 @@ abstract final class DocumentFormatRegistry {
       buildScreen: _videoScreen,
       preview: VideoThumbnailEngine(),
     ),
+    DocumentType.audio => const DocumentFormat.screen(
+      buildScreen: _audioScreen,
+      preview: AudioThumbnailEngine(),
+    ),
     DocumentType.plainText => const DocumentFormat(
       buildViewer: _plainTextViewer,
       preview: TextDocumentThumbnailEngine(buildContent: _plainTextPreview),
@@ -136,6 +142,16 @@ abstract final class DocumentFormatRegistry {
     VoidCallback? onReady,
     VoidCallback? onLoadFailed,
   }) => VideoPlayerScreen(
+    file: file,
+    onReady: onReady,
+    onLoadFailed: onLoadFailed,
+  );
+
+  static Widget _audioScreen(
+    DocumentFile file, {
+    VoidCallback? onReady,
+    VoidCallback? onLoadFailed,
+  }) => AudioPlayerScreen(
     file: file,
     onReady: onReady,
     onLoadFailed: onLoadFailed,

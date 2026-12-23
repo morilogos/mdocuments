@@ -80,15 +80,18 @@ abstract final class DocumentCommands {
   ) async {
     final marks = ref.read(readMarksProvider.notifier);
     if (!await marks.finish(file.path) || !context.mounted) return;
-    _showReadToast(
-      context,
-      title: ReadMarkTexts.of(
-        file.type,
-        AppLocalizations.of(context)!,
-      ).finished,
-      onUndo: () => marks.restore(file.path, null),
-    );
+    showFinished(context, ref, file);
   }
+
+  static void showFinished(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentFile file,
+  ) => _showReadToast(
+    context,
+    title: ReadMarkTexts.of(file.type, AppLocalizations.of(context)!).finished,
+    onUndo: () => ref.read(readMarksProvider.notifier).restore(file.path, null),
+  );
 
   static void _showReadToast(
     BuildContext context, {
