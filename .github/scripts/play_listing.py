@@ -184,19 +184,22 @@ class Edit:
         self.url = f"{API_ROOT}/edits/{self.id}"
 
     def listing(self, language: str) -> dict:
-        try:
-            return self.api.call("GET", f"{self.url}/listings/{language}")
-        except RuntimeError as error:
-            if "(404)" in str(error):
-                return {}
-            raise
+        return self._get_or_empty(f"{self.url}/listings/{language}")
 
     def put_listing(self, language: str, texts: dict[str, str]) -> None:
         self.api.call("PUT", f"{self.url}/listings/{language}", {"language": language, **texts})
 
     def image_hashes(self, language: str, image_type: str) -> list[str]:
-        images = self.api.call("GET", f"{self.url}/listings/{language}/{image_type}")
+        images = self._get_or_empty(f"{self.url}/listings/{language}/{image_type}")
         return [image.get("sha256", "") for image in images.get("images", [])]
+
+    def _get_or_empty(self, url: str) -> dict:
+        try:
+            return self.api.call("GET", url)
+        except RuntimeError as error:
+            if "(404)" in str(error):
+                return {}
+            raise
 
     def replace_images(self, language: str, image_type: str, images: list[Image]) -> None:
         self.api.call("DELETE", f"{self.url}/listings/{language}/{image_type}")
