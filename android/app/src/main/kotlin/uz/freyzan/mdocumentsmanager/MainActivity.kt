@@ -64,6 +64,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         if (ContinueReadingLaunch.capture(this, intent)) ContinueReadingTileBridge.notifyOpened()
     }
 
