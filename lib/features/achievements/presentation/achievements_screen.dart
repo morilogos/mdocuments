@@ -95,7 +95,7 @@ class _SummaryCard extends StatelessWidget {
                 height: _levelSize,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  borderRadius: context.tokens.radii.pill,
                   color: palette.ink,
                 ),
                 child: AppText(

@@ -33,7 +33,7 @@ class VideoErrorView extends StatelessWidget {
                 width: _iconBox,
                 height: _iconBox,
                 decoration: VideoStyle.glassDecoration(
-                  BorderRadius.circular(_iconBox),
+                  context.tokens.radii.pill,
                 ),
                 child: const Icon(AppIcons.videoOff, color: VideoStyle.ink),
               ),
@@ -60,7 +60,7 @@ class VideoErrorView extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: VideoStyle.ink,
-                    borderRadius: BorderRadius.circular(_iconBox),
+                    borderRadius: context.tokens.radii.pill,
                   ),
                   child: AppText(
                     l10n.videoOpenExternally,
