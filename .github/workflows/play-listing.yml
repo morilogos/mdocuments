@@ -1,0 +1,46 @@
+name: Play store listing
+
+on:
+  pull_request:
+    paths:
+      - "metadata/**"
+      - ".github/scripts/play_listing.py"
+      - ".github/workflows/play-listing.yml"
+  push:
+    branches: [main]
+    paths:
+      - "metadata/android/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check store listing metadata
+        run: python3 .github/scripts/play_listing.py check
+
+  sync:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    concurrency:
+      group: release-android
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Google authentication library
+        run: python3 -m pip install --disable-pip-version-check 'google-auth[requests]==2.45.0'
+
+      - name: Sync store listing to Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 .github/scripts/play_listing.py sync

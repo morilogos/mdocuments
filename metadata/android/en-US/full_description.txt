@@ -1,0 +1,45 @@
+<b>Books, documents, audio and video — read and annotate on your device.</b>
+
+MDocuments is a fast, distraction-free reader and organizer for your files. No account, no cloud sync, no tracking: your files, highlights and notes stay on your phone.
+
+<b>Open almost anything</b>
+• Documents: PDF, DjVu, Word (DOCX and DOC), PowerPoint
+• Books: FB2 (including .fb2.zip) and MOBI with covers and chapters
+• Text: TXT, Markdown and source code
+• Pictures, video and audio: PNG, JPEG, WebP, MP4, MKV, WebM, MOV, MP3, M4A, M4B, FLAC, OGG and more
+• Videos and audiobooks resume from where you stopped
+
+<b>Read</b>
+• Scroll or turn pages like a book
+• Fast rendering, built for large books and scans
+• Sharp zoom on DjVu scans
+• Full-text search inside a document, jump straight to any match
+• Table of contents, page minimap and bookmarks
+• Password-protected PDF support
+• Warm reading filter, page rotation and page screenshots
+
+<b>Annotate</b>
+• Highlight text in several colors and add notes to highlights
+• Copy text, share a quote with its source, or send the selected text to a translator, search engine or AI assistant of your choice
+• Export your highlights, notes and bookmarks
+
+<b>Free books</b>
+• Find and download public-domain and openly licensed books and papers from the Internet Archive and arXiv, right in the app
+
+<b>Organize</b>
+• Tags, favorites and filters by format and by read or unread
+• Finished books are marked as read automatically
+• Recently opened documents and reading progress on Home
+• Continue reading from a Quick Settings tile or app shortcuts
+• Import from storage, from another app's Share menu or from a ZIP archive
+• Share several documents as one ZIP archive, with your notes inside
+• Export the whole library as a ZIP archive or as separate files
+
+<b>Achievements</b>
+• Earn ranks for reading and for your collection, gain XP and level up
+
+<b>Personalize</b>
+• Light and dark themes and color palettes
+• Available in English, Russian and Uzbek
+
+Your library is yours. MDocuments never uploads your documents: every file is opened and converted on your device.

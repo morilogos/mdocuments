@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="metadata/icon_512.png" width="96" height="96" alt="MDocuments app icon">
+  <img src="metadata/android/images/icon.png" width="96" height="96" alt="MDocuments app icon">
 </p>
 
 <h1 align="center">MDocuments</h1>
@@ -14,11 +14,11 @@
 </p>
 
 <p align="center">
-  <a href="metadata/screenshots/phone/02_documents.png"><img src="metadata/screenshots/phone/02_documents.png" width="29%" alt="Documents tab with PDF, DjVu, and DOCX previews"></a>
+  <a href="metadata/android/en-US/images/phoneScreenshots/02_documents.png"><img src="metadata/android/en-US/images/phoneScreenshots/02_documents.png" width="29%" alt="Documents tab with PDF, DjVu, and DOCX previews"></a>
   &nbsp;
-  <a href="metadata/screenshots/phone/05_selection.png"><img src="metadata/screenshots/phone/05_selection.png" width="29%" alt="Reader showing text selection and color highlights"></a>
+  <a href="metadata/android/en-US/images/phoneScreenshots/05_highlight.png"><img src="metadata/android/en-US/images/phoneScreenshots/05_highlight.png" width="29%" alt="Reader showing text selection and color highlights"></a>
   &nbsp;
-  <a href="metadata/screenshots/phone/06_library.png"><img src="metadata/screenshots/phone/06_library.png" width="29%" alt="Library search results from the Internet Archive"></a>
+  <a href="metadata/android/en-US/images/phoneScreenshots/06_library.png"><img src="metadata/android/en-US/images/phoneScreenshots/06_library.png" width="29%" alt="Library search results from the Internet Archive"></a>
 </p>
 
 ## Features
