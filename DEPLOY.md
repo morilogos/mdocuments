@@ -32,13 +32,13 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
   description for en-US and ru-RU, icon, feature graphic, screenshots) and
   synced to Play by `.github/workflows/play-listing.yml` on merge to `main`;
   see `metadata/README.md`.
-- Privacy policy page written: `docs/privacy-policy.html` (en/ru,
-  toggle in-page), last revised 2026-11-30: discloses the Library tab's
-  requests to the Internet Archive/arXiv, the "open selected text in…"
+- Privacy policy page written: a React SPA in `web/privacy-policy/`
+  (en/ru/uz, strings in `src/locales/`), last revised 2026-11-30:
+  discloses the Library tab's requests to the Internet Archive/arXiv, the "open selected text in…"
   actions and Android backup, matching `DATA_SAFETY.md`.
 - Data Safety form answer key written: `DATA_SAFETY.md` (one data type:
   in-app search history, ephemeral, because of the Library tab).
-- Privacy policy contact email filled in (`docs/privacy-policy.html`):
+- Privacy policy contact email filled in (`web/privacy-policy/src/locales/`):
   freyzan2006@gmail.com.
 - Phone screenshots retaken 2026-12-23 on the emulator (720×1440, en-US
   and ru-RU sets of 8): `metadata/android/<lang>/images/phoneScreenshots/`.
@@ -48,7 +48,11 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
   between the Graphite and Paper themes, the name, a format line and
   format chips, IBM Plex Sans + JetBrains Mono:
   `metadata/android/images/featureGraphic.png` (1024×500, RGB PNG, no alpha).
-- GitHub Pages enabled (`main` / `/docs`) and verified live:
+- GitHub Pages source is **GitHub Actions**: `.github/workflows/pages.yml`
+  builds `web/privacy-policy/` and deploys it on push to `main`. Do not
+  switch it back to "Deploy from a branch": there is no `docs/` folder, so
+  the built-in `pages-build-deployment` job fails on every push. Verified
+  live 2026-12-23:
   `https://morilogos.github.io/mdocuments/privacy-policy.html`
   — that's the URL for Play Console's privacy policy field.
 - Upload keystore generated: `~/keystores/reader-documents/upload-keystore.jks`
