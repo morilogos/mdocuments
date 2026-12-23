@@ -55,12 +55,16 @@ object ContinueReadingTileBridge {
         engine = null
     }
 
-    fun handleIntent(context: Context, intent: Intent?) {
+    fun storeLaunchIntent(context: Context, intent: Intent?): Boolean {
         val path = intent?.getStringExtra(EXTRA_DOCUMENT_PATH)
-        if (path.isNullOrBlank()) return
+        if (path.isNullOrBlank()) return false
         intent.removeExtra(EXTRA_DOCUMENT_PATH)
         ContinueReadingTileStore.savePending(context, path)
-        channel?.invokeMethod("opened", null)
+        return true
+    }
+
+    fun handleNewIntent(context: Context, intent: Intent?) {
+        if (storeLaunchIntent(context, intent)) channel?.invokeMethod("opened", null)
     }
 
     private fun update(

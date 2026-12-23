@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -15,6 +16,12 @@ class MainActivity : AudioServiceActivity() {
     private var video: VideoBridge? = null
     private var audio: AudioBridge? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Preserve cold widget launches before Dart can receive channel events.
+        ContinueReadingTileBridge.storeLaunchIntent(this, intent)
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_PROFILE_CHANNEL)
@@ -25,7 +32,6 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
         ContinueReadingTileBridge.register(this, flutterEngine)
-        ContinueReadingTileBridge.handleIntent(this, intent)
         playUpdates = PlayUpdatesBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         deviceDocuments = DeviceDocumentsBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         video = VideoBridge(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -53,7 +59,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        ContinueReadingTileBridge.handleIntent(this, intent)
+        ContinueReadingTileBridge.handleNewIntent(this, intent)
     }
 
     private fun readDeviceProfile(): Map<String, Any> {
