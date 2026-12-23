@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -16,6 +18,7 @@ import 'about_developer_screen.dart';
 import 'about_screen.dart';
 import 'appearance_screen.dart';
 import 'language_picker.dart';
+import 'manual_update_action.dart';
 import 'native/native_capabilities_row.dart';
 import 'palette_settings_section.dart';
 import 'theme_mode_picker.dart';
@@ -180,6 +183,14 @@ class _SettingsGroups extends ConsumerWidget {
         AppListGroup(
           label: l10n.additionalInfoSectionTitle,
           children: [
+            if (Platform.isAndroid)
+              AppListRow(
+                title: l10n.manualUpdateTitle,
+                subtitle: l10n.manualUpdateHint,
+                leading: AppIcons.download,
+                trailing: const Icon(AppIcons.externalLink, size: 18),
+                onTap: () => ManualUpdateAction.open(context),
+              ),
             AppListRow(
               title: l10n.aboutSectionTitle,
               leading: AppIcons.info,

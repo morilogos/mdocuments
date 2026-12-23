@@ -11,6 +11,7 @@ import 'package:reader_documents/features/documents/data/conversion/pdf_projecti
 import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
 
 import '../list/thumbnail/audio_thumbnail_engine.dart';
+import '../list/thumbnail/cbz_document_thumbnail_engine.dart';
 import '../list/thumbnail/converted_pdf_thumbnail_engine.dart';
 import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
 import '../list/thumbnail/book_thumbnail_engine.dart';
@@ -24,6 +25,7 @@ import '../viewer/converted/converted_pdf_document_viewer.dart';
 import '../viewer/djvu/djvu_document_viewer.dart';
 import '../viewer/doc/word_document_body.dart';
 import '../viewer/audio/audio_player_screen.dart';
+import '../viewer/cbz/cbz_document_viewer.dart';
 import '../viewer/book/book_document_viewer.dart';
 import '../viewer/image/image_document_viewer.dart';
 import '../viewer/image/image_loading_skeleton.dart';
@@ -83,6 +85,10 @@ abstract final class DocumentFormatRegistry {
       buildViewer: _imageViewer,
       preview: ImageDocumentThumbnailEngine(),
       buildLoading: _imageLoading,
+    ),
+    DocumentType.cbz => const DocumentFormat(
+      buildViewer: _cbzViewer,
+      preview: CbzDocumentThumbnailEngine(),
     ),
     DocumentType.video => const DocumentFormat.screen(
       buildScreen: _videoScreen,
@@ -232,6 +238,24 @@ abstract final class DocumentFormatRegistry {
     buildMagnifier: options.buildMagnifier,
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
+  );
+
+  static Widget _cbzViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => CbzDocumentViewer(
+    file: options.file,
+    initialPageNumber: options.initialPageNumber,
+    highlights: options.highlights,
+    onPageChanged: options.onPageChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    passwordProvider: options.passwordProvider,
+    buildContextMenu: options.buildContextMenu,
+    buildMagnifier: options.buildMagnifier,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+    paged: options.paged,
   );
 
   static Widget _plainTextBody(BuildContext context, String content) => Text(

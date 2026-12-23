@@ -55,6 +55,13 @@ enum DocumentType {
       'webp': 'image/webp',
     },
   ),
+  cbz(
+    'CBZ',
+    ['cbz'],
+    preferredMimeType: 'application/vnd.comicbook+zip',
+    mimeAliases: ['application/x-cbz'],
+    supportsPaging: true,
+  ),
   video(
     'Video',
     ['mp4', 'm4v', 'webm', 'mkv', 'mov', '3gp'],

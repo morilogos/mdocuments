@@ -49,6 +49,8 @@
                 <data android:mimeType="image/jpeg"/>
                 <data android:mimeType="image/jpg"/>
                 <data android:mimeType="image/webp"/>
+                <data android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:mimeType="application/x-cbz"/>
                 <data android:mimeType="video/mp4"/>
                 <data android:mimeType="video/x-m4v"/>
                 <data android:mimeType="video/webm"/>
@@ -110,6 +112,8 @@
                 <data android:mimeType="image/jpeg"/>
                 <data android:mimeType="image/jpg"/>
                 <data android:mimeType="image/webp"/>
+                <data android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:mimeType="application/x-cbz"/>
                 <data android:mimeType="video/mp4"/>
                 <data android:mimeType="video/x-m4v"/>
                 <data android:mimeType="video/webm"/>
@@ -176,7 +180,7 @@
         <service
             android:name=".ContinueReadingTileService"
             android:exported="true"
-            android:icon="@drawable/ic_continue_reading_tile"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/continue_reading_tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

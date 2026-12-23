@@ -163,5 +163,8 @@
   "nativeShareTitle": "Ilovaga «Ulashish»",
   "nativeShareBody": "Ulashilgan fayllar kutubxonangizga tushadi",
   "nativeUpdatesTitle": "Google Play yangilanishlari",
-  "nativeUpdatesBody": "Yangi versiya fonda yuklanadi va bir bosishda o‘rnatiladi"
+  "nativeUpdatesBody": "Yangi versiya fonda yuklanadi va bir bosishda o‘rnatiladi",
+  "manualUpdateTitle": "Yangilanishlarni tekshirish",
+  "manualUpdateHint": "Ilova sahifasini Google Play’da ochish",
+  "manualUpdateOpenFailed": "Google Play’ni ochib bo‘lmadi"
 }

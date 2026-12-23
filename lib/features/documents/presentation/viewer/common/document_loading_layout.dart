@@ -15,7 +15,7 @@ enum DocumentLoadingSheet {
   factory DocumentLoadingSheet.of(DocumentType? type) => switch (type) {
     DocumentType.djvu => scan,
     DocumentType.powerpoint => slide,
-    DocumentType.pdf || DocumentType.docx || null => page,
+    DocumentType.pdf || DocumentType.docx || DocumentType.cbz || null => page,
     _ => text,
   };
 

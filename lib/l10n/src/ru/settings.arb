@@ -163,5 +163,8 @@
   "nativeShareTitle": "«Поделиться» в приложение",
   "nativeShareBody": "Файлы, которыми поделились, попадают в библиотеку",
   "nativeUpdatesTitle": "Обновления из Google Play",
-  "nativeUpdatesBody": "Новая версия скачивается в фоне и ставится одним нажатием"
+  "nativeUpdatesBody": "Новая версия скачивается в фоне и ставится одним нажатием",
+  "manualUpdateTitle": "Проверить обновления",
+  "manualUpdateHint": "Открыть страницу приложения в Google Play",
+  "manualUpdateOpenFailed": "Не удалось открыть Google Play"
 }
