@@ -83,6 +83,7 @@ class _ImportingDocumentsNotifier extends DocumentsNotifier {
     String sourcePath, {
     required DocumentOrigin origin,
     bool consumeSource = false,
+    String? fileName,
   }) async {
     return DocumentFile(
       path: '/documents/picked.docx',

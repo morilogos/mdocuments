@@ -15,6 +15,7 @@ class MainActivity : AudioServiceActivity() {
     private var deviceDocuments: DeviceDocumentsBridge? = null
     private var video: VideoBridge? = null
     private var audio: AudioBridge? = null
+    private var libraryDownloads: LibraryDownloadBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Preserve cold widget launches before Dart can receive channel events.
@@ -36,6 +37,7 @@ class MainActivity : AudioServiceActivity() {
         deviceDocuments = DeviceDocumentsBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         video = VideoBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         audio = AudioBridge(flutterEngine.dartExecutor.binaryMessenger)
+        libraryDownloads = LibraryDownloadBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -47,6 +49,8 @@ class MainActivity : AudioServiceActivity() {
         video = null
         audio?.dispose()
         audio = null
+        libraryDownloads?.dispose()
+        libraryDownloads = null
         ContinueReadingTileBridge.unregister(flutterEngine)
         super.cleanUpFlutterEngine(flutterEngine)
     }

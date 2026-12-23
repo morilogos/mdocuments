@@ -31,6 +31,7 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
     String sourcePath, {
     required DocumentOrigin origin,
     bool consumeSource = false,
+    String? fileName,
   }) async {
     final origins = ref.read(documentOriginsRepositoryProvider);
     final device = ref.read(deviceDocumentsProvider);
@@ -38,7 +39,7 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
     try {
       file = await ref
           .read(documentsRepositoryProvider)
-          .import(sourcePath, consumeSource: consumeSource);
+          .import(sourcePath, consumeSource: consumeSource, fileName: fileName);
     } catch (_) {
       final uri = origin.originalUri;
       if (uri != null) await device.forgetOriginal(uri);
