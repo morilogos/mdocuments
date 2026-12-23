@@ -63,6 +63,7 @@ abstract final class AppIcons {
   static const listChecks = LucideIcons.listChecks;
   static const layers = LucideIcons.layers;
   static const lock = LucideIcons.lock;
+  static const archive = LucideIcons.archive;
   static const megaphoneOff = LucideIcons.megaphoneOff;
   static const menu = LucideIcons.menu;
   static const minus = LucideIcons.minus;

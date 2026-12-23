@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
-import '../../data/models/document_file.dart';
+import '../../data/archive/zip_archive_format.dart';
+import '../archive/archive_import_sheet.dart';
 import 'document_commands.dart';
 
 abstract final class SharedDocumentIntake {
@@ -45,12 +46,20 @@ abstract final class SharedDocumentIntake {
     ValueChanged<String>? onOpening,
   }) async {
     for (final item in media) {
-      if (!DocumentType.fromPath(item.path).isSupported &&
+      if (!ImportableFormats.accepts(item.path) &&
           item.mimeType != 'text/plain') {
         continue;
       }
       if (_handling) continue;
       if (!context.mounted) return false;
+
+      if (ZipArchiveFormat.matches(item.path)) {
+        onBeforeNavigate();
+        await WidgetsBinding.instance.endOfFrame;
+        if (!context.mounted) return false;
+        unawaited(ArchiveImportFlow.start(context, item.path));
+        return true;
+      }
 
       _handling = true;
       onOpening?.call(p.basename(item.path));

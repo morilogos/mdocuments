@@ -129,11 +129,12 @@ class AppSelectionActionBar extends StatelessWidget {
                         ),
                         Text(
                           action.label,
-                          maxLines: 1,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.caption.copyWith(
-                            fontSize: 12,
-                            height: 16 / 12,
+                            fontSize: 11,
+                            height: 13 / 11,
                             fontWeight: FontWeight.w500,
                             color: action.destructive
                                 ? palette.danger

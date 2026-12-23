@@ -108,6 +108,7 @@ void main() {
       'release_notes',
       'video',
       'audio',
+      'archive',
     ],
     sourceDir: 'lib/l10n/src',
     outputDir: 'lib/l10n',

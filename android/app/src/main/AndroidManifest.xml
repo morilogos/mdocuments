@@ -68,6 +68,8 @@
                 <data android:mimeType="audio/wav"/>
                 <data android:mimeType="audio/x-wav"/>
                 <data android:mimeType="audio/wave"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>
@@ -127,6 +129,8 @@
                 <data android:mimeType="audio/wav"/>
                 <data android:mimeType="audio/x-wav"/>
                 <data android:mimeType="audio/wave"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
                 <data android:mimeType="application/x-fictionbook+xml"/>
                 <data android:mimeType="application/x-fictionbook"/>
                 <data android:mimeType="application/x-zip-compressed-fb2"/>

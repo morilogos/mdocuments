@@ -13,6 +13,7 @@ import '../actions/document_commands.dart';
 import '../actions/document_conversion_action.dart';
 import '../actions/document_rename.dart';
 import '../actions/document_sharing.dart';
+import '../archive/archive_share_sheet.dart';
 import '../tags/tag_editor.dart';
 
 abstract final class DocumentCardMenu {
@@ -156,6 +157,13 @@ class _DocumentCardMenuView extends ConsumerWidget {
                     leading: AppIcons.share2,
                     onTap: () =>
                         closeAnd(() async => DocumentSharing.share(file)),
+                  ),
+                  AppListItem(
+                    title: l10n.archiveShareAction,
+                    leading: AppIcons.archive,
+                    onTap: () => closeAnd(
+                      () async => ArchiveShareSheet.show(actionContext, [file]),
+                    ),
                   ),
                   if (DocumentConversion.forType(file.type).isNotEmpty)
                     AppListItem(

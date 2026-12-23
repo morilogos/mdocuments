@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 
-import '../models/document_file.dart';
+import '../archive/zip_archive_format.dart';
 import '../models/document_origin.dart';
 
 class PickedDocument {
@@ -36,7 +36,7 @@ class AndroidDeviceDocuments implements DeviceDocuments {
   Future<PickedDocument?> pick({bool showAllFiles = false}) async {
     final picked = await _channel.invokeMapMethod<String, Object?>('pick', {
       'showAllFiles': showAllFiles,
-      'mimeTypes': showAllFiles ? null : DocumentType.supportedMimeTypes,
+      'mimeTypes': showAllFiles ? null : ImportableFormats.mimeTypes,
     });
     final path = picked?['path'] as String?;
     if (path == null) return null;
@@ -74,7 +74,7 @@ class PickerDeviceDocuments implements DeviceDocuments {
   Future<PickedDocument?> pick({bool showAllFiles = false}) async {
     final file = await FilePicker.pickFile(
       type: showAllFiles ? FileType.any : FileType.custom,
-      allowedExtensions: showAllFiles ? null : DocumentType.supportedExtensions,
+      allowedExtensions: showAllFiles ? null : ImportableFormats.extensions,
     );
     final path = file?.path;
     if (path == null) return null;

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/device/device_documents.dart';
-import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/archive/zip_archive_format.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +29,7 @@ void main() {
       expect(await device.pick(), isNull);
       expect(await device.pick(showAllFiles: true), isNull);
       expect(modes, [false, true]);
-      expect(mimeLists.first, DocumentType.supportedMimeTypes);
+      expect(mimeLists.first, ImportableFormats.mimeTypes);
       expect(mimeLists.last, isNull);
     },
   );

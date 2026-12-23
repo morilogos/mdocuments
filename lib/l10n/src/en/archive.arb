@@ -1,0 +1,111 @@
+{
+  "archiveShareAction": "Share as ZIP",
+  "archiveSelectionAction": "ZIP",
+  "archiveSheetTitle": "ZIP archive",
+  "archiveNameLabel": "Archive name",
+  "archiveSummary": "{count, plural, one{{count} file · {size}} other{{count} files · {size}}}",
+  "@archiveSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveNotesToggle": "Notes and bookmarks",
+  "archiveNotesHint": "Add “{fileName}” with your quotes, notes and bookmarks",
+  "@archiveNotesHint": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveNotesNone": "These files have no quotes or bookmarks yet",
+  "archiveShareButton": "Share",
+  "archivePacking": "Packing…",
+  "archivePackingFile": "{name} · {index} of {count}",
+  "@archivePackingFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivePackFailed": "Couldn’t create the archive",
+  "archiveNotesFile": "Notes.md",
+  "archiveNotesTitle": "MDocuments notes",
+  "archiveNotesQuotes": "Quotes",
+  "archiveNotesNote": "Note",
+  "archiveImportSummary": "{count, plural, one{{count} file · {size}} other{{count} files · {size}}}",
+  "@archiveImportSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportSelected": "{selected} of {total} supported selected",
+  "@archiveImportSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportAdd": "{count, plural, one{Add {count} file} other{Add {count} files}}",
+  "@archiveImportAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportNone": "Select files",
+  "archiveEntryUnsupported": "Format not supported",
+  "archiveEntryService": "System file",
+  "archiveEntryNested": "Archive inside the archive",
+  "archiveEntryUnreadable": "Compressed in an unsupported way",
+  "archiveOpening": "Opening the archive…",
+  "archiveImporting": "Unpacking…",
+  "archiveImported": "{count, plural, one{Added {count} file from the archive} other{Added {count} files from the archive}}",
+  "@archiveImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportedSkipped": "Skipped: {count}",
+  "@archiveImportedSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveImportFailed": "Couldn’t add files from the archive",
+  "archiveShowDocuments": "Show",
+  "archiveProtectedTitle": "The archive is password-protected",
+  "archiveProtectedBody": "Such archives can’t be opened yet. Unpack it in another app and add the files.",
+  "archiveDamagedTitle": "The archive is damaged",
+  "archiveDamagedBody": "The file can’t be read as ZIP. It may not have downloaded completely.",
+  "archiveEmptyTitle": "No supported files in the archive",
+  "archiveEmptyBody": "MDocuments didn’t find documents, books, audio or video it can open.",
+  "archiveNoSpace": "Not enough space on the device",
+  "archiveErrorDismiss": "Got it"
+}

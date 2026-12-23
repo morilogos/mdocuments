@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reader_documents/features/documents/data/archive/zip_archive_format.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:xml/xml.dart';
 
@@ -46,8 +47,8 @@ void main() {
       File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
     );
     final expectedByAction = {
-      'android.intent.action.VIEW': DocumentType.supportedMimeTypes,
-      'android.intent.action.SEND': DocumentType.sharedMimeTypes,
+      'android.intent.action.VIEW': ImportableFormats.mimeTypes,
+      'android.intent.action.SEND': ImportableFormats.sharedMimeTypes,
     };
     for (final action in expectedByAction.entries) {
       final filter = manifest
