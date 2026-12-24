@@ -1,0 +1,19 @@
+{
+  "version": "1.4.1",
+  "date": "2026-12-24",
+  "changes": [
+    {
+      "icon": "wrench",
+      "title": {
+        "en": "Widget fix",
+        "ru": "Исправление виджета",
+        "uz": "Vidjet tuzatildi"
+      },
+      "body": {
+        "en": "The home-screen widget opens your book again after you swipe the app away from recent apps, instead of loading forever.",
+        "ru": "Виджет на рабочем столе снова открывает книгу после того, как приложение смахнули из недавних, а не грузится бесконечно.",
+        "uz": "Ilova so‘nggi ilovalardan surib yopilgandan keyin ham ish stolidagi vidjet kitobni yana ochadi, cheksiz yuklanib qolmaydi."
+      }
+    }
+  ]
+}
