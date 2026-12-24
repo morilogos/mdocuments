@@ -19,9 +19,9 @@ class MainActivity : AudioServiceActivity() {
     private var libraryDownloads: LibraryDownloadBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Preserve cold widget launches before Dart can receive channel events.
-        ContinueReadingLaunch.capture(this, intent)
+        val launched = ContinueReadingLaunch.capture(this, intent)
         super.onCreate(savedInstanceState)
+        if (launched) ContinueReadingTileBridge.notifyOpened()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

@@ -79,21 +79,29 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
   Future<void> _start() async {
     if (!await _initialize()) return;
     await _sharedSettled.future;
-    final launchPath = _sharedDocumentOpened ? null : await _takeLaunchPath();
     if (_sharedDocumentOpened) {
       _dismissSplash();
-      _documentsReady = true;
+      _markDocumentsReady();
       return;
     }
+    final launchPath = await _takeLaunchPath();
     final path = _pendingOpenPath ?? launchPath;
     _pendingOpenPath = null;
-    if (path == null || !await _openExternalDocument(path, startup: true)) {
-      await _reveal();
-      await _showWhatsNew();
-    } else {
+    if (path != null && await _openExternalDocument(path, startup: true)) {
       _dismissSplash();
+      _markDocumentsReady();
+      return;
     }
+    _markDocumentsReady();
+    await _reveal();
+    await _showWhatsNew();
+  }
+
+  void _markDocumentsReady() {
     _documentsReady = true;
+    final pending = _pendingOpenPath;
+    _pendingOpenPath = null;
+    if (pending != null) unawaited(_openExternalDocument(pending));
   }
 
   Future<void> _noticeVersion() async {
