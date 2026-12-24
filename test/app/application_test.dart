@@ -152,6 +152,48 @@ void main() {
     expect(find.byType(AppSplash), findsNothing);
     expect(pendingPath, isEmpty);
   });
+  testWidgets(
+    'a widget launch during the splash fade still opens the document',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final directory = Directory.systemTemp.createTempSync('late-open-');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final document = File('${directory.path}/notes.txt')
+        ..writeAsStringSync('Opened from the widget');
+      final file = DocumentFile(
+        path: document.path,
+        name: 'notes.txt',
+        type: DocumentType.plainText,
+        sizeBytes: document.lengthSync(),
+        modifiedAt: document.lastModifiedSync(),
+      );
+      const sharedEvents = MethodChannel('receive_sharing_intent/events-media');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        sharedEvents,
+        (call) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          sharedEvents,
+          null,
+        ),
+      );
+
+      await tester.runAsync(() async {
+        await pumpApplication(tester, documents: () => _LoadedDocuments(file));
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(AppSplash), findsOneWidget);
+        ContinueReadingTile.handleOpen(file.path);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+      });
+      expect(find.byType(DocumentViewerScreen), findsOneWidget);
+    },
+  );
 }
 
 class _LoadedDocuments extends TestDocumentsNotifier {
